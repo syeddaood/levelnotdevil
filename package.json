@@ -1,0 +1,1 @@
+{ "name": "impossible-level", "version": "1.0.0", "type": "module", "description": "A Level Devil-style troll platformer", "scripts": { "start": "npx serve ." } }

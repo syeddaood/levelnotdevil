@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Impossible Levels</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div id="hud">LEVEL <span id="lvl">1</span> &nbsp;&nbsp; DEATHS: <span id="deaths">0</span>
+    <span id="lvlsel">
+      <button class="lbtn" data-l="0">1</button><button class="lbtn" data-l="1">2</button><button class="lbtn" data-l="2">3</button>
+    </span>
+  </div>
+  <div id="msg"></div>
+  <div id="controls">
+    <div class="pad">
+      <div class="btn" id="bl">&#9664;</div>
+      <div class="btn" id="br">&#9654;</div>
+    </div>
+    <div class="pad">
+      <div class="btn" id="bj">&#9650;</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
