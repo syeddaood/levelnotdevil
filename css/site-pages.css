@@ -1,0 +1,199 @@
+/* Shared styles for About / Contact / Privacy (scrollable pages) */
+html:has(body.site-page),
+body.site-page {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  touch-action: auto;
+}
+
+.site-page {
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, #2A6B66 0%, transparent 55%),
+    linear-gradient(180deg, #163A42 0%, #0E2430 45%, #0A1C24 100%);
+  color: var(--map-foam, #D7F2E3);
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+}
+
+.site-page a { color: var(--map-acid, #E7F06A); text-decoration: none; }
+.site-page a:hover { text-decoration: underline; }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 24px 8px;
+}
+
+.site-nav-brand {
+  font-family: "Bungee", sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--map-acid, #E7F06A);
+  text-decoration: none;
+}
+.site-nav-brand:hover { text-decoration: none; opacity: 0.9; }
+
+.site-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.site-nav-links a {
+  color: var(--map-foam, #D7F2E3);
+  opacity: 0.85;
+}
+.site-nav-links a:hover,
+.site-nav-links a.is-active {
+  color: var(--map-acid, #E7F06A);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.site-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+
+.site-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--map-acid, #E7F06A);
+  opacity: 0.9;
+  margin-bottom: 8px;
+}
+
+.site-main h1 {
+  font-family: "Bungee", sans-serif;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.15;
+  color: var(--map-foam, #D7F2E3);
+  margin-bottom: 20px;
+}
+
+.site-main h2 {
+  font-family: "Bungee", sans-serif;
+  font-size: 18px;
+  margin: 28px 0 10px;
+  color: var(--map-acid, #E7F06A);
+}
+
+.site-main p,
+.site-main li {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(215, 242, 227, 0.88);
+  margin-bottom: 12px;
+}
+
+.site-main ul {
+  margin: 0 0 16px 1.2em;
+}
+
+.site-main .lede {
+  font-size: 15px;
+  color: var(--map-foam, #D7F2E3);
+  margin-bottom: 20px;
+}
+
+.site-card {
+  background: rgba(7, 21, 28, 0.55);
+  border: 2px solid #143038;
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin: 20px 0;
+}
+
+.site-card strong { color: var(--map-acid, #E7F06A); }
+
+.site-footer {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+  font-size: 12px;
+  opacity: 0.65;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.site-footer a { color: inherit; }
+
+.game-site-footer {
+  width: min(100%, calc(var(--game-max-w) + var(--ad-side-w) * 2 + 24px));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 4px 8px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.game-site-footer a {
+  color: #5A7A82;
+  text-decoration: none;
+}
+.game-site-footer a:hover { color: var(--map-acid, #E7F06A); }
+
+/* Homepage SEO + FAQ (below game frame) */
+.home-copy {
+  width: min(100%, calc(var(--game-max-w, 960px) + var(--ad-side-w, 160px) * 2 + 24px));
+  max-width: 720px;
+  margin: 8px auto 0;
+  padding: 8px 8px 24px;
+  color: var(--map-foam, #D7F2E3);
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  touch-action: pan-y;
+}
+
+.home-copy h2 {
+  font-family: "Bungee", sans-serif;
+  font-size: clamp(18px, 3.5vw, 24px);
+  line-height: 1.25;
+  color: var(--map-acid, #E7F06A);
+  margin: 28px 0 12px;
+}
+
+.home-copy h2:first-child { margin-top: 12px; }
+
+.home-copy h3 {
+  font-family: "Bungee", sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--map-foam, #D7F2E3);
+  margin: 22px 0 8px;
+}
+
+.home-copy p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(215, 242, 227, 0.88);
+  margin-bottom: 12px;
+}
+
+.home-seo,
+.home-faq {
+  margin: 0;
+  padding: 0;
+}
+
+.home-faq {
+  border-top: 1px solid #143038;
+  margin-top: 12px;
+  padding-top: 8px;
+}

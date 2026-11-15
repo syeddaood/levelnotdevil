@@ -1,6 +1,6 @@
 // The pixel character: symmetric 16x16 grid, two-frame walk cycle.
 
-import { INK, SP, SPX } from './config.js';
+import { SPRITE, SP, SPX } from './config.js';
 import { player } from './state.js';
 
 const BODY = [
@@ -45,7 +45,7 @@ export function drawSprite(ctx, px, py, flip) {
   ctx.translate(px + (16 * SPX) / 2, 0);
   ctx.scale(flip, 1);
   ctx.translate(-(16 * SPX) / 2, 0);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = SPRITE;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
     if (frame[y][x] === 'X')
       ctx.fillRect(Math.round(x * SPX), Math.round(py + y * SPX), Math.ceil(SP), Math.ceil(SP));

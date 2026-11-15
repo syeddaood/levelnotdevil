@@ -34,7 +34,7 @@ export function die() {
   }
   meta.state = 'dead_float';
   meta.floatT = 0;
-  showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, '#A85B4B');
+  showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, '#C0392B');
 }
 
 function beginReassemble() {
@@ -51,7 +51,7 @@ function beginReassemble() {
 export function updateEffects() {
   if (meta.state === 'vanish') {
     meta.vanishT++;
-    world.portal.hue += 4;
+    if (world.portal) world.portal.hue += 4;
     if (meta.vanishT === 1) {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
         if (FRAME_A[y][x] === 'X') player.particles.push({
@@ -59,6 +59,10 @@ export function updateEffects() {
           vx: (Math.random() - .5) * 3, vy: -Math.random() * 4 - 1, s: SP, a: 1.4 });
     }
     if (meta.vanishT === 120) showMsg('YOU... VANISHED', 4000);
+    if (meta.vanishT === 280 && hooks.showMap) {
+      hooks.hideMsg();
+      hooks.showMap(meta.levelIndex);
+    }
     return true;
   }
 

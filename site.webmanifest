@@ -1,0 +1,11 @@
+{
+  "name": "The Impossible Levels",
+  "short_name": "Pawive",
+  "description": "A troll platformer of vanishing floors, traveling gaps, and unfair doors. Play free on Pawive.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E2430",
+  "theme_color": "#0E2430",
+  "lang": "en",
+  "categories": ["games", "entertainment"]
+}

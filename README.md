@@ -1,68 +1,67 @@
 # The Impossible Levels
 
-A Level Devil-style troll platformer. The map looks simple and stays identical
-every attempt — but which traps are armed changes after every death, so the
-floor that held you last time might be the one that drops you next time.
+A Level Devil-style troll platformer. **15 levels × 3 stages** (45 maps).
+Chunky orange floors, yellow playfield, grey door exits, static spikes, and
+floating orbs / saws. Trap combinations shift after each death.
 
-Beat all three levels and your character dissolves into the exit portal.
+Levels 11–15 are pit puzzles: mid-drop floaters, sink floors onto spikes,
+staggered double-drops, crumbling far ledges, and bait platforms that look deadly.
 
 ## Run it
 
-No build step. It's plain ES modules, so it needs to be served over HTTP
-(opening `index.html` via `file://` will be blocked by the browser's module
-security rules).
-
 ```bash
-npm start          # runs: npx serve .
-# then open the printed http://localhost:... URL
+npm start          # npx serve .
 ```
 
-Any static server works (`python3 -m http.server`, VS Code Live Server, etc).
+Needs HTTP (ES modules won't load from `file://`).
 
 ## Controls
 
-- Move: arrow keys / A D, or the on-screen buttons on touch devices
-- Jump: up arrow / W / space (tap = short hop, hold = full height)
-- Switch level: click 1 / 2 / 3 in the HUD, or press those number keys
+- Move: arrow keys / A D (on-screen buttons on touch)
+- Jump: up / W / space
+- Switch level: HUD 1–10, or keys `1`–`9` (`0` = level 10)
 
-## Project layout
+## Layout
 
 ```
-index.html          Markup + canvas + HUD
-css/style.css       All styling
+index.html          Canvas + HUD
+css/style.css       Level Devil frame styling
 js/
-  config.js         Constants (canvas, physics, palette) + seeded RNG
-  state.js          Shared mutable state (meta, player, world, keys, hooks)
-  levels.js         Level geometry + trap pools (data only)
-  sprite.js         The pixel character grid + walk-cycle drawing
-  world.js          Builds a level: picks one trap combo, resets, switches levels
-  physics.js        AABB collision + player movement + trap interactions
-  effects.js        Death shatter, floating debris, reassembly, vanish ending
-  render.js         Draws the scene each frame
-  input.js          Keyboard + touch wiring
-  ui.js             DOM wrappers (HUD, message banner)
-  main.js           Entry point + game loop
+  config.js         Physics + Level Devil palette
+  state.js          Shared mutable state
+  levels.js         10×3 chunky-floor stages
+  sprite.js         Pixel character (unchanged feel)
+  world.js          Builds terrain, spikes, orbs, door
+  physics.js        Movement + trap hits (sprite feel unchanged)
+  effects.js        Death / reassemble / vanish
+  render.js         Orange floors, spikes, orbs, grey door
+  input.js / ui.js / main.js
 ```
 
-## How the traps work
+## Progression
 
-The geometry of each level is fixed. Every level also defines a *pool* of
-possible traps; each of the 15 variants arms a different combination:
+Portal (door) → next stage → next level → vanish on 10-3. HUD shows `L-S`.
 
-- **Collapsing floor** — a normal-looking platform that drops shortly after you
-  stand on it. One is guaranteed per variant; sometimes a second.
-- **Pop-up spikes** — hidden until you get close, then they shoot up. 2 of 4
-  spots armed per variant. Never near the spawn.
-- **Crusher** — drops from the ceiling when you pass underneath. 1 of 2 spots.
-  Never over the exit.
-- **Runaway platform** — behaves normally until you touch it, then slides away.
-- **Patrolling floor** — slides back and forth on its own, carrying you with it.
+## Traps
 
-Fairness rules baked into `world.js`: a spike never spawns on a floor that will
-collapse that round, a platform is never both a runaway and a collapser, and no
-trap is armed at the spawn or at the exit.
+- **Floor spikes** — visible by default; jump over them
+- **Movable spikes** — `move: { axis, min, max, speed }` to patrol
+- **Proximity stealth** — `invisible: true` reveals when near (`radius`), re-hides when far (`phase`)
+- **Floating orbs / moving saws** — patrol gaps; same stealth rules
+- **Brown fake floors** — collapse fast; warning dots intensify before vanish
 
-## Tuning
+No hanging crushers. Exits auto-align flush on `exitPlat`.
 
-Most feel/difficulty knobs live in `config.js` (gravity, jump, speed) and in the
-per-trap `chance` / `speed` / radius values in `levels.js` and `world.js`.
+## Ads (all four sides)
+
+Slots surround the canvas: `#ad-top`, `#ad-bottom`, `#ad-left`, `#ad-right`.
+
+```js
+// From browser console:
+window.gameAds.setAd('top', '<img src="banner.png" alt="ad">');
+window.gameAds.setAd('left', yourAdHtml);
+window.gameAds.clearAd('right');
+window.gameAds.showAdPlaceholders(); // dashed labels for layout testing
+```
+
+Or open with `?ads=1` to show placeholders. Side ads hide under 900px width.

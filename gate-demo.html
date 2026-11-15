@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gate Animation Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E8ECF0;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #1A2330;
+  }
+
+  .card {
+    background: #F7F8FA;
+    padding: 36px 40px 32px;
+    border-radius: 12px;
+    border: 1px solid #D5DAE0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .gate-shell {
+    border: 2px solid #4A5560;
+    border-radius: 28px 28px 8px 8px;
+    line-height: 0;
+  }
+
+  .gate-frame {
+    --duration: 1.2s;
+    --back-lag: 24px;
+    position: relative;
+    width: 260px;
+    height: 320px;
+    border-radius: 26px 26px 6px 6px;
+    overflow: hidden;
+    background: #B8C0C8;
+  }
+
+  .panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform: translateY(-100%);
+    transition: transform var(--duration) cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .panel.back {
+    z-index: 1;
+    background: #C8CDD3;
+  }
+
+  .panel.front {
+    z-index: 2;
+    background: #3B6EA5;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 38px,
+      rgba(255, 255, 255, 0.15) 38px,
+      rgba(255, 255, 255, 0.15) 39px
+    );
+  }
+
+  .gate-frame.is-closed .panel.front {
+    transform: translateY(0);
+  }
+
+  .gate-frame.is-closed .panel.back {
+    transform: translateY(calc(-1 * var(--back-lag)));
+  }
+
+  .controls {
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #toggle {
+    appearance: none;
+    border: 1px solid #4A5560;
+    background: #FFFFFF;
+    color: #1A2330;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  #toggle:hover { background: #EEF1F4; }
+  #toggle:active { background: #E2E6EB; }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 500;
+    color: #3A4550;
+  }
+
+  .control-row label span {
+    font-variant-numeric: tabular-nums;
+    color: #5A6570;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #3B6EA5;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="gate-shell">
+      <div class="gate-frame" id="gate" aria-label="Gate opening">
+        <div class="panel back" aria-hidden="true"></div>
+        <div class="panel front" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="toggle">Close gate</button>
+
+      <div class="control-row">
+        <label for="speed">Speed <span id="speedVal">1.2s</span></label>
+        <input type="range" id="speed" min="0.4" max="2.6" step="0.1" value="1.2">
+      </div>
+
+      <div class="control-row">
+        <label for="backLag">Back slide <span id="lagVal">24px</span></label>
+        <input type="range" id="backLag" min="0" max="60" step="1" value="24">
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const frame = document.getElementById('gate');
+  const btn = document.getElementById('toggle');
+  const speed = document.getElementById('speed');
+  const backLag = document.getElementById('backLag');
+  const speedVal = document.getElementById('speedVal');
+  const lagVal = document.getElementById('lagVal');
+
+  function syncVars() {
+    const d = Number(speed.value).toFixed(1);
+    const lag = String(backLag.value);
+    frame.style.setProperty('--duration', d + 's');
+    frame.style.setProperty('--back-lag', lag + 'px');
+    speedVal.textContent = d + 's';
+    lagVal.textContent = lag + 'px';
+  }
+
+  speed.addEventListener('input', syncVars);
+  backLag.addEventListener('input', syncVars);
+
+  btn.addEventListener('click', function () {
+    frame.classList.toggle('is-closed');
+    btn.textContent = frame.classList.contains('is-closed') ? 'Open gate' : 'Close gate';
+  });
+
+  syncVars();
+})();
+</script>
+</body>
+</html>

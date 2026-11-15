@@ -1,30 +1,351 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="https://quge5.com/88/tag.min.js" data-zone="310385" async data-cfasync="false"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>The Impossible Levels</title>
-<link rel="stylesheet" href="css/style.css">
+<title>The Impossible Levels — Free Online Troll Platformer | Pawive</title>
+<meta name="description" content="Play The Impossible Levels free on Pawive — a Level Devil–style troll platformer with vanishing floors, traveling gaps, unfair doors, and 42 packs of bad ideas.">
+<meta name="keywords" content="Pawive, The Impossible Levels, free online game, platformer, troll platformer, Level Devil, browser game, HTML5 game">
+<meta name="author" content="Pawive">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0E2430">
+<link rel="canonical" href="https://pawive.com/">
+<link rel="manifest" href="/site.webmanifest">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pawive">
+<meta property="og:url" content="https://pawive.com/">
+<meta property="og:title" content="The Impossible Levels — Free Online Troll Platformer | Pawive">
+<meta property="og:description" content="Vanishing floors, traveling gaps, and unfair doors. A Level Devil–style browser platformer. Play free on Pawive.">
+<meta property="og:image" content="https://pawive.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Impossible Levels | Pawive">
+<meta name="twitter:description" content="A troll platformer of vanishing floors and unfair doors. Play free in your browser on Pawive.">
+<meta name="twitter:image" content="https://pawive.com/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "The Impossible Levels",
+  "url": "https://pawive.com/",
+  "image": "https://pawive.com/og-image.png",
+  "description": "A Level Devil–style troll platformer with vanishing floors, traveling gaps, and unfair doors. Play free in the browser.",
+  "genre": "Platformer",
+  "playMode": "SinglePlayer",
+  "applicationCategory": "Game",
+  "operatingSystem": "Web browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Pawive",
+    "url": "https://pawive.com/"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is The Impossible Levels free to play?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The Impossible Levels is free to play in your browser on Pawive. There is no paywall on the world map — advertising helps keep the survey of bad ideas running."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many levels are there?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There are 42 packs of stages. Each pack has its own trick, so clearing one lesson does not mean the next will play fair."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do the floors disappear?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Vanishing tiles trigger the moment your feet touch them — there is no grace period. Permanent safe pads never vanish, and there is always a working hop-chain if you look carefully."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the hole that chases me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That is the traveling gap. A hole opens near the exit when you leave the start pad, then slides toward you at a steady speed. Standing still is a strategy, until it isn't."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to download anything or make an account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is an HTML5 game that runs in the browser. Progress is saved in localStorage on your device — no account required."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work on mobile?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. On phones and tablets you get on-screen controls for left, right, and jump. Landscape helps, but the stages are short either way."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my progress saved?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — locally in the browser. Clear site data (or wipe localStorage for pawive.com) and the map resets. We do not sync progress to a server."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What games is it similar to?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It sits in the same mean little niche as Level Devil and other troll platformers: short stages, unreliable floors, and exits that refuse to behave."
+      }
+    }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20260728b">
+<link rel="stylesheet" href="css/site-pages.css?v=20260728b">
 </head>
 <body>
-<div id="wrap">
-  <canvas id="cv" width="960" height="540"></canvas>
-  <div id="hud">LEVEL <span id="lvl">1</span> &nbsp;&nbsp; DEATHS: <span id="deaths">0</span>
-    <span id="lvlsel">
-      <button class="lbtn" data-l="0">1</button><button class="lbtn" data-l="1">2</button><button class="lbtn" data-l="2">3</button>
-    </span>
-  </div>
-  <div id="msg"></div>
-  <div id="controls">
-    <div class="pad">
-      <div class="btn" id="bl">&#9664;</div>
-      <div class="btn" id="br">&#9654;</div>
+<!--
+  The Impossible Levels — 42 packs × 3 stages.
+  Layout: portal embed (960×540) with ad rails #ad-top / #ad-left / #ad-right / #ad-bottom.
+  Ads: gameAds.setAd('top'|'left'|'right'|'bottom', html)
+  Map: Esc / MAP · Play: ENTER / click node (all unlocked in playtest)
+  Jump to stage: gotoStage(1, 2)  ·  gotoLevel(0)  ·  unlockAll()
+  1-1 vanishNear tiles · 1-2 travelGap sliding hole
+-->
+<div id="shell">
+  <aside class="ad-slot ad-top" id="ad-top" data-ad="top" aria-hidden="true"></aside>
+  <div class="shell-mid">
+    <aside class="ad-slot ad-left" id="ad-left" data-ad="left" aria-hidden="true"></aside>
+    <div id="wrap">
+      <div id="map-screen" hidden aria-hidden="true">
+        <div class="map-sky" aria-hidden="true"></div>
+        <div class="map-grid" aria-hidden="true"></div>
+        <header class="map-mast">
+          <p class="map-eyebrow">A SURVEY OF BAD IDEAS</p>
+          <h1 class="map-title">THE&nbsp;IMPOSSIBLE<br>LEVELS</h1>
+        </header>
+        <div class="map-board">
+          <svg class="map-path-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path id="map-path-glow" class="map-path-glow" fill="none" />
+            <path id="map-path-line" class="map-path-line" fill="none" />
+          </svg>
+          <div id="map-nodes" class="map-nodes"></div>
+          <div id="map-cursor" class="map-cursor" hidden>▼</div>
+          <div id="map-hint" class="map-hint" hidden>press space</div>
+        </div>
+        <footer class="map-dock">
+          <div class="map-dock-panel">
+            <button type="button" id="map-mute" class="map-icon-btn" aria-label="Mute">♪</button>
+            <span id="map-best" class="map-best">Best --:--</span>
+            <span class="map-level-name">1 · WALK</span>
+          </div>
+          <button type="button" id="map-to-game" class="map-play">ENTER</button>
+        </footer>
+      </div>
+      <canvas id="cv" width="960" height="540"></canvas>
+      <div id="hud">LEVEL <span id="lvl">1-1</span> &nbsp;&nbsp; DEATHS: <span id="deaths">0</span>
+        <button type="button" id="map-back" class="map-back-btn" title="World map">MAP</button>
+        <span id="lvlsel">
+          <button class="lbtn" data-l="0">1</button>
+          <button class="lbtn" data-l="1">2</button>
+          <button class="lbtn" data-l="2">3</button>
+          <button class="lbtn" data-l="3">4</button>
+          <button class="lbtn" data-l="4">5</button>
+          <button class="lbtn" data-l="5">6</button>
+          <button class="lbtn" data-l="6">7</button>
+          <button class="lbtn" data-l="7">8</button>
+          <button class="lbtn" data-l="8">9</button>
+          <button class="lbtn" data-l="9">10</button>
+          <button class="lbtn" data-l="10">11</button>
+          <button class="lbtn" data-l="11">12</button>
+          <button class="lbtn" data-l="12">13</button>
+          <button class="lbtn" data-l="13">14</button>
+          <button class="lbtn" data-l="14">15</button>
+          <button class="lbtn" data-l="15">16</button>
+          <button class="lbtn" data-l="16">17</button>
+          <button class="lbtn" data-l="17">18</button>
+          <button class="lbtn" data-l="18">19</button>
+          <button class="lbtn" data-l="19">20</button>
+          <button class="lbtn" data-l="20">21</button>
+          <button class="lbtn" data-l="21">22</button>
+          <button class="lbtn" data-l="22">23</button>
+          <button class="lbtn" data-l="23">24</button>
+          <button class="lbtn" data-l="24">25</button>
+          <button class="lbtn" data-l="25">26</button>
+          <button class="lbtn" data-l="26">27</button>
+          <button class="lbtn" data-l="27">28</button>
+          <button class="lbtn" data-l="28">29</button>
+          <button class="lbtn" data-l="29">30</button>
+          <button class="lbtn" data-l="30">31</button>
+          <button class="lbtn" data-l="31">32</button>
+          <button class="lbtn" data-l="32">33</button>
+          <button class="lbtn" data-l="33">34</button>
+          <button class="lbtn" data-l="34">35</button>
+          <button class="lbtn" data-l="35">36</button>
+          <button class="lbtn" data-l="36">37</button>
+          <button class="lbtn" data-l="37">38</button>
+          <button class="lbtn" data-l="38">39</button>
+          <button class="lbtn" data-l="39">40</button>
+          <button class="lbtn" data-l="40">41</button>
+          <button class="lbtn" data-l="41">42</button>
+        </span>
+      </div>
+      <div id="msg"></div>
+      <div id="controls">
+        <div class="pad">
+          <div class="btn" id="bl">&#9664;</div>
+          <div class="btn" id="br">&#9654;</div>
+        </div>
+        <div class="pad">
+          <div class="btn" id="bj">&#9650;</div>
+        </div>
+      </div>
     </div>
-    <div class="pad">
-      <div class="btn" id="bj">&#9650;</div>
-    </div>
+    <aside class="ad-slot ad-right" id="ad-right" data-ad="right" aria-hidden="true"></aside>
   </div>
+  <aside class="ad-slot ad-bottom" id="ad-bottom" data-ad="bottom" aria-hidden="true"></aside>
+
+  <div class="home-copy">
+    <section class="home-seo" aria-label="About the game">
+      <h2>What is The Impossible Levels?</h2>
+      <p>
+        The Impossible Levels is a free browser troll platformer — no download, no account, just
+        a survey of bad ideas waiting on the world map. It is a Level Devil–style run of short
+        stages where floors lie, gaps travel, and doors change their minds. There are 42 packs
+        of stages; your progress stays on your device in the browser.
+      </p>
+
+      <h2>How to play</h2>
+      <p>
+        Move with the arrow keys or the on-screen controls, jump when you must, and reach the
+        door before the level finishes teaching you a lesson. Deaths are counted per stage.
+        Clear a stage cleanly and your best time is saved for the map.
+      </p>
+
+      <h2>The mechanics that will kill you</h2>
+      <p>
+        Vanishing floors: some tiles disappear the instant your feet touch them — no grace
+        period, no apology. Permanent safe pads never vanish, so a hop-chain always exists if
+        you are willing to find it the hard way.
+      </p>
+      <p>
+        Traveling gaps: leave the start pad and a hole opens near the exit, then slides toward
+        you at a steady, unkind pace. The floor you trusted becomes the floor that is missing.
+      </p>
+      <p>
+        Unfair doors: exits that move, close from above, or simply change their mind. Reaching
+        the frame is not the same as being allowed through it.
+      </p>
+
+      <h2>Tips for surviving a troll platformer</h2>
+      <p>
+        Edge forward tile by tile. Treat every death as a note, not a verdict — most stages are
+        beatable in under 30 seconds once you know the trick. Rushing is how the survey grades you.
+      </p>
+
+      <h2>Free browser platformer, no download</h2>
+      <p>
+        If you like games like Level Devil, this free online troll platformer is built for the
+        same short-stage cruelty — an HTML5 game with no download, just open the page and start walking.
+      </p>
+    </section>
+
+    <section class="home-faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently asked questions</h2>
+
+      <h3>Is The Impossible Levels free to play?</h3>
+      <p>
+        Yes. The Impossible Levels is free to play in your browser on Pawive. There is no paywall
+        on the world map — advertising helps keep the survey of bad ideas running.
+      </p>
+
+      <h3>How many levels are there?</h3>
+      <p>
+        There are 42 packs of stages. Each pack has its own trick, so clearing one lesson does
+        not mean the next will play fair.
+      </p>
+
+      <h3>Why do the floors disappear?</h3>
+      <p>
+        Vanishing tiles trigger the moment your feet touch them — there is no grace period.
+        Permanent safe pads never vanish, and there is always a working hop-chain if you look carefully.
+      </p>
+
+      <h3>What is the hole that chases me?</h3>
+      <p>
+        That is the traveling gap. A hole opens near the exit when you leave the start pad, then
+        slides toward you at a steady speed. Standing still is a strategy, until it isn't.
+      </p>
+
+      <h3>Do I need to download anything or make an account?</h3>
+      <p>
+        No. It is an HTML5 game that runs in the browser. Progress is saved in localStorage on
+        your device — no account required.
+      </p>
+
+      <h3>Does it work on mobile?</h3>
+      <p>
+        Yes. On phones and tablets you get on-screen controls for left, right, and jump.
+        Landscape helps, but the stages are short either way.
+      </p>
+
+      <h3>Is my progress saved?</h3>
+      <p>
+        Yes — locally in the browser. Clear site data (or wipe localStorage for pawive.com) and
+        the map resets. We do not sync progress to a server.
+      </p>
+
+      <h3>What games is it similar to?</h3>
+      <p>
+        It sits in the same mean little niche as Level Devil and other troll platformers: short
+        stages, unreliable floors, and exits that refuse to behave.
+      </p>
+    </section>
+  </div>
+
+  <nav class="game-site-footer" aria-label="Site links">
+    <a href="/about.html">About</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+  </nav>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20260728c"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+</script>
 </body>
 </html>
