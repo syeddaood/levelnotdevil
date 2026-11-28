@@ -37,6 +37,12 @@
 //   revealAfter: N            — timed fallback if never approached
 // Spike move: { axis, min, max, speed }
 // Saw / orb:  { x, y, r, axis, min, max, speed, invisible?, wrapX? }
+// Spike pulse: { period, armFor?, warnFor? } — timed cycle, ignores stealth/coinTrigger:
+//   safe -> warn (blinks, not lethal) -> armed -> safe, looping every `period` frames.
+// pendulums: { ax, ay, len, maxAngle?, speed?, r? } — swings from a fixed anchor on a
+//   visible chain; always visible (the swing itself is the telegraph).
+// drops: { x, y, fallTo, triggerRadius?, r?, warnFor?, cooldown? } — hangs near the
+//   ceiling, wobble-warns when the player passes underneath, falls to fallTo, resets.
 
 export function getStage(levelIndex, stageIndex) {
   return LEVELS[levelIndex].stages[stageIndex];
@@ -435,7 +441,7 @@ export const LEVELS = [
       { start: { x: 100, y: 100 },
         platforms: [
           { x: 40, y: 100, w: 220, h: 60 },
-          { x: 40, y: 380, w: 560, h: 160 },
+          { x: 40, y: 380, w: 580, h: 160 },
           { x: 700, y: 280, w: 220, h: 260 }],
         exitPlat: 2, portalOx: 140,
         pool: {
@@ -818,7 +824,7 @@ export const LEVELS = [
       // Gap looks jumpable; far pad sinks — catch shelf below then climb
       { start: { x: 70, y: 220 },
         platforms: [
-          { x: 40, y: 220, w: 280, h: 60 },
+          { x: 40, y: 220, w: 328, h: 60 },
           { x: 560, y: 220, w: 200, h: 50, floor: 'sink' },
           { x: 520, y: 350, w: 160, h: 36 },
           { x: 720, y: 280, w: 120, h: 36 },
@@ -848,7 +854,7 @@ export const LEVELS = [
       // Crumble + stealth catch platform (narrow)
       { start: { x: 80, y: 210 },
         platforms: [
-          { x: 40, y: 210, w: 260, h: 55 },
+          { x: 40, y: 210, w: 280, h: 55 },
           { x: 520, y: 210, w: 220, h: 50, floor: 'sink' },
           { x: 480, y: 360, w: 100, h: 32 },
           { x: 640, y: 300, w: 120, h: 36 },
@@ -875,7 +881,7 @@ export const LEVELS = [
       { start: { x: 70, y: 160 },
         platforms: [
           { x: 40, y: 160, w: 200, h: 50 },
-          { x: 400, y: 300, w: 160, h: 40, floor: 'bait' },
+          { x: 400, y: 300, w: 185, h: 40, floor: 'bait' },
           { x: 680, y: 220, w: 140, h: 40 },
           { x: 840, y: 160, w: 100, h: 320 }],
         exitPlat: 3, portalOx: 30,
@@ -1127,7 +1133,7 @@ export const LEVELS = [
           { x: 280, y: 380, w: 120, h: 36 },
           { x: 440, y: 380, w: 120, h: 36 },
           { x: 600, y: 380, w: 120, h: 36 },
-          { x: 780, y: 260, w: 150, h: 220 }],
+          { x: 780, y: 290, w: 150, h: 190 }],
         exitPlat: 4, portalOx: 60,
         pool: {
           spikes: [],
@@ -1653,10 +1659,10 @@ export const LEVELS = [
       // Marked decoy at the gap end; solid pad sits one tile (40px) left
       { start: { x: 70, y: 320 },
         platforms: [
-          { x: 40, y: 340, w: 220, h: 50 },
+          { x: 40, y: 340, w: 270, h: 50 },
           { x: 420, y: 300, w: 80, h: 36 },
           { x: 460, y: 300, w: 100, h: 36, decoy: true },
-          { x: 700, y: 240, w: 220, h: 300 }],
+          { x: 600, y: 240, w: 220, h: 300 }],
         exitPlat: 3, portalOx: 90,
         pool: {
           spikes: [],
@@ -1686,7 +1692,7 @@ export const LEVELS = [
           { x: 40, y: 320, w: 200, h: 50 },
           { x: 360, y: 280, w: 64, h: 32 },
           { x: 400, y: 240, w: 110, h: 36, decoy: true },
-          { x: 560, y: 260, w: 70, h: 34 },
+          { x: 560, y: 260, w: 110, h: 34 },
           { x: 600, y: 220, w: 100, h: 36, decoy: true },
           { x: 760, y: 180, w: 160, h: 360 }],
         exitPlat: 5, portalOx: 60,
@@ -2324,7 +2330,7 @@ export const LEVELS = [
       { start: { x: 70, y: 300 },
         platforms: [
           { x: 40, y: 320, w: 280, h: 50 },
-          { x: 560, y: 300, w: 140, h: 40 },
+          { x: 437, y: 300, w: 263, h: 40 },
           { x: 760, y: 240, w: 160, h: 300 },
           { x: 360, y: 480, w: 160, h: 50 }],
         exitPlat: 2, portalOx: 70,
@@ -2334,13 +2340,13 @@ export const LEVELS = [
             { x: 380, y: 480, w: 48, plat: 3 },
             { x: 450, y: 480, w: 48, plat: 3 }],
           orbs: [
-            { x: 500, y: 220, r: 12, axis: 'y', min: 150, max: 300, speed: 1.25 }] } },
+            { x: 500, y: 220, r: 12, axis: 'y', min: 150, max: 280, speed: 1.25 }] } },
 
       // Two air-swap gaps in a row
       { start: { x: 60, y: 280 },
         platforms: [
           { x: 40, y: 300, w: 200, h: 50 },
-          { x: 360, y: 300, w: 100, h: 40 },
+          { x: 360, y: 300, w: 145, h: 40 },
           { x: 620, y: 280, w: 100, h: 40 },
           { x: 800, y: 220, w: 140, h: 320 },
           { x: 260, y: 480, w: 100, h: 50 },
@@ -2628,7 +2634,7 @@ export const LEVELS = [
           { x: 380, y: 280, w: 56, h: 32, floor: 'sink', delay: 24 },
           { x: 500, y: 260, w: 70, h: 34 },
           { x: 540, y: 260, w: 90, h: 34, decoy: true },
-          { x: 720, y: 220, w: 200, h: 320 }],
+          { x: 680, y: 220, w: 200, h: 320 }],
         exitPlat: 5, portalOx: 80,
         pool: {
           spikes: [],
@@ -2788,6 +2794,131 @@ export const LEVELS = [
             { x: 740, y: 405, w: 50, plat: 2 }],
           saws: [
             { x: 400, y: 250, r: 14, axis: 'x', min: 200, max: 650, speed: 1.35 }] } }
+    ]
+  },
+
+  // ═══════════════════════════════════════════════
+  // LEVEL 43 — pendulum blades: swing from a fixed anchor, always visible
+  // ═══════════════════════════════════════════════
+  {
+    name: 'SWING',
+    theme: themes[20],
+    stages: [
+      // One blade over a flat gap — read the swing, cross on the away-beat
+      { start: { x: 70, y: 300 },
+        platforms: [
+          { x: 40, y: 320, w: 220, h: 50 },
+          { x: 380, y: 320, w: 260, h: 50 }],
+        exitPlat: 1, portalOx: 150,
+        pool: {
+          spikes: [],
+          pendulums: [{ ax: 320, ay: 130, len: 170, maxAngle: 0.8, speed: 0.045, r: 15 }] } },
+
+      // Two blades swinging out of phase over the same gap — thread the weave
+      { start: { x: 70, y: 300 },
+        platforms: [
+          { x: 40, y: 320, w: 200, h: 50 },
+          { x: 375, y: 320, w: 260, h: 50 }],
+        exitPlat: 1, portalOx: 150,
+        pool: {
+          spikes: [],
+          pendulums: [
+            { ax: 280, ay: 110, len: 180, maxAngle: 0.75, speed: 0.045, r: 14, startAt: 0 },
+            { ax: 335, ay: 110, len: 180, maxAngle: 0.75, speed: 0.045, r: 14, startAt: 3.14159 }] } },
+
+      // Blade over the first gap, static spike waiting on the landing
+      { start: { x: 70, y: 280 },
+        platforms: [
+          { x: 40, y: 300, w: 200, h: 50 },
+          { x: 370, y: 300, w: 140, h: 40 },
+          { x: 640, y: 300, w: 260, h: 50 }],
+        exitPlat: 2, portalOx: 160,
+        pool: {
+          spikes: [{ x: 680, y: 300, w: 40, plat: 2 }],
+          pendulums: [{ ax: 305, ay: 100, len: 190, maxAngle: 0.8, speed: 0.05, r: 15 }] } }
+    ]
+  },
+
+  // ═══════════════════════════════════════════════
+  // LEVEL 44 — pulse spikes: timed arm/disarm cycle, blinks before it rises
+  // ═══════════════════════════════════════════════
+  {
+    name: 'FLICKER',
+    theme: themes[25],
+    stages: [
+      // One pulse spike blocking a flat corridor — wait for the safe window
+      { start: { x: 50, y: 300 },
+        platforms: [
+          { x: 40, y: 320, w: 900, h: 50 }],
+        exitPlat: 0, portalOx: 820,
+        pool: {
+          spikes: [
+            { x: 440, y: 320, w: 60, pulse: { period: 110, armFor: 45, warnFor: 20 } }] } },
+
+      // Two independently-timed pulses — read each one on its own clock
+      { start: { x: 50, y: 300 },
+        platforms: [
+          { x: 40, y: 320, w: 900, h: 50 }],
+        exitPlat: 0, portalOx: 820,
+        pool: {
+          spikes: [
+            { x: 300, y: 320, w: 60, pulse: { period: 100, armFor: 40, warnFor: 18 } },
+            { x: 600, y: 320, w: 60, pulse: { period: 130, armFor: 45, warnFor: 20, startAt: 60 } }] } },
+
+      // Pulse spike mid-platform, saw gating the next gap
+      { start: { x: 70, y: 280 },
+        platforms: [
+          { x: 40, y: 300, w: 260, h: 55 },
+          { x: 420, y: 300, w: 260, h: 55 },
+          { x: 800, y: 300, w: 160, h: 55 }],
+        exitPlat: 2, portalOx: 50,
+        pool: {
+          spikes: [
+            { x: 500, y: 300, w: 60, plat: 1, pulse: { period: 110, armFor: 45, warnFor: 20 } }],
+          saws: [
+            { x: 720, y: 260, r: 14, axis: 'y', min: 200, max: 320, speed: 1.4 }] } }
+    ]
+  },
+
+  // ═══════════════════════════════════════════════
+  // LEVEL 45 — falling ceiling drops; finale combines all three new traps
+  // ═══════════════════════════════════════════════
+  {
+    name: 'ICEFALL',
+    theme: themes[30],
+    stages: [
+      // One drop — wobble is the warning, cross before or wait it out
+      { start: { x: 50, y: 260 },
+        platforms: [
+          { x: 40, y: 280, w: 900, h: 50 }],
+        exitPlat: 0, portalOx: 820,
+        pool: {
+          spikes: [],
+          drops: [{ x: 460, y: 60, fallTo: 280, triggerRadius: 80, r: 15, warnFor: 25, cooldown: 90 }] } },
+
+      // Two staggered drops along the corridor
+      { start: { x: 50, y: 260 },
+        platforms: [
+          { x: 40, y: 280, w: 900, h: 50 }],
+        exitPlat: 0, portalOx: 820,
+        pool: {
+          spikes: [],
+          drops: [
+            { x: 300, y: 60, fallTo: 280, triggerRadius: 70, r: 14, warnFor: 22, cooldown: 80 },
+            { x: 620, y: 60, fallTo: 280, triggerRadius: 70, r: 14, warnFor: 28, cooldown: 90 }] } },
+
+      // Finale: pendulum over the first gap, pulse spike on the landing, drop over the second gap
+      { start: { x: 70, y: 280 },
+        platforms: [
+          { x: 40, y: 300, w: 220, h: 50 },
+          { x: 380, y: 300, w: 200, h: 40 },
+          { x: 700, y: 300, w: 180, h: 50 }],
+        exitPlat: 2, portalOx: 80,
+        pool: {
+          spikes: [
+            { x: 460, y: 300, w: 50, plat: 1, pulse: { period: 100, armFor: 40, warnFor: 18 } }],
+          pendulums: [{ ax: 320, ay: 110, len: 180, maxAngle: 0.8, speed: 0.045, r: 15 }],
+          drops: [{ x: 640, y: 60, fallTo: 300, triggerRadius: 70, r: 14, warnFor: 24, cooldown: 90 }] } }
     ]
   }
 

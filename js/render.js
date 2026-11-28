@@ -378,6 +378,17 @@ export function draw() {
   world.spikes.forEach(sp => {
     if (!sp.visible) return;
     drawSpikes(sp, th.spike || SPIKE);
+    // Pulse-spike telegraph: a few blinking dots right before it arms.
+    if (sp.pulse && sp.warn) {
+      const blink = Math.sin(sp.pulseT * 0.9) > 0;
+      if (blink) {
+        ctx.fillStyle = INK;
+        const midY = sp.ceil ? sp.y + 6 : sp.y - 6;
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(sp.x + sp.w * (i + 0.5) / 3 - 2, midY, 4, 4);
+        }
+      }
+    }
   });
 
   world.orbs.forEach(o => {
@@ -395,6 +406,39 @@ export function draw() {
   world.saws.forEach(sw => {
     if (!sw.visible) return;
     drawSaw(sw, th.spike || SPIKE);
+  });
+
+  // Pendulum blades: chain + anchor peg + blade (tilts with the swing, not spinning).
+  world.pendulums.forEach(p => {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(p.ax, p.ay);
+    ctx.lineTo(p.bx, p.by);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.ax, p.ay, 4, 0, Math.PI * 2);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    drawSaw({ x: p.bx, y: p.by, r: p.r, angle: p.angle }, th.spike || SPIKE);
+  });
+
+  // Falling ceiling drops: icicle shape; wobbles in place while warning.
+  world.drops.forEach(d => {
+    if (d.state === 'resetting') return;
+    const wobble = d.state === 'warn' ? (Math.random() - 0.5) * 3 : 0;
+    const dx = d.x + wobble, dy = d.y;
+    ctx.fillStyle = th.spike || SPIKE;
+    ctx.beginPath();
+    ctx.moveTo(dx - d.r, dy - d.r);
+    ctx.lineTo(dx + d.r, dy - d.r);
+    ctx.lineTo(dx, dy + d.r * 1.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(dx - d.r * 0.3, dy - d.r * 0.5, d.r * 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
   });
 
   if (world.fakePortal) drawDoor(world.fakePortal);

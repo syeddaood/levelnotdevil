@@ -122,12 +122,15 @@ export function buildLevel(levelIndex, stageIndex, v) {
     ? { period: pool.rhythm.period || 36, beats: pool.rhythm.beats || 3 }
     : null;
 
-  // Floor spikes: static, movable, proximity-stealth, or coin-triggered pop-ups.
+  // Floor spikes: static, movable, proximity-stealth, coin-triggered pop-ups, or timed pulses.
   world.spikes = (pool.spikes || [])
     .filter(s => s.plat == null || !fakeSet.has(s.plat))
     .map(s => {
       const coinTrig = s.coinTrigger || null;
-      const stealth = coinTrig
+      // Pulse spikes are always visible (the cycle itself is the telegraph), never stealthed.
+      const stealth = s.pulse
+        ? { invisible: false, visible: true, armed: false, revealAfter: 0, radius: 0, phase: false }
+        : coinTrig
         ? { invisible: true, visible: false, armed: false, revealAfter: 99999, radius: 0, phase: false }
         : stealthFields(s);
       const sp = {
@@ -135,7 +138,7 @@ export function buildLevel(levelIndex, stageIndex, v) {
         ceil: !!s.ceil,
         ...stealth,
         coinTrigger: coinTrig,
-        rise: coinTrig ? 0 : (s.h || SPIKE_H),
+        rise: (coinTrig || s.pulse) ? 0 : (s.h || SPIKE_H),
         popping: false
       };
       if (s.move) {
@@ -147,8 +150,41 @@ export function buildLevel(levelIndex, stageIndex, v) {
         };
         sp.dir = 1;
       }
+      if (s.pulse) {
+        sp.pulse = {
+          period: s.pulse.period || 120,
+          armFor: s.pulse.armFor != null ? s.pulse.armFor : 50,
+          warnFor: s.pulse.warnFor != null ? s.pulse.warnFor : 20
+        };
+        sp.pulseT = s.pulse.startAt || 0;
+        sp.warn = false;
+      }
       return sp;
     });
+
+  // Pendulum blades: swing from a fixed anchor on a visible chain. Always visible —
+  // the swing itself is the telegraph.
+  world.pendulums = (pool.pendulums || []).map(p => ({
+    ax: p.ax, ay: p.ay,
+    len: p.len,
+    maxAngle: p.maxAngle != null ? p.maxAngle : 0.9,
+    speed: p.speed != null ? p.speed : 0.045,
+    r: p.r || 15,
+    t: p.startAt || 0,
+    bx: p.ax, by: p.ay + p.len
+  }));
+
+  // Falling ceiling drops: idle near the ceiling, wobble-warn when the player gets
+  // underneath, then fall and reset after a cooldown.
+  world.drops = (pool.drops || []).map(d => ({
+    x: d.x, restY: d.y, y: d.y,
+    fallTo: d.fallTo,
+    r: d.r || 13,
+    triggerRadius: d.triggerRadius != null ? d.triggerRadius : 70,
+    warnFor: d.warnFor != null ? d.warnFor : 25,
+    cooldown: d.cooldown != null ? d.cooldown : 90,
+    state: 'idle', timer: 0, vy: 0
+  }));
 
   // Floating orbs.
   world.orbs = [];

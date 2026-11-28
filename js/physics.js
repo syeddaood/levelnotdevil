@@ -749,6 +749,26 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
         sp.visible = true;
         sp.armed = sp.rise > 3;
       }
+    } else if (sp.pulse) {
+      // Timed arm/disarm cycle: safe -> warn (blink, not lethal) -> armed -> safe.
+      // Frame-rate independent (scaled by f) per the new-trap physics requirement.
+      sp.pulseT += f;
+      const h = sp.h || SPIKE_H;
+      const cyc = sp.pulseT % sp.pulse.period;
+      const armStart = sp.pulse.period - sp.pulse.armFor;
+      const warnStart = armStart - sp.pulse.warnFor;
+      if (cyc >= armStart) {
+        sp.warn = false;
+        sp.rise = Math.min(h, sp.rise + 4.5 * f);
+        sp.armed = sp.rise > 3;
+      } else if (cyc >= warnStart) {
+        sp.warn = true;
+        sp.armed = false;
+      } else {
+        sp.warn = false;
+        sp.armed = false;
+        sp.rise = Math.max(0, sp.rise - 4.5 * f);
+      }
     } else {
       const midY = sp.ceil ? sp.y + sp.h / 2 : sp.y - sp.h / 2;
       updateStealth(sp, cx, cy, sp.x + sp.w / 2, midY);
@@ -792,6 +812,36 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     if (!sw.armed) return;
     const dx = cx - sw.x, dy = cy - sw.y;
     if (dx * dx + dy * dy < (sw.r + 6) * (sw.r + 6)) die();
+  });
+
+  // --- pendulum blades: swing from a fixed anchor; always visible (no stealth) ---
+  world.pendulums.forEach(p => {
+    p.t += p.speed * f;
+    const angle = p.maxAngle * Math.sin(p.t);
+    p.angle = angle;
+    p.bx = p.ax + Math.sin(angle) * p.len;
+    p.by = p.ay + Math.cos(angle) * p.len;
+    const dx = cx - p.bx, dy = cy - p.by;
+    if (dx * dx + dy * dy < (p.r + 6) * (p.r + 6)) die();
+  });
+
+  // --- falling ceiling drops: idle -> warn (wobble) -> falling -> cooldown -> idle ---
+  world.drops.forEach(d => {
+    if (d.state === 'idle') {
+      if (Math.abs(cx - d.x) < d.triggerRadius) { d.state = 'warn'; d.timer = 0; }
+    } else if (d.state === 'warn') {
+      d.timer += f;
+      if (d.timer >= d.warnFor) { d.state = 'falling'; d.vy = 0; }
+    } else if (d.state === 'falling') {
+      d.vy += G * f;
+      d.y += d.vy * f;
+      const dx = cx - d.x, dy = cy - d.y;
+      if (dx * dx + dy * dy < (d.r + 6) * (d.r + 6)) die();
+      if (d.y >= d.fallTo || d.y > H + 50) { d.state = 'resetting'; d.timer = 0; }
+    } else if (d.state === 'resetting') {
+      d.timer += f;
+      if (d.timer >= d.cooldown) { d.state = 'idle'; d.y = d.restY; d.vy = 0; }
+    }
   });
 
   if (updateTurretsAndBullets()) return;

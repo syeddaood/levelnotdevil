@@ -30,6 +30,7 @@ export const player = {
 export const world = {
   solids: [], movers: [], spikes: [], orbs: [], saws: [], coins: [], crates: [],
   turrets: [], bullets: [], switches: [], crushers: [],
+  pendulums: [], drops: [],
   gravTriggers: [],
   ctrlTriggers: [],
   ctrlInvert: false,    // swap left/right input when true
