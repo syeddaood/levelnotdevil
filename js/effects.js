@@ -16,7 +16,6 @@ export function die() {
   meta.deaths++;
   document.getElementById('deaths').textContent = meta.deaths;
   meta.shake = 12;
-  meta.variant = (meta.variant + 1) % 15; // same map, new trap combination
 
   // Break the sprite into big 4x4 chunks that will float around the screen.
   world.chunks = [];
@@ -34,7 +33,7 @@ export function die() {
   }
   meta.state = 'dead_float';
   meta.floatT = 0;
-  showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, '#C0392B');
+  showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, world.theme && world.theme['actor/hazard']);
 }
 
 function beginReassemble() {
@@ -61,7 +60,7 @@ export function updateEffects() {
     if (meta.vanishT === 120) showMsg('YOU... VANISHED', 4000);
     if (meta.vanishT === 280 && hooks.showMap) {
       hooks.hideMsg();
-      hooks.showMap(meta.levelIndex);
+      hooks.showMap(meta.bonusId ? 'bonus' : meta.levelIndex);
     }
     return true;
   }

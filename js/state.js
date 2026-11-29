@@ -1,19 +1,18 @@
 // All shared mutable state lives here so modules can read/write it without cycles.
 
-import { VARIANTS } from './config.js';
-
 export const meta = {
   deaths: 0,
   state: 'map',           // 'map' | 'play' | 'door_close' | 'next' | 'dead_float' | 'reassemble' | 'vanish'
-  levelIndex: 0,          // 0–41
-  stageIndex: 0,          // 0–2
-  variant: Math.floor(Math.random() * VARIANTS),
+  levelIndex: 0,          // 0–44 (44 = secret level)
+  bonusId: null,          // non-null while playing a bonus stage ('long-1' | 'vertical-1'); overrides levelIndex
   vanishT: 0,
   floatT: 0,
   playT: 0,               // frames since stage entered play
   shake: 0,
   msgTimer: 0,
-  hintShown: false
+  hintShown: false,
+  titleT: 0,              // frames the level title card has been showing (0 = hidden)
+  checkpoint: null        // { x, y } — most recent flag touched this attempt
 };
 
 export const player = {
@@ -42,8 +41,24 @@ export const world = {
   doorChain: null,      // stepping-stone doors over spikes + sinking exit
   travelGap: null,      // single-tile hole sliding along a floor row
   jumpFlee: null,       // exit tile+door slide away when player jumps
-  chunks: [],             // floating debris pieces after death
-  theme: null             // current level theme (visual only)
+  chunks: [],           // floating debris pieces after death
+  theme: null,          // active world's full role->hex palette
+  worldId: 'dusk',      // active world id (for fx/particles/ice)
+  ice: false,           // Frost world: low friction, longer slides
+  fx: null,             // ambient particle kind: dust|embers|spores|snow|void
+  pools: [],            // liquid hazard rects (lava/acid/water) — instant death
+  pads: [],             // bounce pads (generic launch; traps may override)
+  checkpoints: [],      // respawn flags
+  shards: [],           // 3 per level, optional pickups
+  crumbleTiles: [],     // per-tile crumble refs (collapsing_bridge, chain_collapse, ...)
+  speedMul: 1,          // sticky-floor-style global speed multiplier
+  windX: 0,             // horizontal wind force applied to the player
+  trapRuntime: null,    // this level's unique trap instance ({update,draw,...})
+  trapRuntimes: [],     // bonus stages only: one trap instance per section
+  rng: null,            // seeded per-level RNG (background art + any trap that wants determinism)
+  bounds: { w: 960, h: 540 }, // level pixel size (bigger than the screen for bonus stages)
+  cameraMode: null,     // null | 'h' | 'v' — bonus stages only
+  camera: { x: 0, y: 0 } // top-left of the visible window into the level
 };
 
 export const keys = {};   // populated by input.js, read by player/effects

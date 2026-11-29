@@ -1,20 +1,19 @@
 // Entry point: wires modules together and runs the game loop.
 
 import { W, H, PW, PH, DOOR_SHUTTER_FRAMES, PHYS_DT_MAX } from './config.js';
-import { getStage } from './levels.js';
+import { LEVELS } from './levels.js';
 import { meta, player, world, hooks } from './state.js';
 import { resetPlayer, advanceStage } from './world.js';
 import { updatePlayer } from './physics.js';
 import { updateEffects } from './effects.js';
 import { draw } from './render.js';
 import { initInput } from './input.js';
-import { el, showMsg, hideMsg } from './ui.js';
+import { el, showMsg, hideMsg, updateBonusHud } from './ui.js';
 import { rectsHit } from './physics.js';
-import { showAdPlaceholders } from './ads.js';
 import { initMap, isMapOpen, showMap } from './map.js';
 
 // hooks used by effects.js (avoids circular imports)
-hooks.startPoint = () => getStage(meta.levelIndex, meta.stageIndex).start;
+hooks.startPoint = () => meta.checkpoint || world.spawn;
 hooks.hideMsg = hideMsg;
 hooks.showMsg = showMsg;
 hooks.resetPlayer = resetPlayer;
@@ -29,11 +28,8 @@ function finishPortalTransit() {
     return;
   }
   meta.state = 'next'; meta.vanishT = 0;
-  if (result === 'stage') {
-    showMsg('STAGE ' + (meta.stageIndex + 1), 1200);
-  } else {
-    showMsg('LEVEL ' + (meta.levelIndex + 1), 1200);
-  }
+  const lvl = LEVELS[meta.levelIndex];
+  showMsg((lvl.boss ? 'BOSS · ' : '') + 'LEVEL ' + lvl.num, 1200);
 }
 
 function startDoorClose() {
@@ -102,6 +98,7 @@ function update(dt) {
 
   if (meta.msgTimer > 0) { meta.msgTimer -= 16; if (meta.msgTimer <= 0) hideMsg(); }
   if (meta.shake > 0) meta.shake *= 0.85;
+  if (meta.titleT > 0) { meta.titleT++; if (meta.titleT > 170) meta.titleT = 0; }
 
   player.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.a -= 0.02; });
   player.particles = player.particles.filter(p => p.a > 0);
@@ -124,16 +121,17 @@ function update(dt) {
   meta.playT++;
   updatePlayer(onMoverActivate, dt);
   if (meta.state === 'play' && !player.dead) checkPortal();
+  updateBonusHud();
 }
 
 function fit() {
+  // #wrap is always locked to a 16:9 box in CSS (see style.css), sized to
+  // fill the viewport — so the canvas just needs to fill #wrap exactly,
+  // at any screen size, and the layout looks identical just rescaled.
   const wrap = document.getElementById('wrap');
-  const aw = wrap ? wrap.clientWidth : Math.min(800, innerWidth);
-  const ah = wrap ? wrap.clientHeight : Math.min(450, innerHeight);
-  // Cap to portal embed size so the frame never fills the monitor
-  const maxW = Math.min(aw, 800);
-  const maxH = Math.min(ah, 450);
-  const s = Math.min(maxW / W, maxH / H);
+  const aw = wrap ? wrap.clientWidth : innerWidth;
+  const ah = wrap ? wrap.clientHeight : innerHeight;
+  const s = Math.min(aw / W, ah / H);
   const w = Math.max(1, Math.floor(W * s));
   const h = Math.max(1, Math.floor(H * s));
   el.cv.style.width = w + 'px';
@@ -148,8 +146,6 @@ function fit() {
 function boot() {
   initInput();
   initMap();
-  // Always show top / left / right rails with labels until real ads replace them
-  showAdPlaceholders();
   addEventListener('resize', fit);
   fit();
   // Do not resetPlayer here — map is the gateway; enterSelected() starts play.

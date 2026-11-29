@@ -1,7 +1,7 @@
 // AABB collision helper + the per-frame player physics & trap interactions.
 // Player movement feel is unchanged; only trap AI / hazards are extended here.
 
-import { W, H, G, JUMP, SPEED, PW, PH, SPIKE_H, SPRING_BOOST, TRAP_NEAR, TRAP_FAR_MUL, VANISH_ANIM_FRAMES, DOOR_H, PHYS_FPS } from './config.js';
+import { W, H, G, JUMP, SPEED, PW, PH, TILE, SPIKE_H, TRAP_NEAR, TRAP_FAR_MUL, VANISH_ANIM_FRAMES, DOOR_H, PHYS_FPS } from './config.js';
 import { meta, player, world, keys, hooks } from './state.js';
 import { die } from './effects.js';
 
@@ -10,7 +10,7 @@ export function rectsHit(a, b) {
 }
 
 export function activeSolids() {
-  const list = world.solids.filter(s => !(s.fake && s.fallen) && s.active !== false && !s.decoy);
+  const list = world.solids.filter(s => s.active !== false && !s.decoy);
   world.crates.forEach(c => {
     if (c.fallen) return;
     list.push({ x: c.x, y: c.y, w: c.w, h: c.h, crate: c });
@@ -152,7 +152,7 @@ function updateTravelGap(standOn) {
 }
 
 function solidsForCrate(except) {
-  const list = world.solids.filter(s => !(s.fake && s.fallen) && s.active !== false && !s.decoy);
+  const list = world.solids.filter(s => s.active !== false && !s.decoy);
   world.crates.forEach(c => {
     if (c.fallen || c === except) return;
     list.push({ x: c.x, y: c.y, w: c.w, h: c.h, crate: c });
@@ -464,7 +464,11 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
   const f = Math.max(0, dt) * PHYS_FPS;
 
   // --- horizontal: accelerate toward input, apply friction otherwise ---
-  const ACC = 0.55, FRIC = 0.78;
+  // Ice (Frost world) and sticky-floor zones (a trap mechanic) are the two
+  // explicitly-permitted exceptions to "don't change player physics".
+  const speedCap = SPEED * (world.speedMul || 1);
+  const ACC = 0.55 * (world.speedMul || 1);
+  const FRIC = world.ice ? 0.965 : 0.78;
   let dir = 0;
   if (keys['ArrowLeft'] || keys['a']) { dir = -1; player.face = -1; }
   if (keys['ArrowRight'] || keys['d']) { dir = 1; player.face = 1; }
@@ -474,11 +478,12 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
   }
   if (dir !== 0) {
     player.vx += dir * ACC * f;
-    player.vx = Math.max(-SPEED, Math.min(SPEED, player.vx));
+    player.vx = Math.max(-speedCap, Math.min(speedCap, player.vx));
   } else {
     player.vx *= Math.pow(FRIC, f);
     if (Math.abs(player.vx) < 0.1) player.vx = 0;
   }
+  if (world.windX) player.vx += world.windX * f;
 
   // --- jump: coyote time + input buffering + variable height ---
   const gSign = world.grav < 0 ? -1 : 1;
@@ -522,7 +527,13 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     }
   });
   world.solids.forEach(s => {
-    if (!s.osc || (s.fake && s.fallen)) return;
+    if (!s.osc || s.collapseState === 'fallen') return;
+    if (s.osc.axis === 'y') {
+      s.y += s.ovx;
+      if (s.y <= s.osc.min) { s.y = s.osc.min; s.ovx = Math.abs(s.ovx); }
+      if (s.y >= s.osc.max) { s.y = s.osc.max; s.ovx = -Math.abs(s.ovx); }
+      return;
+    }
     if (s.osc.rhythm && world.rhythm) {
       const period = world.rhythm.period;
       const beats = world.rhythm.beats;
@@ -547,29 +558,52 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     if (s.x >= s.osc.max) { s.x = s.osc.max; s.ovx = -Math.abs(s.ovx); }
   });
 
-  // --- collapsing floors (fast response) ---
-  world.solids.forEach(f => {
-    if (!f.fake || f.fallen) return;
-    const standing = player.onGround &&
-      player.x + PW > f.x && player.x < f.x + f.w &&
-      (gSign > 0
-        ? Math.abs((player.y + PH) - f.y) < 4
-        : Math.abs(player.y - (f.y + f.h)) < 4);
-    if (standing) {
-      if (f.t === 0) { f.warn = true; meta.shake = Math.max(meta.shake, 4); }
-      f.t += 16;
-      if (f.t > f.delay) { f.fallen = true; meta.shake = 8; }
-    }
-  });
-
   // spring squash animation decay
   world.solids.forEach(s => {
     if (s.squash > 0) s.squash--;
   });
 
+  // --- collapsing tiles: 'stand' (falls after being stood on) or 'leave'
+  // (falls ~0.4s after the player steps off) — covers fake floors, crumble
+  // bridges, melting ice, hot floors, chain reactions, etc.
+  world.solids.forEach(s => {
+    if (!s.collapse || s.collapseState === 'fallen' || s.collapseMode === 'manual') return;
+    const stoodOn = player.onGround &&
+      player.x + PW > s.x + 2 && player.x < s.x + s.w - 2 &&
+      (gSign > 0
+        ? Math.abs((player.y + PH) - s.y) < 4
+        : Math.abs(player.y - (s.y + s.h)) < 4);
+    if (s.collapseMode === 'leave') {
+      if (stoodOn) {
+        s.wasStood = true;
+        s.collapseState = 'idle';
+        s.collapseT = 0;
+      } else if (s.wasStood) {
+        s.collapseState = 'warn';
+        s.collapseT += f;
+        if (s.collapseT > s.collapseDelay) {
+          s.collapseState = 'fallen';
+          s.active = false;
+          meta.shake = Math.max(meta.shake, 4);
+          if (s.onFall) s.onFall(s);
+        }
+      }
+    } else if (stoodOn) {
+      if (s.collapseState === 'idle') { s.collapseState = 'warn'; meta.shake = Math.max(meta.shake, 4); }
+      s.collapseT += f;
+      if (s.collapseT > s.collapseDelay) {
+        s.collapseState = 'fallen';
+        s.active = false;
+        meta.shake = Math.max(meta.shake, 6);
+        if (s.onFall) s.onFall(s);
+      }
+    }
+  });
+
   // --- horizontal move + collide (push crates when not bolted) ---
   player.x += player.vx * f;
   activeSolids().forEach(s => {
+    if (s.pad) return; // thin bounce pads: solid from above only, never block sideways
     if (!rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, s)) return;
     const fromSide = player.y + PH > s.y + 10 && player.y < s.y + s.h - 2;
     if (s.crate && s.crate.bolted && fromSide && Math.abs(player.vx) > 0.4) {
@@ -597,7 +631,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
       });
     }
   } else {
-    player.x = Math.max(0, Math.min(W - PW, player.x));
+    player.x = Math.max(0, Math.min(world.bounds.w - PW, player.x));
   }
 
   // --- vertical move + collide (side-aware so gravity flips don't glue you into floors) ---
@@ -612,10 +646,10 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     if (gs > 0) {
       // Land on top when crossing downward onto the surface
       if (player.vy >= 0 && prevBottom <= top + 2) {
-        const fallVy = player.vy;
         player.y = top - PH; player.vy = 0; grounded = true; standOn = s;
-        if (s.floor === 'spring' && fallVy > 1.2) {
-          player.vy = s.boost != null ? s.boost : SPRING_BOOST;
+        if (s.pad) {
+          if (s.mimic) { die(); return; }
+          player.vy = s.boost;
           if (s.kick) player.vx = s.kick;
           player.springArc = true;
           player.springJumpWas = wantJump;
@@ -624,6 +658,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
           standOn = null;
           s.squash = 10;
           meta.shake = Math.max(meta.shake, 3);
+          if (s.onBounce) s.onBounce(s);
         }
       } else if (player.vy < 0 && prevTop >= bot - 2) {
         player.y = bot; player.vy = 0.5;
@@ -631,10 +666,10 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     } else {
       // Inverted: land on underside when crossing upward onto it
       if (player.vy <= 0 && prevTop >= bot - 2) {
-        const fallVy = player.vy;
         player.y = bot; player.vy = 0; grounded = true; standOn = s;
-        if (s.floor === 'spring' && fallVy < -1.2) {
-          player.vy = Math.abs(s.boost != null ? s.boost : SPRING_BOOST);
+        if (s.pad) {
+          if (s.mimic) { die(); return; }
+          player.vy = Math.abs(s.boost);
           if (s.kick) player.vx = s.kick;
           player.springArc = true;
           player.springJumpWas = wantJump;
@@ -643,6 +678,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
           standOn = null;
           s.squash = 10;
           meta.shake = Math.max(meta.shake, 3);
+          if (s.onBounce) s.onBounce(s);
         }
       } else if (player.vy > 0 && prevBottom <= top + 2) {
         player.y = top - PH; player.vy = -0.5;
@@ -650,7 +686,10 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     }
   });
   player.onGround = grounded;
-  if (standOn && standOn.osc) player.x += standOn.ovx;
+  if (standOn && standOn.osc) {
+    if (standOn.osc.axis === 'y') player.y += standOn.ovx;
+    else player.x += standOn.ovx;
+  }
   if (standOn && standOn.moving) {
     if (!standOn.activated) { standOn.activated = true; onMoverActivate(); }
     const arrived = (standOn.mdir < 0 && standOn.x <= standOn.moving.to) ||
@@ -718,11 +757,41 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
   });
 
   const gNow = world.grav < 0 ? -1 : 1;
-  if (gNow > 0 && player.y > H + 60) { die(); return; }
+  if (gNow > 0 && player.y > world.bounds.h + 60) { die(); return; }
   if (gNow < 0 && player.y < -60) { die(); return; }
-  if (player.y > H + 120 || player.y < -120) { die(); return; }
+  if (player.y > world.bounds.h + 120 || player.y < -120) { die(); return; }
 
   const { x: cx, y: cy } = playerCenter();
+
+  // --- liquid pools (lava/acid/water): instant death on contact ---
+  for (const p of world.pools) {
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, p)) { die(); break; }
+  }
+
+  // --- checkpoints: respawn at the most recently touched flag ---
+  world.checkpoints.forEach(c => {
+    if (c.touched) return;
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, c)) {
+      c.touched = true;
+      meta.checkpoint = { x: c.x + c.w / 2 - PW / 2, y: c.y + c.h - PH, row: (c.y + c.h) / TILE };
+      meta.shake = Math.max(meta.shake, 3);
+      if (hooks.showMsg) hooks.showMsg('CHECKPOINT', 700);
+    }
+  });
+
+  // --- shards: optional pickups, 3 per level, banked on level completion ---
+  world.shards.forEach(s => {
+    if (s.taken) return;
+    const scx = s.x + s.size / 2, scy = s.y + s.size / 2;
+    const dx = cx - scx, dy = cy - scy;
+    if (dx * dx + dy * dy < (s.size * 0.7) * (s.size * 0.7)) {
+      s.taken = true;
+      if (s.onTake) s.onTake(s);
+    }
+  });
+
+  if (world.trapRuntime && world.trapRuntime.update) world.trapRuntime.update(f, { cx, cy });
+  world.trapRuntimes.forEach(t => { if (t.update) t.update(f, { cx, cy }); });
 
   // --- coins (bait collectibles; last of a group can arm coinTrigger spikes) ---
   world.coins.forEach(c => {
@@ -743,9 +812,9 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
 
   // --- spikes (floor + ceiling) ---
   world.spikes.forEach(sp => {
-    if (sp.coinTrigger) {
+    if (sp.coinTrigger || sp.popTrigger) {
       if (sp.popping) {
-        sp.rise = Math.min(sp.h || SPIKE_H, sp.rise + 4.5);
+        sp.rise = Math.min(sp.h || SPIKE_H, sp.rise + 4.5 * f);
         sp.visible = true;
         sp.armed = sp.rise > 3;
       }
@@ -785,7 +854,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
       }
     }
     if (!sp.armed) return;
-    const hh = sp.coinTrigger ? sp.rise : (sp.rise != null ? sp.rise : sp.h);
+    const hh = (sp.coinTrigger || sp.popTrigger) ? sp.rise : (sp.rise != null ? sp.rise : sp.h);
     if (hh < 2) return;
     const box = sp.ceil
       ? { x: sp.x, y: sp.y, w: sp.w, h: hh }
