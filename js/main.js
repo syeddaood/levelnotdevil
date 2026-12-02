@@ -5,7 +5,7 @@ import { LEVELS } from './levels.js';
 import { meta, player, world, hooks } from './state.js';
 import { resetPlayer, advanceStage } from './world.js';
 import { updatePlayer } from './physics.js';
-import { updateEffects, die } from './effects.js';
+import { updateEffects, die, emitTrailParticles } from './effects.js';
 import { draw } from './render.js';
 import { initInput } from './input.js';
 import { el, showMsg, hideMsg, updateScrollHud } from './ui.js';
@@ -140,6 +140,7 @@ function update(dt) {
 
   meta.playT++;
   updatePlayer(onMoverActivate, dt);
+  emitTrailParticles();
   if (meta.state === 'play' && !player.dead) checkPortal();
   updateScrollHud();
 }

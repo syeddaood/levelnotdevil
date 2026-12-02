@@ -184,6 +184,28 @@ canvas {
   cursor: pointer;
 }
 
+.title-cosmetics {
+  display: flex; flex-direction: column; gap: 6px;
+  width: 100%; max-width: 280px;
+}
+.title-cosmetic-row {
+  display: grid; grid-template-columns: 76px 20px 1fr 20px;
+  align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--map-foam);
+}
+.title-cosmetic-label { text-align: left; opacity: 0.8; }
+.title-cosmetic-value { color: var(--world-goal, var(--map-acid)); }
+.title-cosmetic-prev, .title-cosmetic-next {
+  font-size: 10px;
+  padding: 2px 4px;
+  border: 2px solid var(--map-ink);
+  background: var(--map-locked);
+  color: var(--map-foam);
+  cursor: pointer;
+}
+.title-cosmetic-prev:hover, .title-cosmetic-next:hover { transform: translate(-1px, -1px); }
+
 .title-panel {
   position: absolute; z-index: 4; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;

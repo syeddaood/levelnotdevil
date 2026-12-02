@@ -10,6 +10,7 @@ import { drawSprite } from './sprite.js';
 import { ctx } from './ui.js';
 import { drawProps } from './props.js';
 import { drawHints } from './hints.js';
+import { activeFragmentColor, activeDoorGlowId } from './cosmetics.js';
 import { drawDebugWorld, drawDebugHud } from './debug.js';
 
 const GATE_R_TOP = 8, GATE_R_BOT = 2, GATE_BACK_LAG = 10;
@@ -149,6 +150,45 @@ function drawGatePanels(p, x, y, w, h, th) {
   drawGateSlats(x, frontY, w, h, th);
 }
 
+/** Brief 2.4 "door glow styles" — a cosmetic flourish drawn only around the
+ * REAL exit door (opts.cosmetic, set only at the one call site below), never
+ * the fake/decoy portals, so an unlocked style never tips off which door is
+ * real. Styles are additive rings/sparkles on top of the normal glow. */
+function drawDoorCosmeticGlow(x, y, w, h, th, t, style) {
+  if (style === 'default') return;
+  const cx = x + w / 2, cy = y + h / 2;
+  ctx.save();
+  if (style === 'pulse') {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+    ctx.strokeStyle = th['actor/goal'];
+    ctx.globalAlpha = 0.25 + pulse * 0.35;
+    ctx.lineWidth = 3 + pulse * 4;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w * 0.72 + pulse * 6, h * 0.62 + pulse * 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (style === 'sparkle') {
+    const n = 6;
+    for (let i = 0; i < n; i++) {
+      const ang = t * 1.6 + (i / n) * Math.PI * 2;
+      const sx = cx + Math.cos(ang) * w * 0.62, sy = cy + Math.sin(ang) * h * 0.55;
+      const tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.7);
+      ctx.globalAlpha = 0.4 + tw * 0.5;
+      ctx.fillStyle = th['actor/pickup'];
+      const s = 2 + tw * 2;
+      ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
+    }
+  } else if (style === 'rainbow') {
+    const hue = (t * 60) % 360;
+    ctx.strokeStyle = `hsl(${hue}, 85%, 65%)`;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w * 0.72, h * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawDoor(p, th, opts = {}) {
   if (p.gone) return;
   const x = p.x, y = p.y, w = p.w, h = p.h;
@@ -162,6 +202,8 @@ export function drawDoor(p, th, opts = {}) {
     ctx.scale(1, -1);
     ctx.translate(-(x + w / 2), -y);
   }
+
+  if (opts.cosmetic) drawDoorCosmeticGlow(x, y, w, h, th, opts.t || 0, activeDoorGlowId());
 
   ctx.fillStyle = th['actor/goal'];
   gatePath(x - 2, y - 2, w + 4, h + 4, GATE_R_TOP + 1, GATE_R_BOT + 1);
@@ -646,7 +688,7 @@ export function draw() {
   world.fakePortals.forEach(fp => drawDoor(fp, th));
   const portalClosing = world.portal && world.portal.closing && !world.portal.gone;
   if (world.portal && !world.portal.hidden && !world.portal.gone) {
-    drawDoor(world.portal, th, { skipPanels: portalClosing });
+    drawDoor(world.portal, th, { skipPanels: portalClosing, cosmetic: true, t });
   }
 
   if (meta.state === 'impact') drawDeathFlash(th);
@@ -666,7 +708,7 @@ export function draw() {
 
   if (portalClosing) drawDoorShutters(world.portal, th);
 
-  ctx.fillStyle = th['actor/player'];
+  ctx.fillStyle = activeFragmentColor() || th['actor/player'];
   world.chunks.forEach(c => {
     c.cells.forEach(cell => {
       ctx.fillRect(Math.round(c.x + cell[0] * SPX), Math.round(c.y + cell[1] * SPX), Math.ceil(SPX), Math.ceil(SPX));
@@ -675,7 +717,7 @@ export function draw() {
 
   player.particles.forEach(p => {
     ctx.globalAlpha = Math.min(p.a, 1);
-    ctx.fillStyle = th['actor/player'];
+    ctx.fillStyle = p.color || activeFragmentColor() || th['actor/player'];
     ctx.fillRect(p.x, p.y, p.s, p.s);
   });
   ctx.globalAlpha = 1;

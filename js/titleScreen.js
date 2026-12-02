@@ -17,11 +17,13 @@ import {
   continueIndex, totalDeaths, totalShards, resetProgress, SHARDS_TO_UNLOCK_VOID,
   areHintsEnabled, setHintsEnabled, noHintsAchievement
 } from './progress.js';
+import { cosmeticRowState, cycleCosmetic } from './cosmetics.js';
 import { ctx } from './ui.js';
 
 const ITEMS = ['play', 'levels', 'settings'];
+const COSMETIC_CATEGORIES = ['fragment', 'doorGlow', 'trail'];
 
-let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl;
+let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl, cosmeticRows;
 let selected = 0;
 let open = false;
 let sceneT = 0;
@@ -45,9 +47,23 @@ function refreshFooter() {
   if (noHintsEl) noHintsEl.hidden = !noHintsAchievement();
 }
 
+/** Brief 2.4 cosmetics: each row's value label + a "(+N LOCKED)" teaser for
+ * options still out of reach, refreshed whenever Settings opens or a pick
+ * changes (shard/clear totals only move forward, so this never needs to
+ * un-grey anything mid-session beyond what cycleCosmetic already handles). */
+function refreshCosmeticsUI() {
+  COSMETIC_CATEGORIES.forEach(cat => {
+    const row = cosmeticRows?.[cat];
+    if (!row) return;
+    const { label, lockedCount } = cosmeticRowState(cat);
+    row.value.textContent = label + (lockedCount > 0 ? ` (+${lockedCount} LOCKED)` : '');
+  });
+}
+
 function openSettings() {
   if (settingsPanel) settingsPanel.hidden = false;
   if (hintsToggleEl) hintsToggleEl.checked = !areHintsEnabled(); // checkbox = "pure mode ON" = hints OFF
+  refreshCosmeticsUI();
 }
 
 function closeSettings() {
@@ -70,6 +86,7 @@ function doResetProgress() {
   resetProgress();
   closeSettings();
   refreshFooter();
+  refreshCosmeticsUI();
   showToast('PROGRESS RESET.', 1800);
 }
 
@@ -191,4 +208,12 @@ export function initTitleScreen() {
   document.getElementById('title-settings-reset')?.addEventListener('click', doResetProgress);
   document.getElementById('title-settings-back')?.addEventListener('click', closeSettings);
   hintsToggleEl?.addEventListener('change', () => setHintsEnabled(!hintsToggleEl.checked));
+
+  cosmeticRows = {};
+  document.querySelectorAll('.title-cosmetic-row').forEach(row => {
+    const cat = row.dataset.cosmetic;
+    cosmeticRows[cat] = { el: row, value: row.querySelector('.title-cosmetic-value') };
+    row.querySelector('.title-cosmetic-prev')?.addEventListener('click', () => { cycleCosmetic(cat, -1); refreshCosmeticsUI(); });
+    row.querySelector('.title-cosmetic-next')?.addEventListener('click', () => { cycleCosmetic(cat, 1); refreshCosmeticsUI(); });
+  });
 }

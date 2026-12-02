@@ -7,6 +7,7 @@ import { showMsg } from './ui.js';
 import { recordDeath } from './progress.js';
 import { recordDeath as recordStageDeath, recordSessionDeath } from './stageStats.js';
 import { LEVELS } from './levels.js';
+import { activeTrailColor } from './cosmetics.js';
 
 const TAUNTS = [
   'NOPE.', 'THE FLOOR LIED.', 'TRY AGAIN, HERO.', 'THAT WAS A TRAP.',
@@ -86,6 +87,28 @@ function freshSkipPress() {
   });
   meta.deathSkipPrevKeys = prev;
   return fresh;
+}
+
+// Brief 2.4 "trail particles" cosmetic: a light dust/spark trail behind the
+// player while actually moving. Reuses player.particles (main.js already
+// ages/decays that array every frame) so render.js needs no new draw path.
+let trailCooldown = 0;
+export function emitTrailParticles() {
+  const color = activeTrailColor();
+  if (!color) { trailCooldown = 0; return; }
+  trailCooldown--;
+  const moving = Math.abs(player.vx) > 0.6 || !player.onGround;
+  if (!moving || trailCooldown > 0) return;
+  trailCooldown = player.onGround ? 4 : 2;
+  player.particles.push({
+    x: player.x + PW / 2 - 2 + (Math.random() - 0.5) * 4,
+    y: player.y + PH - 4,
+    vx: (Math.random() - 0.5) * 0.6 - player.vx * 0.08,
+    vy: -Math.random() * 0.6,
+    s: 2 + Math.random() * 2,
+    a: 0.8,
+    color
+  });
 }
 
 function beginReassemble() {

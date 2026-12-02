@@ -8,10 +8,15 @@ const KEY = 'til-map-v1';
 const NUM_LEVELS = LEVELS.length - 1; // 44 numbered levels (excludes secret)
 export const SHARDS_TO_UNLOCK_VOID = 132;
 
+function defaultCosmetics() {
+  return { fragment: 'default', doorGlow: 'default', trail: 'none' };
+}
+
 function defaults() {
   return {
     unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0,
-    bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false
+    bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false,
+    cosmetics: defaultCosmetics()
   };
 }
 
@@ -29,7 +34,10 @@ function load() {
       bestByLevel: (data.bestByLevel && typeof data.bestByLevel === 'object') ? data.bestByLevel : {},
       skipped: Array.isArray(data.skipped) ? data.skipped.map(Number).filter(n => n >= 0) : [],
       hintsEnabled: data.hintsEnabled !== false, // default true (on) unless explicitly turned off
-      hintsUsed: !!data.hintsUsed
+      hintsUsed: !!data.hintsUsed,
+      cosmetics: (data.cosmetics && typeof data.cosmetics === 'object')
+        ? { ...defaultCosmetics(), ...data.cosmetics }
+        : defaultCosmetics()
     };
   } catch {
     return defaults();
@@ -63,6 +71,12 @@ export function isUnlocked(i) {
 
 export function isCleared(i) {
   return progress.cleared.includes(i);
+}
+
+/** Total levels cleared so far (may include the secret level) — used as a
+ * prestige milestone for cosmetic unlocks (js/cosmetics.js). */
+export function clearedCount() {
+  return progress.cleared.length;
 }
 
 export function isSkipped(i) {
@@ -102,6 +116,18 @@ export function noteHintUsed() {
 
 export function noHintsAchievement() {
   return !progress.hintsUsed && progress.cleared.length > 0;
+}
+
+/** Raw storage for the brief 2.4 cosmetic picks (fragment color, door glow
+ * style, trail). Unlock rules and the option catalog live in cosmetics.js —
+ * this is just the save-file slot, same split as hintsEnabled above. */
+export function getCosmeticChoice(category) {
+  return progress.cosmetics[category];
+}
+
+export function setCosmeticChoice(category, id) {
+  progress.cosmetics[category] = id;
+  save(progress);
 }
 
 export function unlockThrough(i) {
@@ -208,6 +234,7 @@ export function resetProgress() {
   progress.skipped = [];
   progress.hintsEnabled = true;
   progress.hintsUsed = false;
+  progress.cosmetics = defaultCosmetics();
   save(progress);
 }
 
