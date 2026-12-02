@@ -5,7 +5,7 @@ import { meta, player, world, keys, hooks } from './state.js';
 import { FRAME_A } from './sprite.js';
 import { showMsg } from './ui.js';
 import { recordDeath } from './progress.js';
-import { recordDeath as recordStageDeath } from './stageStats.js';
+import { recordDeath as recordStageDeath, recordSessionDeath } from './stageStats.js';
 import { LEVELS } from './levels.js';
 
 const TAUNTS = [
@@ -58,7 +58,9 @@ export function die(cause) {
   meta.deaths++;
   meta.deathsThisAttempt = (meta.deathsThisAttempt || 0) + 1;
   recordDeath();
-  recordStageDeath(LEVELS[meta.levelIndex]?.num);
+  const levelNum = LEVELS[meta.levelIndex]?.num;
+  recordStageDeath(levelNum);
+  meta.sessionDeathsThisStage = recordSessionDeath(levelNum);
   document.getElementById('deaths').textContent = meta.deaths;
   meta.shake = 12;
   meta.hintShown = false;

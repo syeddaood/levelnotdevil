@@ -8,10 +8,17 @@ const KEY = 'til-map-v1';
 const NUM_LEVELS = LEVELS.length - 1; // 44 numbered levels (excludes secret)
 export const SHARDS_TO_UNLOCK_VOID = 132;
 
+function defaults() {
+  return {
+    unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0,
+    bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false
+  };
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0, bestByLevel: {} };
+    if (!raw) return defaults();
     const data = JSON.parse(raw);
     return {
       unlocked: Math.max(0, Math.min(NUM_LEVELS - 1, data.unlocked | 0)),
@@ -19,10 +26,13 @@ function load() {
       shardsByLevel: (data.shardsByLevel && typeof data.shardsByLevel === 'object') ? data.shardsByLevel : {},
       introSeen: !!data.introSeen,
       totalDeaths: Math.max(0, data.totalDeaths | 0),
-      bestByLevel: (data.bestByLevel && typeof data.bestByLevel === 'object') ? data.bestByLevel : {}
+      bestByLevel: (data.bestByLevel && typeof data.bestByLevel === 'object') ? data.bestByLevel : {},
+      skipped: Array.isArray(data.skipped) ? data.skipped.map(Number).filter(n => n >= 0) : [],
+      hintsEnabled: data.hintsEnabled !== false, // default true (on) unless explicitly turned off
+      hintsUsed: !!data.hintsUsed
     };
   } catch {
-    return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0, bestByLevel: {} };
+    return defaults();
   }
 }
 
@@ -53,6 +63,45 @@ export function isUnlocked(i) {
 
 export function isCleared(i) {
   return progress.cleared.includes(i);
+}
+
+export function isSkipped(i) {
+  return progress.skipped.includes(i) && !isCleared(i);
+}
+
+/** Brief 2.2's "Skip stage" (10 deaths this session): unlocks the next
+ * level without marking this one cleared, so the map shows a hollow node
+ * and it's still replayable later for its shards. */
+export function markSkipped(i) {
+  if (!progress.skipped.includes(i)) {
+    progress.skipped.push(i);
+    save(progress);
+  }
+  if (i !== SECRET_INDEX) unlockThrough(i + 1);
+}
+
+export function areHintsEnabled() {
+  return progress.hintsEnabled;
+}
+
+export function setHintsEnabled(on) {
+  progress.hintsEnabled = !!on;
+  save(progress);
+}
+
+/** Brief 2.2: "Achievements note 'no hints used'." No separate achievements
+ * panel exists, so this is surfaced as a small badge wherever deaths/shards
+ * already are (title screen footer) — true only once the player has
+ * actually cleared something while hints were never shown. */
+export function noteHintUsed() {
+  if (!progress.hintsUsed) {
+    progress.hintsUsed = true;
+    save(progress);
+  }
+}
+
+export function noHintsAchievement() {
+  return !progress.hintsUsed && progress.cleared.length > 0;
 }
 
 export function unlockThrough(i) {
@@ -156,6 +205,9 @@ export function resetProgress() {
   progress.introSeen = false;
   progress.totalDeaths = 0;
   progress.bestByLevel = {};
+  progress.skipped = [];
+  progress.hintsEnabled = true;
+  progress.hintsUsed = false;
   save(progress);
 }
 

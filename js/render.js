@@ -9,6 +9,7 @@ import { getTheme } from './theme.js';
 import { drawSprite } from './sprite.js';
 import { ctx } from './ui.js';
 import { drawProps } from './props.js';
+import { drawHints } from './hints.js';
 import { drawDebugWorld, drawDebugHud } from './debug.js';
 
 const GATE_R_TOP = 8, GATE_R_BOT = 2, GATE_BACK_LAG = 10;
@@ -587,6 +588,7 @@ export function draw() {
   });
 
   drawProps(ctx, th);
+  drawHints(ctx, th);
 
   world.pools.forEach(p => drawPool(p, th, t));
   world.pads.forEach(p => drawPad(p, th));

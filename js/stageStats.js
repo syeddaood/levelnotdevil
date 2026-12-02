@@ -29,6 +29,21 @@ function save(stats) {
 let stats = load();
 let active = null; // { num, traps, startedAt }
 
+// Brief 2.2's hint ladder counts deaths "in the current session" — reset on
+// a fresh page load, NOT persisted, and NOT reset between retries of the
+// same stage (unlike the per-attempt counter in state.js's meta). Separate
+// from the lifetime `stats[num].deaths` above on purpose.
+const sessionDeaths = {};
+
+export function recordSessionDeath(num) {
+  sessionDeaths[num] = (sessionDeaths[num] || 0) + 1;
+  return sessionDeaths[num];
+}
+
+export function sessionDeathsFor(num) {
+  return sessionDeaths[num] || 0;
+}
+
 function entry(num) {
   if (!stats[num]) {
     stats[num] = { attempts: 0, deaths: 0, deathsByTrap: {}, clears: 0, quits: 0, clearTimeMs: [] };

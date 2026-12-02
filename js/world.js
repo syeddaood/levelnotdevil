@@ -13,6 +13,7 @@ import { createTrap, createTrapFrom } from './traps.js';
 import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
 import { buildProps } from './props.js';
 import { recordAttempt, recordClear } from './stageStats.js';
+import { onStageRestart } from './hints.js';
 
 function buildBlocks(level) {
   (level.blocks || []).forEach(([c0, c1, r0, r1]) => {
@@ -240,6 +241,7 @@ export function resetPlayer() {
   meta.state = 'play'; world.chunks = []; meta.hintShown = false;
   meta.playT = 0;
   meta.titleT = 1;
+  onStageRestart();
 }
 
 function leaveMap() {
