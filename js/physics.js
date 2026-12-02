@@ -4,10 +4,13 @@
 import { W, H, G, JUMP, SPEED, PW, PH, TILE, SPIKE_H, TRAP_NEAR, TRAP_FAR_MUL, VANISH_ANIM_FRAMES, DOOR_H, PHYS_FPS } from './config.js';
 import { meta, player, world, keys, hooks } from './state.js';
 import { die } from './effects.js';
-import { rectsHit } from './tileUtil.js';
+import { rectsHit, shrinkRect } from './tileUtil.js';
 import { watchForStuckPlayer } from './trapSafety.js';
 
 export { rectsHit };
+
+// Fair-feel rule: a hazard's death box is ~20% smaller than its drawn art.
+const HAZARD_SHRINK = 0.2;
 
 export function activeSolids() {
   const list = world.solids.filter(s => s.active !== false && !s.decoy);
@@ -765,7 +768,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
 
   // --- liquid pools (lava/acid/water): instant death on contact ---
   for (const p of world.pools) {
-    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, p)) { die(p); break; }
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, shrinkRect(p, HAZARD_SHRINK))) { die(p); break; }
   }
 
   // --- rule zones (ambient, from level.props): Mirror/Gravity/Forced-jump/
@@ -910,7 +913,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     const box = sp.ceil
       ? { x: sp.x, y: sp.y, w: sp.w, h: hh }
       : { x: sp.x, y: sp.y - hh, w: sp.w, h: hh };
-    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, box)) die();
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, shrinkRect(box, HAZARD_SHRINK))) die();
   });
 
   // --- orbs ---

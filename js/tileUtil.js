@@ -59,3 +59,12 @@ export function tileProp([, , x, y, rotation, w, h]) {
 export function rectsHit(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
+
+/** Shrinks a rect toward its center by `pct` on each axis — used to give a
+ * hazard's DEATH check a slightly smaller box than its drawn art (the fair-
+ * feel rule: hazard hitboxes ~20% smaller than what's on screen), without
+ * touching the stored rect the renderer reads for the art itself. */
+export function shrinkRect(r, pct) {
+  const dw = r.w * pct, dh = r.h * pct;
+  return { x: r.x + dw / 2, y: r.y + dh / 2, w: r.w - dw, h: r.h - dh };
+}
