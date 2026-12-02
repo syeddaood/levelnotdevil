@@ -18,12 +18,13 @@ import {
   areHintsEnabled, setHintsEnabled, noHintsAchievement
 } from './progress.js';
 import { cosmeticRowState, cycleCosmetic } from './cosmetics.js';
+import { startDailyChallenge, hasPlayedToday, dailyStreak } from './daily.js';
 import { ctx } from './ui.js';
 
-const ITEMS = ['play', 'levels', 'settings'];
+const ITEMS = ['play', 'levels', 'settings', 'daily'];
 const COSMETIC_CATEGORIES = ['fragment', 'doorGlow', 'trail'];
 
-let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl, cosmeticRows;
+let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl, cosmeticRows, dailyBtn, dailyStreakEl;
 let selected = 0;
 let open = false;
 let sceneT = 0;
@@ -45,6 +46,12 @@ function refreshFooter() {
   if (deathsEl) deathsEl.textContent = `TOTAL DEATHS ${totalDeaths()}`;
   if (shardsEl) shardsEl.textContent = `SHARDS ${totalShards()} / ${SHARDS_TO_UNLOCK_VOID}`;
   if (noHintsEl) noHintsEl.hidden = !noHintsAchievement();
+  const streak = dailyStreak();
+  if (dailyStreakEl) {
+    dailyStreakEl.hidden = streak <= 0;
+    dailyStreakEl.textContent = `DAILY STREAK ${streak}`;
+  }
+  if (dailyBtn) dailyBtn.textContent = hasPlayedToday() ? 'DAILY (DONE)' : 'DAILY';
 }
 
 /** Brief 2.4 cosmetics: each row's value label + a "(+N LOCKED)" teaser for
@@ -109,6 +116,7 @@ export function activateSelected() {
   if (action === 'play') { enterFullscreenShell(); hideTitleScreen(); gotoLevel(continueIndex()); }
   else if (action === 'levels') { enterFullscreenShell(); hideTitleScreen(); showMap(continueIndex()); }
   else if (action === 'settings') { openSettings(); }
+  else if (action === 'daily') { enterFullscreenShell(); hideTitleScreen(); startDailyChallenge(); }
 }
 
 export function moveTitleSelect(dir) {
@@ -199,6 +207,8 @@ export function initTitleScreen() {
   settingsPanel = document.getElementById('title-settings');
   toastEl = document.getElementById('title-toast');
   noHintsEl = document.getElementById('title-no-hints');
+  dailyStreakEl = document.getElementById('title-daily-streak');
+  dailyBtn = document.getElementById('title-daily-btn');
   hintsToggleEl = document.getElementById('title-settings-hints');
 
   menuEl?.querySelectorAll('.title-item').forEach((btn, i) => {

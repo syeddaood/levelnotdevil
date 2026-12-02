@@ -148,12 +148,14 @@ canvas {
 }
 .title-item-row {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 .title-item-small {
   font-size: 13px;
-  min-width: 100px;
-  padding: 7px 14px;
+  min-width: 86px;
+  padding: 7px 12px;
   opacity: 0.85;
 }
 .title-item.is-selected {

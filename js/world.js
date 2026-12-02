@@ -5,7 +5,7 @@
 import { TILE, PH, DOOR_W, DOOR_H, PAD_BOOST, mulberry32 } from './config.js';
 import { tileRect, tilePoint, tileOrb } from './tileUtil.js';
 import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
-import { meta, player, world } from './state.js';
+import { meta, player, world, hooks } from './state.js';
 import { getTheme } from './theme.js';
 import { syncHud } from './ui.js';
 import { markCleared, addShards, recordClearResult, markSkipped } from './progress.js';
@@ -200,6 +200,7 @@ export function buildLevel(level) {
   world.chunks = [];
   world.speedMul = 1;
   world.windX = 0;
+  world.dailyHazardShards = false;
   world.forcedJumpZone = false;
   world.freezeStillT = 0;
   world.insideGravityZone = false;
@@ -224,6 +225,13 @@ export function buildLevel(level) {
     world.trapRuntime = createTrap(level);
     world.trapRuntimes = [];
   }
+
+  // Daily-challenge twist (js/daily.js): re-applied after every rebuild —
+  // including every respawn — since the resets just above would otherwise
+  // wipe it the moment the player dies mid-run. Hooked rather than imported
+  // directly to avoid a world.js <-> daily.js cycle (daily.js calls
+  // gotoLevel/buildLevel to start a run).
+  if (hooks.applyDailyTwist) hooks.applyDailyTwist();
 
   syncHud();
 }

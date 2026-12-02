@@ -839,6 +839,9 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     const scx = s.x + s.size / 2, scy = s.y + s.size / 2;
     const dx = cx - scx, dy = cy - scy;
     if (dx * dx + dy * dy < (s.size * 0.7) * (s.size * 0.7)) {
+      // Daily-challenge "shards bite" twist (js/daily.js): same shards,
+      // reversed role — touching one kills instead of collecting it.
+      if (world.dailyHazardShards) { die({ x: s.x, y: s.y, w: s.size, h: s.size }); return; }
       s.taken = true;
       if (s.onTake) s.onTake(s);
     }

@@ -12,11 +12,15 @@ function defaultCosmetics() {
   return { fragment: 'default', doorGlow: 'default', trail: 'none' };
 }
 
+function defaultDaily() {
+  return { lastDate: null, streak: 0 };
+}
+
 function defaults() {
   return {
     unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0,
     bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false,
-    cosmetics: defaultCosmetics()
+    cosmetics: defaultCosmetics(), daily: defaultDaily()
   };
 }
 
@@ -37,7 +41,10 @@ function load() {
       hintsUsed: !!data.hintsUsed,
       cosmetics: (data.cosmetics && typeof data.cosmetics === 'object')
         ? { ...defaultCosmetics(), ...data.cosmetics }
-        : defaultCosmetics()
+        : defaultCosmetics(),
+      daily: (data.daily && typeof data.daily === 'object')
+        ? { lastDate: typeof data.daily.lastDate === 'string' ? data.daily.lastDate : null, streak: Math.max(0, data.daily.streak | 0) }
+        : defaultDaily()
     };
   } catch {
     return defaults();
@@ -128,6 +135,37 @@ export function getCosmeticChoice(category) {
 export function setCosmeticChoice(category, id) {
   progress.cosmetics[category] = id;
   save(progress);
+}
+
+/** 'YYYY-MM-DD' the player last completed the daily challenge on, or null —
+ * js/daily.js uses this to show "already done today" vs. a fresh run. */
+export function getLastDailyDate() {
+  return progress.daily.lastDate;
+}
+
+export function getDailyStreak() {
+  return progress.daily.streak;
+}
+
+function isNextCalendarDay(prevKey, curKey) {
+  const prev = new Date(prevKey + 'T00:00:00');
+  const cur = new Date(curKey + 'T00:00:00');
+  return Math.round((cur - prev) / 86400000) === 1;
+}
+
+/** Banks a daily-challenge clear against the streak. Finishing the SAME
+ * day's challenge twice in a row doesn't double-count; any gap of more
+ * than one calendar day since the last clear resets the streak to 1
+ * instead of continuing it. */
+export function recordDailyResult(dateKey) {
+  if (progress.daily.lastDate === dateKey) {
+    return { streak: progress.daily.streak, alreadyDoneToday: true };
+  }
+  const continued = progress.daily.lastDate && isNextCalendarDay(progress.daily.lastDate, dateKey);
+  progress.daily.streak = continued ? progress.daily.streak + 1 : 1;
+  progress.daily.lastDate = dateKey;
+  save(progress);
+  return { streak: progress.daily.streak, alreadyDoneToday: false };
 }
 
 export function unlockThrough(i) {
@@ -235,6 +273,7 @@ export function resetProgress() {
   progress.hintsEnabled = true;
   progress.hintsUsed = false;
   progress.cosmetics = defaultCosmetics();
+  progress.daily = defaultDaily();
   save(progress);
 }
 

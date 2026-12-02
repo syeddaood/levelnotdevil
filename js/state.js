@@ -13,7 +13,8 @@ export const meta = {
   msgTimer: 0,
   hintShown: false,
   titleT: 0,              // frames the level title card has been showing (0 = hidden)
-  checkpoint: null        // { x, y } — most recent flag touched this attempt
+  checkpoint: null,       // { x, y } — most recent flag touched this attempt
+  daily: null             // { dateKey, levelIndex, twistId } while a daily-challenge run is active (js/daily.js)
 };
 
 export const player = {
@@ -58,6 +59,7 @@ export const world = {
   crumbleTiles: [],     // per-tile crumble refs (collapsing_bridge, chain_collapse, ...)
   speedMul: 1,          // sticky-floor-style global speed multiplier
   windX: 0,             // horizontal wind force applied to the player
+  dailyHazardShards: false, // daily-challenge "shards bite" twist: touching one kills instead of collecting
   trapRuntime: null,    // this level's unique trap instance ({update,draw,...})
   trapRuntimes: [],     // bonus stages only: one trap instance per section
   rng: null,            // seeded per-level RNG (background art + any trap that wants determinism)

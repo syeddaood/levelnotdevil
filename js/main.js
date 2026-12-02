@@ -16,17 +16,25 @@ import { initTitleScreen, showTitleScreen, updateTitleScreen } from './titleScre
 import { hasSeenIntro } from './progress.js';
 import { tickHints, tickGhostReplay } from './hints.js';
 import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
+import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js';
 
-// hooks used by effects.js (avoids circular imports)
+// hooks used by effects.js/world.js (avoids circular imports)
 hooks.startPoint = () => meta.checkpoint || world.spawn;
 hooks.hideMsg = hideMsg;
 hooks.showMsg = showMsg;
 hooks.resetPlayer = resetPlayer;
 hooks.showMap = showMap;
+hooks.applyDailyTwist = applyDailyTwist;
 
 function onMoverActivate() { showMsg('IT MOVES?!', 800); }
 
 function finishPortalTransit() {
+  if (isDailyActive()) {
+    const { streak, alreadyDoneToday } = finishDailyChallenge();
+    meta.state = 'daily_done'; meta.vanishT = 0;
+    showMsg(alreadyDoneToday ? 'DAILY CLEARED AGAIN!' : `DAILY CLEARED! STREAK: ${streak}`, 999999);
+    return;
+  }
   const { result, best } = advanceStage();
   const newBestSuffix = best.newBestTime && best.newBestDeaths ? ' · NEW BEST (TIME + DEATHS)!'
     : best.newBestTime ? ' · NEW BEST TIME!'
@@ -127,6 +135,12 @@ function update(dt) {
   if (meta.state === 'next') {
     meta.vanishT++;
     if (meta.vanishT > 60) resetPlayer();
+    return;
+  }
+
+  if (meta.state === 'daily_done') {
+    meta.vanishT++;
+    if (meta.vanishT > 150) { hideMsg(); showTitleScreen(); }
     return;
   }
 
