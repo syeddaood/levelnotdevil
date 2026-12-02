@@ -12,6 +12,7 @@ import { gotoLevel } from './world.js';
 import {
   isUnlocked, isCleared, shardsFor, totalShards, isVoidUnlocked, SHARDS_TO_UNLOCK_VOID, formatBest
 } from './progress.js';
+import { noteLeavingLevel } from './stageStats.js';
 
 const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'void'];
 
@@ -254,6 +255,7 @@ function selectWorld(i) {
 
 export function showMap(preferGlobalIndex) {
   if (!root) return;
+  noteLeavingLevel(); // opening the map mid-play, without clearing, counts as a quit
   meta.state = 'map';
   root.hidden = false;
   root.setAttribute('aria-hidden', 'false');

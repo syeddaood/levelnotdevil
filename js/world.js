@@ -12,6 +12,7 @@ import { markCleared, addShards } from './progress.js';
 import { createTrap, createTrapFrom } from './traps.js';
 import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
 import { buildProps } from './props.js';
+import { recordAttempt, recordClear } from './stageStats.js';
 
 function buildBlocks(level) {
   (level.blocks || []).forEach(([c0, c1, r0, r1]) => {
@@ -257,6 +258,8 @@ export function gotoLevel(i) {
   meta.vanishT = 0;
   leaveMap();
   resetPlayer();
+  const level = LEVELS[i];
+  recordAttempt(level.num, (level.traps || []).map(t => t.type));
 }
 
 if (typeof window !== 'undefined') {
@@ -268,6 +271,7 @@ export function advanceStage() {
   const shardsHere = (world.shards || []).filter(s => s.taken).length;
   addShards(i, shardsHere);
   markCleared(i);
+  recordClear(LEVELS[i].num, Math.round(meta.playT * (1000 / 60)));
   if (i === SECRET_INDEX) return 'win';
   if (i < LEVELS.length - 1 && i + 1 !== SECRET_INDEX) {
     meta.levelIndex = i + 1;

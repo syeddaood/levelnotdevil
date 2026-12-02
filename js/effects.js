@@ -5,6 +5,8 @@ import { meta, player, world, keys, hooks } from './state.js';
 import { FRAME_A } from './sprite.js';
 import { showMsg } from './ui.js';
 import { recordDeath } from './progress.js';
+import { recordDeath as recordStageDeath } from './stageStats.js';
+import { LEVELS } from './levels.js';
 
 const TAUNTS = ['NOPE.', 'THE FLOOR LIED.', 'TRY AGAIN, HERO.', 'THAT WAS A TRAP.',
   'THE LEVEL WINS.', 'OUCH.', 'DEVILISH, RIGHT?', 'SO CLOSE. NOT.'];
@@ -36,6 +38,7 @@ export function die(cause) {
   player.dead = true;
   meta.deaths++;
   recordDeath();
+  recordStageDeath(LEVELS[meta.levelIndex]?.num);
   document.getElementById('deaths').textContent = meta.deaths;
   meta.shake = 12;
   meta.hintShown = false;
