@@ -241,7 +241,7 @@ function syncSelection() {
   if (lvl) {
     if (nameEl) nameEl.textContent = `${lvl.num} · ${lvl.title}`;
     if (shardsEl) shardsEl.textContent = `${lvlShards(lvl)}/3 shards`;
-    if (bestEl) bestEl.textContent = 'BEST ' + formatBest();
+    if (bestEl) bestEl.textContent = 'BEST ' + formatBest(lvl.i);
   }
 }
 

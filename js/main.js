@@ -25,14 +25,19 @@ hooks.showMap = showMap;
 function onMoverActivate() { showMsg('IT MOVES?!', 800); }
 
 function finishPortalTransit() {
-  const result = advanceStage();
+  const { result, best } = advanceStage();
+  const newBestSuffix = best.newBestTime && best.newBestDeaths ? ' · NEW BEST (TIME + DEATHS)!'
+    : best.newBestTime ? ' · NEW BEST TIME!'
+    : best.newBestDeaths ? ' · NEW BEST (FEWEST DEATHS)!'
+    : '';
   if (result === 'win') {
     meta.state = 'vanish'; meta.vanishT = 0;
+    if (newBestSuffix) showMsg('CLEARED!' + newBestSuffix, 1800);
     return;
   }
   meta.state = 'next'; meta.vanishT = 0;
   const lvl = LEVELS[meta.levelIndex];
-  showMsg((lvl.boss ? 'HELL GATE · ' : '') + 'LEVEL ' + lvl.num, 1200);
+  showMsg((lvl.boss ? 'HELL GATE · ' : '') + 'LEVEL ' + lvl.num + newBestSuffix, newBestSuffix ? 1800 : 1200);
 }
 
 function startDoorClose() {

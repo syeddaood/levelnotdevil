@@ -8,7 +8,7 @@ import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
 import { meta, player, world } from './state.js';
 import { getTheme } from './theme.js';
 import { syncHud } from './ui.js';
-import { markCleared, addShards } from './progress.js';
+import { markCleared, addShards, recordClearResult } from './progress.js';
 import { createTrap, createTrapFrom } from './traps.js';
 import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
 import { buildProps } from './props.js';
@@ -258,6 +258,7 @@ export function gotoLevel(i) {
   meta.vanishT = 0;
   leaveMap();
   resetPlayer();
+  meta.deathsThisAttempt = 0;
   const level = LEVELS[i];
   recordAttempt(level.num, (level.traps || []).map(t => t.type));
 }
@@ -271,12 +272,17 @@ export function advanceStage() {
   const shardsHere = (world.shards || []).filter(s => s.taken).length;
   addShards(i, shardsHere);
   markCleared(i);
-  recordClear(LEVELS[i].num, Math.round(meta.playT * (1000 / 60)));
-  if (i === SECRET_INDEX) return 'win';
+  const timeMs = Math.round(meta.playT * (1000 / 60));
+  recordClear(LEVELS[i].num, timeMs);
+  const best = recordClearResult(i, timeMs, meta.deathsThisAttempt || 0);
+  const outcome = { best };
+  if (i === SECRET_INDEX) { outcome.result = 'win'; return outcome; }
   if (i < LEVELS.length - 1 && i + 1 !== SECRET_INDEX) {
     meta.levelIndex = i + 1;
     meta.checkpoint = null;
-    return 'level';
+    outcome.result = 'level';
+    return outcome;
   }
-  return 'win';
+  outcome.result = 'win';
+  return outcome;
 }

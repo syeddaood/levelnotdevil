@@ -11,17 +11,18 @@ export const SHARDS_TO_UNLOCK_VOID = 132;
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0 };
+    if (!raw) return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0, bestByLevel: {} };
     const data = JSON.parse(raw);
     return {
       unlocked: Math.max(0, Math.min(NUM_LEVELS - 1, data.unlocked | 0)),
       cleared: Array.isArray(data.cleared) ? data.cleared.map(Number).filter(n => n >= 0) : [],
       shardsByLevel: (data.shardsByLevel && typeof data.shardsByLevel === 'object') ? data.shardsByLevel : {},
       introSeen: !!data.introSeen,
-      totalDeaths: Math.max(0, data.totalDeaths | 0)
+      totalDeaths: Math.max(0, data.totalDeaths | 0),
+      bestByLevel: (data.bestByLevel && typeof data.bestByLevel === 'object') ? data.bestByLevel : {}
     };
   } catch {
-    return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0 };
+    return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0, bestByLevel: {} };
   }
 }
 
@@ -89,9 +90,32 @@ export function addShards(i, count) {
   }
 }
 
-export function formatBest() {
-  // Placeholder slot matching map chrome; deaths are tracked in meta.
-  return '--:--';
+/** {timeMs, deaths} for a level's best clear so far, or null if never cleared. */
+export function getBest(i) {
+  const b = progress.bestByLevel[i];
+  return b ? { timeMs: b.timeMs, deaths: b.deaths } : null;
+}
+
+export function formatBest(i) {
+  const b = getBest(i);
+  if (!b) return '--:--';
+  const s = Math.max(0, Math.round(b.timeMs / 1000));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Records a clear's time (ms) and death count (deaths since this attempt
+ * started, not lifetime) against a level's personal bests, improving each
+ * independently. Returns which ones just improved, for the "NEW BEST" flash. */
+export function recordClearResult(i, timeMs, deaths) {
+  const prev = progress.bestByLevel[i];
+  const newBestTime = !prev || timeMs < prev.timeMs;
+  const newBestDeaths = !prev || deaths < prev.deaths;
+  progress.bestByLevel[i] = {
+    timeMs: prev ? Math.min(prev.timeMs, timeMs) : timeMs,
+    deaths: prev ? Math.min(prev.deaths, deaths) : deaths
+  };
+  save(progress);
+  return { newBestTime, newBestDeaths };
 }
 
 /** First launch only: the intro cutscene plays once, then title screen
@@ -131,6 +155,7 @@ export function resetProgress() {
   progress.shardsByLevel = {};
   progress.introSeen = false;
   progress.totalDeaths = 0;
+  progress.bestByLevel = {};
   save(progress);
 }
 

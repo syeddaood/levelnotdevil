@@ -8,8 +8,25 @@ import { recordDeath } from './progress.js';
 import { recordDeath as recordStageDeath } from './stageStats.js';
 import { LEVELS } from './levels.js';
 
-const TAUNTS = ['NOPE.', 'THE FLOOR LIED.', 'TRY AGAIN, HERO.', 'THAT WAS A TRAP.',
-  'THE LEVEL WINS.', 'OUCH.', 'DEVILISH, RIGHT?', 'SO CLOSE. NOT.'];
+const TAUNTS = [
+  'NOPE.', 'THE FLOOR LIED.', 'TRY AGAIN, HERO.', 'THAT WAS A TRAP.',
+  'THE LEVEL WINS.', 'OUCH.', 'DEVILISH, RIGHT?', 'SO CLOSE. NOT.',
+  'THE FLOOR SENDS ITS REGARDS.', 'THAT DOOR HAD LEGS.', 'BAD IDEA #212.',
+  'YOU TRUSTED IT. MISTAKE.', 'A SURVEY OF BAD IDEAS, CONTINUED.',
+  'THE SPIKES REMEMBER YOU.', 'THIS IS GOING IN THE REPORT.',
+  'TECHNICALLY YOUR FAULT.', 'IT WAS ALWAYS GOING TO DO THAT.',
+  'THE DESIGNER IS PROUD.', 'WORKING AS INTENDED.', 'ANOTHER ONE FOR THE PILE.',
+  'THE LEVEL IS TAKING NOTES.', 'THAT WENT ABOUT RIGHT.', 'CONSIDER IT A LESSON.',
+  'THE FLOOR WAS NEVER YOUR FRIEND.', 'STATISTICALLY PREDICTABLE.',
+  "IT'S NOT PERSONAL. PROBABLY.", 'BOLD STRATEGY.', 'THE TRAP SAYS HI.',
+  'YOU BLINKED. IT NOTICED.', 'SOMEWHERE, A DEVELOPER LAUGHS.',
+  'THAT ONE HAD YOUR NAME ON IT.', 'ADD IT TO THE DEATH COUNT.',
+  'THE HELL GATE SENDS REGARDS.', 'YOU ALMOST HAD IT. ALMOST.',
+  'THAT WAS THE WHOLE POINT, ACTUALLY.', 'THE DOOR MOVED AGAIN.',
+  'RUDE, BUT FAIR.', 'THE GROUND DISAGREES WITH YOUR PLAN.',
+  'FILE UNDER: PREDICTABLE.', 'THE SHARD WAS BAIT. IT TOLD YOU.',
+  'A CLASSIC MISTAKE, WELL EXECUTED.', 'THE LEVEL DEVIL WOULD BE PROUD.',
+];
 
 const IMPACT_FRAMES = 18; // ~0.3s @60fps — brief rule A6: freeze + flash the cause before the shatter
 
@@ -33,10 +50,13 @@ export function buildShatterChunks() {
 // can be flashed on screen per brief rule A6 ("show the cause of death").
 // Traps that can't cheaply name one spot (e.g. a zone-wide hazard) can omit
 // it; render.js falls back to a full-screen hazard-colored flash.
+const SKIP_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'a', 'd', 'w', ' '];
+
 export function die(cause) {
   if (player.dead || meta.state !== 'play') return;
   player.dead = true;
   meta.deaths++;
+  meta.deathsThisAttempt = (meta.deathsThisAttempt || 0) + 1;
   recordDeath();
   recordStageDeath(LEVELS[meta.levelIndex]?.num);
   document.getElementById('deaths').textContent = meta.deaths;
@@ -45,7 +65,25 @@ export function die(cause) {
   meta.deathCause = cause || null;
   meta.state = 'impact';
   meta.impactT = 0;
+  // Brief rule: any FRESH key press (not one already held the instant you
+  // died — you're usually still holding a direction when a trap gets you)
+  // skips straight to respawn, from this first frame on. Keys already down
+  // at death time are excluded until released once, so dying mid-run never
+  // accidentally skips the cause-flash you're meant to see.
+  meta.deathSkipPrevKeys = Object.fromEntries(SKIP_KEYS.map(k => [k, !!keys[k]]));
   showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, world.theme && world.theme['actor/hazard']);
+}
+
+function freshSkipPress() {
+  const prev = meta.deathSkipPrevKeys || {};
+  let fresh = false;
+  SKIP_KEYS.forEach(k => {
+    const down = !!keys[k];
+    if (down && !prev[k]) fresh = true;
+    prev[k] = down;
+  });
+  meta.deathSkipPrevKeys = prev;
+  return fresh;
 }
 
 function beginReassemble() {
@@ -60,6 +98,10 @@ function beginReassemble() {
 
 // Advances all death-related states. Returns true if it consumed this frame.
 export function updateEffects() {
+  if (meta.state === 'impact' || meta.state === 'dead_float' || meta.state === 'reassemble') {
+    if (freshSkipPress()) { world.chunks = []; hooks.hideMsg(); hooks.resetPlayer(); return true; }
+  }
+
   if (meta.state === 'impact') {
     meta.impactT++;
     if (meta.impactT >= IMPACT_FRAMES) {
