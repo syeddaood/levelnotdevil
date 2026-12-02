@@ -143,6 +143,14 @@ body.site-page {
   touch-action: pan-y;
 }
 
+.home-h1 {
+  font-family: "Bungee", sans-serif;
+  font-size: clamp(20px, 4.2vw, 28px);
+  line-height: 1.25;
+  color: var(--map-foam, #D7F2E3);
+  margin: 4px 0 18px;
+}
+
 .home-copy h2 {
   font-family: "Bungee", sans-serif;
   font-size: clamp(18px, 3.5vw, 24px);
