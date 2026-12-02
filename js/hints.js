@@ -3,12 +3,13 @@
 // sessionDeathsFor, not the lifetime counter). Turned off entirely by
 // Settings' "pure mode" (progress.js's hintsEnabled).
 
-import { TILE, SPIKE_H } from './config.js';
-import { meta, world } from './state.js';
+import { TILE, SPIKE_H, SP, SPX } from './config.js';
+import { meta, world, player } from './state.js';
 import { LEVELS } from './levels.js';
-import { tileRect, tileZone, tileXY, tileOrb } from './tileUtil.js';
+import { tileRect, tileXY, tileOrb } from './tileUtil.js';
 import { sessionDeathsFor } from './stageStats.js';
 import { areHintsEnabled, noteHintUsed } from './progress.js';
+import { FRAME_A } from './sprite.js';
 
 const TELL_GLOW_AT = 3;
 const GHOST_HINT_AT = 6;
@@ -95,8 +96,62 @@ function drawTrapGhosts(ctx, th, def, alpha) {
   ctx.restore();
 }
 
+// --- "Show Me" (15 deaths): plays a recorded solution back as a ghost ---
+
+let ghostTrail = null, ghostIdx = 0;
+
+export function isGhostReplayActive() {
+  return !!ghostTrail;
+}
+
+/** `trail` is recorder.js's computeTrajectory() output — the level is
+ * already reset to spawn by that point. Freezes/hides the real player at
+ * the trail's position each frame (so the camera still follows normally)
+ * while the ghost animates the solution; hands control back when it ends. */
+export function startGhostReplay(trail) {
+  ghostTrail = trail;
+  ghostIdx = 0;
+  player.hidden = true;
+  player.locked = true;
+}
+
+/** Advances the ghost one frame; returns false once the replay is over
+ * (caller should restore the real player and hand control back). */
+export function tickGhostReplay() {
+  if (!ghostTrail) return false;
+  const p = ghostTrail[ghostIdx];
+  if (!p) { stopGhostReplay(); return false; }
+  player.x = p.x; player.y = p.y;
+  ghostIdx++;
+  if (ghostIdx >= ghostTrail.length) { stopGhostReplay(); return false; }
+  return true;
+}
+
+export function stopGhostReplay() {
+  ghostTrail = null;
+  ghostIdx = 0;
+  player.hidden = false;
+  player.locked = false;
+}
+
+function drawGhostReplay(ctx) {
+  if (!ghostTrail) return;
+  const p = ghostTrail[Math.min(ghostIdx, ghostTrail.length - 1)];
+  if (!p) return;
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.translate(p.x + (16 * SPX) / 2, 0);
+  ctx.scale(p.face || 1, 1);
+  ctx.translate(-(16 * SPX) / 2, 0);
+  ctx.fillStyle = '#FFFFFF';
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
+    if (FRAME_A[y][x] === 'X') ctx.fillRect(Math.round(x * SPX), Math.round(p.y + y * SPX), Math.ceil(SP), Math.ceil(SP));
+  ctx.restore();
+}
+
 /** Called from render.js's draw(), already translated into camera space. */
 export function drawHints(ctx, th) {
+  drawGhostReplay(ctx);
   if (world.tellGlowT > 0) {
     const pulse = 0.25 + 0.25 * Math.sin((world.tellGlowT / TELL_GLOW_FRAMES) * Math.PI);
     (world.props || []).forEach(p => {

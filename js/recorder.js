@@ -92,6 +92,31 @@ export function replayRecording(levelIndex, frames) {
   return { reachedGoal, diedAtFrame, framesPlayed: Math.min(frames.length, (diedAtFrame >= 0 ? diedAtFrame + 1 : frames.length)) };
 }
 
+/** Like replayRecording, but returns the player's per-frame {x,y} trail
+ * instead of just pass/fail — for the "Show Me" ghost-replay UI (hints.js)
+ * to animate in real time. Leaves the level reset to its spawn afterward,
+ * ready for the real player to take over (does NOT leave it mid-replay). */
+export function computeTrajectory(levelIndex, frames) {
+  liveKeysBackup = { ...keys };
+  Object.keys(keys).forEach(k => { keys[k] = false; });
+  gotoLevel(levelIndex);
+
+  const trail = [];
+  let reachedGoal = false;
+  for (let i = 0; i < frames.length; i++) {
+    setKeysFromFrame(frames[i]);
+    updatePlayer(() => {}, 1 / 60);
+    trail.push({ x: player.x, y: player.y, face: player.face });
+    if (player.dead) break;
+    if (atGoal()) { reachedGoal = true; break; }
+  }
+  gotoLevel(levelIndex); // leave it freshly reset for the real player, not mid-replay
+
+  Object.keys(keys).forEach(k => { keys[k] = false; });
+  Object.assign(keys, liveKeysBackup);
+  return { trail, reachedGoal };
+}
+
 export function downloadRecording(rec = recording) {
   if (!rec) return;
   const blob = new Blob([JSON.stringify(rec)], { type: 'application/json' });

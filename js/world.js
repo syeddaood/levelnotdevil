@@ -8,7 +8,7 @@ import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
 import { meta, player, world } from './state.js';
 import { getTheme } from './theme.js';
 import { syncHud } from './ui.js';
-import { markCleared, addShards, recordClearResult } from './progress.js';
+import { markCleared, addShards, recordClearResult, markSkipped } from './progress.js';
 import { createTrap, createTrapFrom } from './traps.js';
 import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
 import { buildProps } from './props.js';
@@ -287,4 +287,16 @@ export function advanceStage() {
   }
   outcome.result = 'win';
   return outcome;
+}
+
+/** Brief 2.2 "Skip stage" (10 deaths this session): unlocks the next level
+ * without counting this as a real clear — no shards banked, no personal
+ * best, no stageStats "clear" event. Returns false if there's nothing to
+ * advance to (last level / secret), so the caller can fall back to the map. */
+export function skipStage() {
+  const i = meta.levelIndex;
+  markSkipped(i);
+  if (i === SECRET_INDEX || i >= LEVELS.length - 1 || i + 1 === SECRET_INDEX) return false;
+  gotoLevel(i + 1);
+  return true;
 }

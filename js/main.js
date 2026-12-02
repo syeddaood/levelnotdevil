@@ -14,7 +14,8 @@ import { initMap, isMapOpen, showMap } from './map.js';
 import { isIntroActive, startIntro, updateIntro, drawIntro } from './intro.js';
 import { initTitleScreen, showTitleScreen, updateTitleScreen } from './titleScreen.js';
 import { hasSeenIntro } from './progress.js';
-import { tickHints } from './hints.js';
+import { tickHints, tickGhostReplay } from './hints.js';
+import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
 
 // hooks used by effects.js (avoids circular imports)
 hooks.startPoint = () => meta.checkpoint || world.spawn;
@@ -111,6 +112,7 @@ function update(dt) {
   if (meta.shake > 0) meta.shake *= 0.85;
   if (meta.titleT > 0) { meta.titleT++; if (meta.titleT > 170) meta.titleT = 0; }
   tickHints(Math.max(0, dt) * PHYS_FPS);
+  updateDeathScreenUI();
 
   player.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.a -= 0.02; });
   player.particles = player.particles.filter(p => p.a > 0);
@@ -125,6 +127,12 @@ function update(dt) {
   if (meta.state === 'next') {
     meta.vanishT++;
     if (meta.vanishT > 60) resetPlayer();
+    return;
+  }
+
+  if (meta.state === 'showme') {
+    if (!tickGhostReplay()) meta.state = 'play';
+    updateScrollHud();
     return;
   }
 
@@ -173,6 +181,7 @@ function boot() {
   initInput();
   initMap();
   initTitleScreen();
+  initDeathScreen();
   addEventListener('resize', fit);
   fit();
   // Do not resetPlayer here — map is the gateway; enterSelected() starts play.

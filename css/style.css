@@ -209,6 +209,13 @@ canvas {
 }
 .title-toast[hidden] { display: none !important; }
 
+#death-screen {
+  position: absolute; z-index: 4; left: 50%; bottom: 14%; transform: translateX(-50%);
+  display: flex; gap: 10px;
+}
+#death-screen[hidden] { display: none !important; }
+#death-screen .title-panel-btn { min-width: 0; font-size: 12px; padding: 7px 14px; }
+
 /* ── World map ───────────────────────────────── */
 #map-screen {
   position: absolute; inset: 0; z-index: 5;
