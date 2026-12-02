@@ -1,6 +1,6 @@
 # Brief for Claude Code: The Impossible Levels redesign
 
-My 2D platformer, "The Impossible Levels" (tagline: "A survey of bad ideas"), already exists and works. This is an **upgrade of the existing game, not a rebuild**. You're implementing a visual and level redesign on top of the current code. The game is a troll-style platformer: each stage has one unique trap that kills you the first time. The design is done in Figma. This brief and the two JSON files in this folder hold everything you need.
+My 2D platformer, "The Impossible Levels" (tagline: "A survey of bad ideas"), already exists and works. This is an **upgrade of the existing game, not a rebuild**. You're implementing a visual, level and trap redesign on top of the current code. The game is a troll-style platformer: traps kill you the first time, then you learn them. The design is done in Figma, and the files in this folder hold everything you need.
 
 ## What to keep and what to replace
 
@@ -12,8 +12,8 @@ My 2D platformer, "The Impossible Levels" (tagline: "A survey of bad ideas"), al
 
 **Replace:**
 - Colors and terrain/background rendering (the new themed look).
-- The 44 level layouts, swapped for the 44 in `levels.json`, plus one new secret level "?".
-- Every level's trap, one unique trap per stage.
+- The 44 level layouts and their traps, swapped for the 44 in `levels.json`, plus one new secret level "?".
+- The trap art (new components with a "tell" state and a "sprung" state).
 - The HUD styling and the level select screen.
 
 **Before you start:**
@@ -21,145 +21,199 @@ My 2D platformer, "The Impossible Levels" (tagline: "A survey of bad ideas"), al
 - Keep the old level data in the repo, for example under `legacy/`, instead of deleting it.
 - If the save data stores progress by level, make sure existing saves still load. Levels 1–44 keep their numbers.
 
-- **Figma file:** https://www.figma.com/design/WW9HE6D4PhvqaziVcACgdH
-  If the Figma MCP server is connected, read it for visual reference (frames are named `Level 1-1` … `Level 4-11`, `Level ?`, `Level select / Dusk`). Each level frame has a hideable layer `Trap (design note)`; it is a design annotation and must not be rendered in game.
-- **`world-palettes.json`:** color tokens for the 5 worlds (Dusk, Ember, Toxic, Frost, Void).
-- **`levels.json`:** all 45 stages (44 numbered + the secret "?"), with layout and trap data in tile units. The `grid.fields` section explains every field.
+## Files
+
+- **Figma:** https://www.figma.com/design/WW9HE6D4PhvqaziVcACgdH
+  - If the Figma MCP server is connected, use it for visual reference.
+  - Level frames are named `Level 1-1` … `Level 4-11` and `Level ?`. There's also `Level select / Dusk`, plus the sections `Components` and `Trap components`.
+  - Each level frame has a hideable layer named `Trap (design note)`. It's a design annotation; don't render it in game.
+- **`world-palettes.json`:** color tokens for the 5 worlds.
+- **`levels.json`:** all 45 stages, with layout, trap objects and trap behavior in tile units. The `grid.fields` section explains every field.
+- **`trap-components.json`:** what each trap looks like in its idle (tell) and active (sprung) state.
+
+## Game structure (Level Devil style)
+
+- **4 worlds × 11 levels, plus a secret level.** Each world has:
+  - **Door A**: 5 stages built around one idea.
+  - **Door B**: 5 stages built around a second idea.
+  - **Hell Gate**: one big stage combining the world's ideas.
+- **Inside each door:**
+  - Stage 1 teaches the idea.
+  - Stages 2 and 3 twist it.
+  - Stage 4 combines it.
+  - Stage 5 breaks the player's expectation of it.
+
+| World | Door A | Door B | Hell Gate |
+|---|---|---|---|
+| 1 Dusk | The Floor (1-1..1-5) | The Door (1-6..1-10) | 1-11 The Long Way Round: 4 screens wide |
+| 2 Ember | Pop-up (2-1..2-5) | From Above (2-6..2-10) | 2-11 The Chimney: 4 screens tall, vertical climb |
+| 3 Toxic | Springs (3-1..3-5) | Warps (3-6..3-10) | 3-11 Acid Test: 2 screens wide |
+| 4 Frost (ice) | Controls (4-1..4-5) | Gravity (4-6..4-10) | 4-11 Whiteout: 2 screens wide |
+| ? Void | secret: reversed gravity, unlocks at 132 shards | | |
 
 ## Hard rules
 
-1. **Do not change the player sprite.** It stays the original hollow white outline box, in every world. Don't recolor it with the palette.
-2. **Don't change player movement physics** (speed, jump height, gravity) unless a trap or mechanic says so (ice, sticky floor, wind, reversed gravity). Before tuning layouts, check that jumps in `levels.json` are possible with the existing physics. Where they aren't, adjust the layout data, not the physics, and list what you changed.
-3. **All colors come from `world-palettes.json`.** No hardcoded colors elsewhere. The hazard color is only for things that kill you.
-4. Inspect the existing codebase first and fit its structure (engine, scene/state system, input, save data). Don't rewrite systems that already work. Start by summarizing how the current game is organized and where each part of this brief will plug in, then proceed.
+1. **Do not change the player sprite.** It stays the original hollow white outline box in every world. Don't recolor it with the palette.
+2. **Don't change player movement physics** (speed, jump height, gravity) unless a trap or mechanic says so (ice, mirror, gravity, forced jump, freeze). Check that the jumps in `levels.json` are possible with the existing physics. Where one isn't, adjust the layout data, not the physics, and list what you changed.
+3. **All colors come from `world-palettes.json`.** No hardcoded colors. The hazard color is only for things that kill the player.
+4. **Fit the existing codebase.** Before changing anything, summarize how the current game is organized and where each part of this brief will plug in.
 
 ## Build order
 
-Work in this order and get each step running before the next.
+Get each step running before starting the next.
 
-1. **Theme system.** Load `world-palettes.json`. Each level has a `world`. Everything rendered (terrain, background, HUD, hazards, pickups, door) takes its colors from the active world.
-2. **Tile rendering.** Replace flat rectangles with:
-   - **Top tiles** on any exposed surface: `terrain/fill` body, a 6px `terrain/edge` strip on top, and a 3px `terrain/shade` line under it.
-   - **Fill tiles** below, with small `terrain/shade` specks.
-   - A 4px half-transparent `terrain/edge` line on exposed side walls.
-   - A darker band (`ui/panel` at about 35% opacity) from 3 rows below the surface downward.
-   - Ceilings use top tiles rotated 180° on their underside.
-3. **Background.** From back to front: the `bg/sky` fill; stars and a moon in `bg/star`; a far stepped ridge in `bg/far`; near hills in `bg/near`. Move the ridge and hills with parallax (about 0.2 and 0.4 of camera speed). Seed the random generator with the level number, so each level looks different but stays the same every visit.
-4. **Level loader.** Build each stage from `levels.json`. Coordinates are in tiles (32px). Note that `spikes` sit on top of the given row, and `pools` run from `rTop` to the bottom of the screen.
-5. **Shared mechanics** (used by several levels):
-   - **Crumble tiles:** a cracked top edge; they fall about 0.4s after the player leaves them, and respawn when the player dies.
-   - **Moving platforms:** 3 tiles wide, moving along the `t` range, with a dotted track drawn in `ui/muted`.
-   - **Bounce pads:** launch about 6 tiles high.
-   - **Pools:** a wavy surface; instant death.
-   - **Checkpoints:** the player respawns at the most recent flag touched.
-   - **Ice** (Frost world): low friction and longer slides.
-   - **Reversed gravity** (secret level).
-   - **Shards:** 3 per level. Track them per level and in total.
-   - **Decoy doors:** look like real exits, but kill the player.
-6. **Traps.** Implement each `trap.type`. There are 45 types, one per stage; see the catalog below. Every trap resets when the player dies. Treat `params` as starting values to tune.
-7. **HUD:** a dark rounded panel at the top-left (`ui/panel`) showing LEVEL, DEATHS (in the hazard color), SHARDS x/3 (in the pickup color) and a MAP button (outlined in `terrain/edge`). On the secret level it moves to the bottom-left.
-8. **Title card:** when a level starts, show its `title` and `hint` at the top-left (centered on the secret level), then fade it out after about 2.5s. Boss levels use a "BOSS · LEVEL x-y" label in the hazard color.
-9. **Level select:**
-   - The header "A SURVEY OF BAD IDEAS / THE IMPOSSIBLE LEVELS".
-   - World tabs: 1 Dusk, 2 Ember, 3 Toxic, 4 Frost, and a locked "?" tab that unlocks at 132 shards. Each tab is drawn in its own world's palette.
-   - 11 level nodes on a winding dotted path, with states Locked, Open, Cleared (showing shards earned) and Current (marked with an arrow). Level 11 is labeled BOSS.
-   - A bottom bar with the level name, best time, shards, and a PLAY button in the goal color.
-   - Keys: arrows choose, SPACE plays, TAB switches world.
-   - Match the `Level select / Dusk` frame in Figma.
-10. **Juice:**
-    - On death: screen shake plus the player breaking into white fragments. Keep the existing "PULL YOURSELF TOGETHER / SPACE to reassemble" respawn prompt.
-    - World particles: dust (Dusk), rising embers (Ember), floating spores (Toxic), snow (Frost).
+1. **Theme system.** Each level has a `world`. Everything rendered takes its colors from that world's palette.
+2. **Tile rendering:**
+   - Top tiles: a `terrain/fill` body with a 6px `terrain/edge` strip on top and a 3px `terrain/shade` line under it.
+   - Fill tiles below the top tiles, with small `terrain/shade` specks.
+   - A 4px half-transparent edge line on exposed side walls.
+   - A darker band (`ui/panel` at 35% opacity) from 3 rows below the surface downward.
+   - Ceilings use top tiles rotated 180°.
+   - In the ice world, add a light sheen line on every surface.
+3. **Background:**
+   - From back to front: the sky, stars and a moon, a far ridge, near hills.
+   - Parallax: about 0.2 for the ridge and 0.4 for the hills.
+   - Seed the random generator with the level number, so each level looks different but the same on every visit.
+4. **Level loader.** Build each stage from `levels.json`. Tiles are 32px. Levels larger than 40×22.5 tiles need a camera that follows the player and is clamped to the level edges. The `camera` field says horizontal or vertical.
+5. **Trap components.** Implement every entry in `trap-components.json` with both its idle and active states. Levels place them through `props` (idle state); the `ghosts` in each trap show the active state and where things end up.
+6. **Shared mechanics:**
+   - Crumble tiles.
+   - Moving platforms.
+   - Bounce pads (launch about 6 tiles).
+   - Pools (instant death).
+   - Checkpoints.
+   - Ice (low friction).
+   - Portals: the player keeps their velocity through a warp.
+   - Rule zones: Mirror swaps left/right; Gravity flips gravity; Forced jump makes the player jump nonstop; Freeze kills the player if they stand still for 1s.
+   - Shards: 3 per level; track them per level and in total.
+   - Exit door variants (`goalKind`): normal, runaway, flipped, none.
+7. **Traps.** Implement every `trap.type` (catalog below). Every trap resets on death. Treat `params` as starting values to tune.
+8. **HUD:**
+   - A dark rounded panel showing LEVEL, DEATHS in the hazard color, SHARDS x/3 in the pickup color, and a MAP button.
+   - Scrolling levels add a progress bar (horizontal stages) or a height readout and meter (2-11).
+9. **Title card.** On level start, show the `kicker` (for example "DOOR 1 · THE FLOOR · 1/5"), the `title` and the `hint`, then fade them out after about 2.5s. Hell Gate kickers use the hazard color.
+10. **Level select** (match `Level select / Dusk` in Figma):
+    - World tabs: 1–4 plus a locked "?" tab. Each tab is drawn in its own world's palette.
+    - One row of 11 nodes, grouped under the labels "DOOR A · name", "DOOR B · name" and "HELL GATE".
+    - Node states: Locked, Open, Cleared (showing shards earned) and Current.
+    - A bottom bar with the level name, best time, shards and a PLAY button.
+    - Keys: arrows choose, SPACE plays, TAB switches world.
+11. **Juice:**
+    - On death: screen shake and white fragments. Keep the "PULL YOURSELF TOGETHER" respawn prompt.
+    - World particles: dust, embers, spores, snow.
     - A soft glow on the exit door.
 
-## Trap catalog
+## Trap rules (fix: traps that don't make sense, and the player getting stuck)
 
-`zone` is the trigger area in tiles. "Ghost" data in the JSON shows where hidden things appear or end up.
+The current game has two known bugs: some traps feel random, and the player sometimes gets stuck because of a trap. **Every trap must follow these rules.**
 
-**Dusk** (classic tricks)
-- `popup_spikes`: the ghost spikes pop up when the player enters the zone.
-- `fake_floor`: the ground tiles in the zone fall away when the player steps in, revealing spikes.
-- `runaway_door`: when the player gets within the zone, the door slides to `ghostGoal`.
-- `falling_ceiling`: the ceiling slab drops to `ghostBlocks` when the player is under it.
-- `invisible_block`: a hidden solid block appears at `ghostBlocks` only when the player jumps into it from below.
-- `fake_door`: the decoy door kills the player; the real `goal` is up top.
-- `collapsing_bridge`: the bridge is made of crumble tiles.
-- `sliding_wall`: the pillar slides right to `ghostBlocks` when the player enters the zone.
-- `spike_ball_drop`: picking up the low shard drops a spiked ball from above onto it.
-- `mirror_zone`: inside the zone, left and right input are swapped. Show a faint screen tint.
-- `crushing_ceiling` (boss): the ceiling lowers 1 tile per second once the player starts moving.
+### A. Fair traps: "surprising the first time, obvious the second time"
+1. **One idea per trap.** After one death, the player knows what killed them and how to beat it.
+2. **There is always a way through.** Once the player knows the trap, a route or timing beats it.
+3. **A consistent tell.** Each trap's idle art has a subtle tell (see `trap-components.json`). The same trap type always has the same tell.
+4. **A reaction window for dodgeable traps.** Falling, flame, rising and chasing hazards need 0.15–0.3s of warning before they can hurt the player. Instant "gotcha" traps are fine, as long as rule 2 holds.
+5. **Nothing off screen.** A trap never triggers or kills from outside the camera view.
+6. **Show the cause of death.** On death, freeze for about 0.3s and flash whatever killed the player.
+7. **The same every time.** A trap fires at the same place and time on every attempt. No randomness.
 
-**Ember** (fire and lava)
-- `rising_lava`: the lava level rises 1 tile every 2s.
-- `lava_geyser`: a lava column erupts through the 3rd platform as the player lands on it.
-- `chain_collapse`: touching the first crumble platform makes all of them fall in sequence.
-- `shifty_fireball`: fireballs fall in columns; the middle column shifts to `ghostOrbs` when the player is beneath it.
-- `cool_lava`: the bridge burns away, but the lava directly below it is safe (visually darker and cooler).
-- `flame_jets`: jets fire down from the ceiling every 1.5s; the last jet fires half a beat early.
-- `diving_platform`: the moving platform sinks into the lava at its halfway point.
-- `hot_floor`: ground in the zone turns to lava 2s after the player first touches it.
-- `shard_bomb`: the top shard explodes when collected (radius shown by `ghostOrbs`).
-- `lava_wave`: a lava wave sweeps the floor from right to left.
-- `magma_worm` (boss): a lava worm chases the player under the ground and bursts up through the gaps.
+### B. The player must never get stuck
+1. **A solid appearing inside the player** (sliding wall, slab, rising floor, a door landing):
+   - Before a solid appears or moves, check whether it would overlap the player.
+   - Push the player out along the shortest direction if possible.
+   - If something blocks the push, the player dies from being crushed.
+   - Never leave the player overlapping a solid.
+2. **Moving solids.** Move the solid first, carry any rider along with it, then resolve collisions. If the player is squeezed between two solids, they die.
+3. **Removing the floor.** When a tile disappears, recheck the ground under the player that same frame, so they start falling straight away.
+4. **Collision order.** Move on X and resolve X, then move on Y and resolve Y. Cap the top speed, and split fast movement into smaller steps so the player can't pass through thin tiles.
+5. **Everything resets on death.**
+   - Each trap is a state machine with a `reset()` that runs on every death and respawn.
+   - The reset restores positions, timers, tiles, liquid levels, zone effects and gravity.
+   - No trap state carries over from one attempt to the next.
+6. **Safety net.** If the player overlaps a solid for more than 0.25s, push them free. If that isn't possible, respawn them at the last checkpoint and log the trap and level.
+7. **Hitboxes.** The player's collision box is 2px narrower than the sprite on each side. Hazard boxes are slightly smaller than their art.
 
-**Toxic** (pads and acid)
-- `dropping_spikes`: the ceiling spikes drop 2 tiles when the player uses a pad.
-- `sideways_pad`: the 2nd pad launches the player diagonally into the acid.
-- `acid_drips`: acid drips fall on a beat; the 4th drip is off-beat.
+### C. Debug tools (dev builds only)
+- An overlay toggle showing hitboxes, solids, trap zones and each trap's current state.
+- Keys for level skip and level reset.
+
+### D. Audit
+Play every trap 3 times:
+1. Walking into it blind.
+2. Standing where its solid will appear or move.
+3. Beating it the intended way.
+
+Then write a one-line pass/fail note for each trap.
+
+## Trap catalog (by door)
+
+`zone` = trigger area. `ghosts` = the sprung state and where it ends up.
+
+**Door 1 · The Floor** (`fakeFloor`)
+- `fake_floor`: the tiles drop away when the player enters the zone.
+- `fake_landing`: the tiles just past a gap drop away.
+- `fake_platform`: the platform over spikes is fake.
+- `collapsing_run`: each tile drops 0.3s after the player touches it.
+- `stop_and_drop`: the tiles drop only if the player stops moving for 1s (the break stage).
+
+**Door 2 · The Door** (`runawayDoor`, `fakeDoor`)
+- `runaway_door`: the door runs to `params.to`, then works as the exit.
+- `climbing_door`: the door hops up to a ledge.
+- `fake_door`: the decoy door bites.
+- `runaway_door_back`: the door runs back toward the player, onto a platform.
+- `door_drop`: no door at first; it falls from the sky and lands at `params.landsAt`. Being under it kills the player.
+
+**Door 3 · Pop-up** (`popSpikes`)
+- `popup_spikes`: spikes rise when the player is 2 tiles away.
+- `popup_landing`: spikes rise where the player lands.
+- `popup_ceiling`: ceiling spikes drop if the player jumps high beneath them.
+- `popup_chase`: spikes rise one by one behind the player.
+- `popup_reverse`: the visible floor spikes sink, and the platform above pops spikes instead.
+
+**Door 4 · From Above** (`slab`, `spikeBall`, `flameJet`)
+- `falling_slab`: the slab drops when the player passes under it.
+- `delayed_slab`: the 2nd slab drops 0.8s late.
+- `spike_ball_drop`: collecting the shard drops the lantern onto it.
+- `flame_jets`: jets fire in turn every 1.5s, and the last one fires early.
+- `rising_floor`: the floor section rises into the ceiling spikes.
+
+**Door 5 · Springs** (pads, `mimicPad`)
+- `dropping_spikes`: bouncing makes the ceiling spikes drop 2 tiles.
+- `sideways_pad`: the 2nd pad launches the player diagonally.
 - `runaway_pad`: after one bounce, the pad slides 3 tiles left.
-- `spore_cloud`: a gas cloud grows and fills the low path.
-- `mimic_pad`: the 2nd pad is a monster and kills the player.
-- `rising_acid`: the acid rises 1 tile per second.
-- `lowering_ceiling`: every bounce lowers the ceiling 1 tile.
-- `sticky_floor_jets`: half speed in the zone while acid jets fire.
-- `snapping_vine`: a swingable vine that snaps at mid-swing.
-- `toxic_bloom` (boss): the plant fires spores at the player's predicted landing spot.
+- `mimic_pad`: the pad bites.
+- `forced_bounce`: the Forced jump zone, under ceiling spikes with one gap.
 
-**Frost** (ice and snow)
-- `icicle_drop`: icicles fall when the player passes under them.
-- `snow_cornice`: the last 2 tiles of the first ledge snap off.
-- `thin_ice`: the pond surface breaks 3 tiles in, dropping the player into freezing water.
-- `snowball`: a snowball rolls down the steps and doubles in size.
-- `melting_ice`: each platform melts 1s after the player lands on it.
-- `wind_gust`: a leftward gust while the player is over the 2nd gap.
-- `reversing_platform`: halfway across, the platform reverses and speeds up.
-- `fake_wall`: the first wall breaks into spikes; the second wall is the real path.
-- `avalanche`: snow pours down from the top right.
-- `freeze_timer`: if the player stands still for 2s, they freeze and die.
-- `ice_crusher` (boss): ice walls close in from both edges.
+**Door 6 · Warps** (`portal`)
+- `warp_exit_spike`: a spike sits right after the exit portal.
+- `warp_momentum`: the exit is mid-air; the player keeps their velocity.
+- `warp_bad`: the "Bad out" exit drops the player into acid.
+- `warp_loop`: the portal sends the player back to the start.
+- `door_warp`: the exit door warps the player to the start, and the real exit appears at `ghostGoal`.
 
-**Void** (secret level)
-- `gravity_flip`: gravity is reversed for the whole level; this zone flips it back mid-jump.
+**Door 7 · Controls** (rule `zone`s, ice)
+- `mirror_zone`: left and right swap inside the zone.
+- `forced_jump`: the player jumps nonstop inside the zone.
+- `mirror_edge`: the mirror ends mid-gap.
+- `mirror_ice`: a mirror zone on ice.
+- `freeze_ice`: Freeze zone on ice; standing still for 1s freezes the player.
 
-## Bonus stages (bigger than one screen)
+**Door 8 · Gravity** (Gravity `zone`s)
+- `gravity_zone`: entering the zone flips gravity.
+- `gravity_midair`: a floating zone flips gravity mid-jump.
+- `ceiling_exit`: the exit door is on the ceiling (`goalKind: flipped`).
+- `icicle_flip`: when the player walks the ceiling, the icicles pop up into their new floor.
+- `gravity_timer`: gravity flips every 2s.
 
-`levels.json` → `bonusLevels` holds two extra stages. They need a **scrolling camera**; every other stage fits on one screen.
+**Hell Gates** reuse the ids above, plus:
+- `popup_spikes`, `falling_ceiling`, `sliding_wall`, `runaway_door` (1-11)
+- `rising_lava_global`, `false_step`, `wall_flames`, `freefall_elevator`, `spiked_ceiling_drop` (2-11)
+  - In 2-11, the lava starts rising when the player leaves the floor, and resets to 8 rows below the checkpoint on respawn.
 
-- **L-1 "The Long Way Round"** (Dusk): 4 screens wide (160 × 22.5 tiles).
-  - The camera follows the player horizontally and is clamped to the level edges.
-  - Background parallax: far ridge at 0.2, near hills at 0.4.
-  - The HUD gets a 4-segment progress bar that fills as the player crosses each screen.
-  - Three checkpoints and four traps, one per screen.
-- **V-1 "The Chimney"** (Ember): 4 screens tall (40 × 90 tiles).
-  - The player climbs up from the bottom; the camera follows vertically.
-  - Background: tall stepped towers instead of hills, at the same parallax speeds, plus a red lava glow at the bottom.
-  - The HUD gets a HEIGHT readout, and a thin height meter runs along the left wall.
-  - `rising_lava_global` runs for the whole stage, alongside four section traps:
-    - The lava starts rising when the player leaves the floor.
-    - When the player respawns at a checkpoint, the lava resets to 8 rows below it.
-
-Both use the same components, palette rules and trap conventions as the main stages. Their trap types reuse ids from the catalog where they match. New ids, which only these stages use:
-- `rising_lava_global`
-- `false_step`: a platform that looks solid, but the player falls through it.
-- `wall_flames`: flames burst horizontally out of a wall.
-- `freefall_elevator`: a vertical moving platform that drops fast after reaching its top.
-- `spiked_ceiling_drop`: the spiked ceiling drops 2 tiles.
-
-Show both stages in the level select as a "BONUS" row (or tab) after the "?" tab. Unlock them when World 1 is cleared.
+**Secret** `gravity_flip`: the level is upside down, and the zone flips the player back mid-jump.
 
 ## Done means
-
-- All 45 stages load from `levels.json`, are reachable from the level select, and can be completed with the existing physics. Report any layout data you changed to make a jump possible.
-- Every trap works and resets on death, and no two stages share a trap.
-- Switching worlds changes every color, and nothing outside the palette is hardcoded.
+- All 45 stages load from `levels.json`, can be reached from the level select, and can be completed with the existing physics. Report any layout changes.
+- Every trap uses its component art (idle tell → active), works, and resets on death.
+- Switching worlds changes every color; nothing outside the palette is hardcoded.
 - The player sprite is unchanged.
-- Shard totals and level progress are saved, and the "?" level unlocks at 132 shards.
+- Shards and progress are saved, and "?" unlocks at 132 shards.

@@ -8,6 +8,8 @@ import { currentLevel } from './levels.js';
 import { getTheme } from './theme.js';
 import { drawSprite } from './sprite.js';
 import { ctx } from './ui.js';
+import { drawProps } from './props.js';
+import { drawDebugWorld, drawDebugHud } from './debug.js';
 
 const GATE_R_TOP = 8, GATE_R_BOT = 2, GATE_BACK_LAG = 10;
 
@@ -44,7 +46,7 @@ function drawSpecks(x, y, w, h, color) {
 }
 
 /** One terrain mass: fill body, top/underside edge treatment, deep-band overlay, side edges. */
-function drawTerrainBlock(s, th) {
+export function drawTerrainBlock(s, th) {
   const flip = !!s.ceiling;
   const fillCol = s.collapse ? th['terrain/shade'] : th['terrain/fill'];
   const sq = s.squash || 0;
@@ -146,7 +148,7 @@ function drawGatePanels(p, x, y, w, h, th) {
   drawGateSlats(x, frontY, w, h, th);
 }
 
-function drawDoor(p, th, opts = {}) {
+export function drawDoor(p, th, opts = {}) {
   if (p.gone) return;
   const x = p.x, y = p.y, w = p.w, h = p.h;
   const flip = p.side === 'bottom';
@@ -380,15 +382,15 @@ function buildBg(levelIndex) {
 }
 
 function getBg() {
-  const key = meta.bonusId || meta.levelIndex;
+  const key = meta.levelIndex;
   if (bgCache.key !== key) {
     bgCache.key = key;
-    bgCache.data = buildBg(meta.bonusId ? [...meta.bonusId].reduce((a, c) => a + c.charCodeAt(0), 0) : meta.levelIndex);
+    bgCache.data = buildBg(meta.levelIndex);
   }
   return bgCache.data;
 }
 
-function drawBackground(th, t) {
+export function drawBackground(th, t) {
   ctx.fillStyle = th['bg/sky'];
   ctx.fillRect(0, 0, W, H);
 
@@ -454,11 +456,10 @@ function buildVerticalBg(seed, levelH) {
 }
 
 function getVerticalBg() {
-  const key = meta.bonusId || meta.levelIndex;
+  const key = meta.levelIndex;
   if (vbgCache.key !== key) {
-    const seed = meta.bonusId ? [...meta.bonusId].reduce((a, c) => a + c.charCodeAt(0), 0) : meta.levelIndex;
     vbgCache.key = key;
-    vbgCache.data = buildVerticalBg(seed, world.bounds.h);
+    vbgCache.data = buildVerticalBg(meta.levelIndex, world.bounds.h);
   }
   return vbgCache.data;
 }
@@ -585,6 +586,8 @@ export function draw() {
     if (s.osc) drawMoverTrack(s, th);
   });
 
+  drawProps(ctx, th);
+
   world.pools.forEach(p => drawPool(p, th, t));
   world.pads.forEach(p => drawPad(p, th));
   world.checkpoints.forEach(c => drawCheckpoint(c, th));
@@ -638,14 +641,16 @@ export function draw() {
   if (world.trapRuntime && world.trapRuntime.draw) world.trapRuntime.draw(ctx, th, t);
   world.trapRuntimes.forEach(tr => { if (tr.draw) tr.draw(ctx, th, t); });
 
-  if (world.fakePortal) drawDoor(world.fakePortal, th);
+  world.fakePortals.forEach(fp => drawDoor(fp, th));
   const portalClosing = world.portal && world.portal.closing && !world.portal.gone;
   if (world.portal && !world.portal.hidden && !world.portal.gone) {
     drawDoor(world.portal, th, { skipPanels: portalClosing });
   }
 
-  if ((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') &&
-      !player.dead && !player.hidden) {
+  if (meta.state === 'impact') drawDeathFlash(th);
+
+  if (((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') && !player.dead ||
+       meta.state === 'impact') && !player.hidden) {
     if (world.grav < 0) {
       ctx.save();
       ctx.translate(0, player.y + PH);
@@ -673,10 +678,37 @@ export function draw() {
   });
   ctx.globalAlpha = 1;
 
+  drawDebugWorld(ctx, th);
+
   ctx.restore(); // end camera translate
 
   drawTitleCard(th);
+  drawDebugHud(ctx);
 
+  ctx.restore();
+}
+
+/** Brief rule A6: on death, freeze briefly and flash whatever killed the
+ * player. `meta.deathCause` is an optional {x,y,w,h} or {x,y,r} the trap
+ * passed to die(); with none, flash the whole screen instead. */
+function drawDeathFlash(th) {
+  const prog = Math.min(1, meta.impactT / 18);
+  const alpha = (1 - prog) * 0.55;
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = th['actor/hazard'];
+  const c = meta.deathCause;
+  if (!c) {
+    ctx.fillRect(world.camera.x, world.camera.y, W, H);
+  } else if (c.r != null) {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    const pad = 6;
+    ctx.fillRect(c.x - pad, c.y - pad, c.w + pad * 2, c.h + pad * 2);
+  }
   ctx.restore();
 }
 
@@ -689,10 +721,17 @@ function drawTitleCard(th) {
   ctx.globalAlpha = fade;
   ctx.textAlign = lvl.secret ? 'center' : 'left';
   const x = lvl.secret ? W / 2 : 40;
-  const y = lvl.secret ? 64 : 150;
-  ctx.fillStyle = lvl.boss ? th['actor/hazard'] : th['ui/text'];
+  let y = lvl.secret ? 44 : (world.cameraMode === 'v' ? 148 : 128);
+
+  if (lvl.kicker) {
+    ctx.font = 'bold 12px "Pixelify Sans", "Courier New", monospace';
+    ctx.fillStyle = lvl.boss ? th['actor/hazard'] : th['ui/muted'];
+    ctx.fillText(lvl.kicker, x, y);
+    y += 20;
+  }
+  ctx.fillStyle = th['ui/text'];
   ctx.font = 'bold 20px "Silkscreen", "Courier New", monospace';
-  ctx.fillText(lvl.boss ? `BOSS · LEVEL ${lvl.num}` : lvl.title, x, y);
+  ctx.fillText(lvl.title, x, y);
   ctx.font = '13px "Pixelify Sans", "Courier New", monospace';
   ctx.fillStyle = th['ui/muted'];
   ctx.fillText(lvl.hint || '', x, y + 22);

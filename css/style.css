@@ -65,6 +65,150 @@ canvas {
 #wrap.on-map #hud,
 #wrap.on-map #controls { visibility: hidden; pointer-events: none; }
 
+#wrap.on-title #hud,
+#wrap.on-title #controls,
+#wrap.on-title #msg { visibility: hidden; pointer-events: none; }
+
+/* Entering real play (or the level map) from the title screen takes over
+ * the whole browser viewport — homepage copy/footer get out of the way for
+ * an immersive session. See titleScreen.js's enterFullscreenShell(). */
+#shell.fullscreen-game {
+  padding: 0;
+  gap: 0;
+}
+#shell.fullscreen-game .home-copy,
+#shell.fullscreen-game .game-site-footer-wrap {
+  display: none;
+}
+#shell.fullscreen-game .shell-mid {
+  width: 100%;
+  height: 100%;
+}
+#shell.fullscreen-game #wrap {
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: unset;
+  overflow: hidden;
+}
+#shell.fullscreen-game #wrap,
+#shell.fullscreen-game canvas,
+#shell.fullscreen-game #map-screen,
+#shell.fullscreen-game #title-screen {
+  border-radius: 0;
+  border: none;
+}
+/* Cover, not contain: fit() (main.js) sizes the canvas to the larger of the
+ * two fit ratios here, so it must not be clamped back down to #wrap's box —
+ * the overflow this creates is deliberately cropped by #wrap's own
+ * `overflow: hidden` above, and centered since canvas is a centered flex
+ * item (map-screen/title-screen center themselves via their own
+ * `margin: auto`). */
+#shell.fullscreen-game canvas {
+  max-width: none;
+  max-height: none;
+}
+
+#wrap.on-intro #hud,
+#wrap.on-intro #controls,
+#wrap.on-intro #msg { visibility: hidden; pointer-events: none; }
+
+/* ── Title screen ────────────────────────────── */
+#title-screen {
+  position: absolute; inset: 0; z-index: 6;
+  display: flex;
+  flex-direction: column;
+  color: var(--map-foam);
+  overflow: hidden;
+  border: 4px solid var(--map-ink);
+  border-radius: 4px;
+  margin: auto;
+}
+#title-screen[hidden] { display: none !important; }
+.title-menu {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px;
+  margin: auto auto 64px;
+}
+.title-item {
+  font-family: "Silkscreen", "Bungee", sans-serif;
+  border: 3px solid var(--map-ink);
+  background: var(--map-locked);
+  color: var(--map-foam);
+  cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.title-item-play {
+  font-size: 26px;
+  min-width: 260px;
+  padding: 16px 32px;
+  background: var(--world-goal, var(--map-acid));
+  color: var(--map-ink);
+}
+.title-item-row {
+  display: flex;
+  gap: 10px;
+}
+.title-item-small {
+  font-size: 13px;
+  min-width: 100px;
+  padding: 7px 14px;
+  opacity: 0.85;
+}
+.title-item.is-selected {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.35);
+  outline: 2px solid var(--world-edge, var(--map-acid));
+  opacity: 1;
+}
+.title-item:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); }
+
+.title-footer {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px; flex-wrap: wrap;
+  padding: 10px 16px 14px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+}
+.title-stat-deaths { color: var(--world-hazard, var(--map-coral)); }
+.title-stat-shards { color: var(--world-pickup, var(--map-acid)); }
+.title-hint { color: var(--world-muted, var(--map-foam)); opacity: 0.8; }
+
+.title-panel {
+  position: absolute; z-index: 4; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px;
+  background: rgba(10, 6, 26, 0.92);
+  text-align: center; padding: 20px;
+}
+.title-panel[hidden] { display: none !important; }
+.title-panel-text { font-size: 13px; max-width: 320px; color: var(--map-foam); }
+.title-panel-btn {
+  font-family: "Silkscreen", "Bungee", sans-serif;
+  font-size: 15px;
+  min-width: 200px;
+  padding: 9px 20px;
+  border: 3px solid var(--map-ink);
+  background: var(--map-locked);
+  color: var(--map-foam);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.title-panel-btn:hover { transform: translate(-1px, -1px); }
+#title-settings-reset { background: var(--world-hazard, var(--map-coral)); color: #fff; }
+
+.title-toast {
+  position: absolute; z-index: 4; left: 50%; bottom: 72px; transform: translateX(-50%);
+  max-width: 90%;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-align: center;
+  background: var(--map-ink);
+  border: 2px solid var(--world-edge, var(--map-acid));
+  color: var(--map-foam);
+  padding: 8px 14px;
+}
+.title-toast[hidden] { display: none !important; }
+
 /* ── World map ───────────────────────────────── */
 #map-screen {
   position: absolute; inset: 0; z-index: 5;
@@ -159,7 +303,19 @@ canvas {
   to { stroke-dashoffset: -36; }
 }
 
-.map-nodes { position: absolute; inset: 0; }
+.map-groups { position: absolute; inset: 0; z-index: 1; }
+.map-group-label {
+  position: absolute;
+  top: 32%;
+  transform: translate(-50%, 0);
+  font-family: "Silkscreen", "Bungee", sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--world-muted, var(--map-foam));
+  white-space: nowrap;
+}
+.map-group-label.is-hell { color: var(--world-hazard, var(--map-coral)); }
+
+.map-nodes { position: absolute; inset: 0; z-index: 2; }
 .map-node {
   position: absolute;
   width: 44px; height: 44px;

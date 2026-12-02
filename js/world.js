@@ -1,16 +1,17 @@
 // Builds a stage from the tile-grid level data (blocks/spikes/pools/pads/
-// movers/crumble/checkpoints/shards/decoys/goal/player) plus that level's
-// one unique trap. Also owns level reset / goto / advance.
+// movers/crumble/checkpoints/shards/props/goal/player) plus that level's
+// trap(s). Also owns level reset / goto / advance.
 
 import { TILE, PH, DOOR_W, DOOR_H, PAD_BOOST, mulberry32 } from './config.js';
 import { tileRect, tilePoint, tileOrb } from './tileUtil.js';
-import { LEVELS, SECRET_INDEX, worldMeta, currentLevel, getBonusLevel } from './levels.js';
+import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
 import { meta, player, world } from './state.js';
 import { getTheme } from './theme.js';
 import { syncHud } from './ui.js';
-import { markCleared, addShards, markBonusCleared } from './progress.js';
+import { markCleared, addShards } from './progress.js';
 import { createTrap, createTrapFrom } from './traps.js';
-import { addSolid, addSpikeRow } from './worldBuild.js';
+import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
+import { buildProps } from './props.js';
 
 function buildBlocks(level) {
   (level.blocks || []).forEach(([c0, c1, r0, r1]) => {
@@ -123,16 +124,16 @@ function buildOrbs(level) {
   });
 }
 
-function buildDecoys(level) {
-  const d = (level.decoys || [])[0];
-  if (!d) { world.fakePortal = null; return; }
-  const [c, row] = d;
-  const p = tilePoint(c, row);
-  const ox = Math.max(0, (TILE - DOOR_W) / 2);
-  world.fakePortal = {
-    x: p.x + ox, y: p.y - DOOR_H, w: DOOR_W, h: DOOR_H,
-    side: 'top', inside: false
-  };
+/** Any `fakeDoor` prop is an always-on decoy — looks exactly like the real
+ * exit, kills on contact — whether or not this level also has a dedicated
+ * `fake_door` trap entry (some levels place one purely via `props`). */
+function buildFakeDoors(level) {
+  world.fakePortals = (level.props || [])
+    .filter(([component]) => component === 'fakeDoor')
+    .map(([, , x, y]) => ({
+      x: x * TILE, y: y * TILE, w: DOOR_W, h: DOOR_H,
+      side: 'top', hue: 0, closing: false, shutter: 0, gone: false, inside: false
+    }));
 }
 
 function buildShards(level) {
@@ -142,18 +143,12 @@ function buildShards(level) {
 }
 
 function placeDoor(level) {
+  // goalKind 'none': no door exists yet — the trap (door_drop) creates one
+  // at runtime once it lands.
+  if (!level.goal) { world.portal = null; return; }
   const [c, row] = level.goal;
-  const p = tilePoint(c, row);
-  const ox = Math.max(0, (TILE - DOOR_W) / 2);
-  const side = level.flipped ? 'bottom' : 'top';
-  world.portal = {
-    x: p.x + ox,
-    y: side === 'bottom' ? p.y : p.y - DOOR_H,
-    w: DOOR_W, h: DOOR_H, hue: 0,
-    side, needFlips: 0, hidden: false, active: true,
-    closing: false, shutter: 0, gone: false,
-    sinking: false, sinkSpeed: 0, sinkKillY: 0, ox
-  };
+  const flipped = !!level.flipped || level.goalKind === 'flipped';
+  world.portal = makePortal(c, row, { flipped });
 }
 
 function placePlayerSpawn(level) {
@@ -166,15 +161,14 @@ function placePlayerSpawn(level) {
 
 export function buildLevel(level) {
   const wm = worldMeta(level.world) || {};
-  const size = level.size || { cols: 40, rows: 22.5 };
+  const cols = level.cols || 40, rows = level.rows || 22.5;
 
   world.worldId = level.world;
   world.theme = getTheme(level.world);
   world.ice = !!wm.ice;
   world.fx = wm.fx || null;
-  const seed = level.bonus ? [...level.id].reduce((a, c) => a + c.charCodeAt(0), 0) : meta.levelIndex;
-  world.rng = mulberry32(seed * 7919 + 13);
-  world.bounds = { w: size.cols * TILE, h: size.rows * TILE };
+  world.rng = mulberry32(meta.levelIndex * 7919 + 13);
+  world.bounds = { w: cols * TILE, h: rows * TILE };
   world.cameraMode = level.camera === 'horizontal' ? 'h' : level.camera === 'vertical' ? 'v' : null;
   world.camera = { x: 0, y: 0 };
 
@@ -204,7 +198,9 @@ export function buildLevel(level) {
   world.chunks = [];
   world.speedMul = 1;
   world.windX = 0;
-
+  world.forcedJumpZone = false;
+  world.freezeStillT = 0;
+  world.insideGravityZone = false;
   buildBlocks(level);
   buildCrumble(level);
   buildPools(level);
@@ -213,7 +209,8 @@ export function buildLevel(level) {
   buildMovers(level);
   buildCheckpoints(level);
   buildOrbs(level);
-  buildDecoys(level);
+  buildProps(level);
+  buildFakeDoors(level);
   buildShards(level);
   placeDoor(level);
   placePlayerSpawn(level);
@@ -256,16 +253,6 @@ function leaveMap() {
 export function gotoLevel(i) {
   if (i < 0 || i >= LEVELS.length) return;
   meta.levelIndex = i;
-  meta.bonusId = null;
-  meta.checkpoint = null;
-  meta.vanishT = 0;
-  leaveMap();
-  resetPlayer();
-}
-
-export function gotoBonusLevel(id) {
-  if (!getBonusLevel(id)) return;
-  meta.bonusId = id;
   meta.checkpoint = null;
   meta.vanishT = 0;
   leaveMap();
@@ -274,15 +261,9 @@ export function gotoBonusLevel(id) {
 
 if (typeof window !== 'undefined') {
   window.gotoLevel = gotoLevel;
-  window.gotoBonusLevel = gotoBonusLevel;
 }
 
 export function advanceStage() {
-  if (meta.bonusId) {
-    const shardsHere = (world.shards || []).filter(s => s.taken).length;
-    markBonusCleared(meta.bonusId, shardsHere);
-    return 'win';
-  }
   const i = meta.levelIndex;
   const shardsHere = (world.shards || []).filter(s => s.taken).length;
   addShards(i, shardsHere);

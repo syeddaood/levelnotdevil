@@ -148,6 +148,7 @@
             <path id="map-path-glow" class="map-path-glow" fill="none" />
             <path id="map-path-line" class="map-path-line" fill="none" />
           </svg>
+          <div id="map-groups" class="map-groups" aria-hidden="true"></div>
           <div id="map-nodes" class="map-nodes"></div>
           <div id="map-cursor" class="map-cursor" hidden>▼</div>
           <div id="map-hint" class="map-hint" hidden>press space</div>
@@ -160,6 +161,26 @@
           </div>
           <button type="button" id="map-to-game" class="map-play">PLAY</button>
         </footer>
+      </div>
+      <div id="title-screen" hidden aria-hidden="true">
+        <nav id="title-menu" class="title-menu" aria-label="Title menu">
+          <button type="button" class="title-item title-item-play" data-action="play">PLAY</button>
+          <div class="title-item-row">
+            <button type="button" class="title-item title-item-small" data-action="levels">LEVELS</button>
+            <button type="button" class="title-item title-item-small" data-action="settings">SETTINGS</button>
+          </div>
+        </nav>
+        <footer class="title-footer">
+          <span id="title-deaths" class="title-stat title-stat-deaths">TOTAL DEATHS 0</span>
+          <span id="title-shards" class="title-stat title-stat-shards">SHARDS 0 / 132</span>
+          <span class="title-hint">ARROWS MOVE &middot; SPACE SELECT</span>
+        </footer>
+        <div id="title-settings" class="title-panel" hidden>
+          <p class="title-panel-text">Reset progress, or head back.</p>
+          <button type="button" id="title-settings-reset" class="title-panel-btn">RESET PROGRESS</button>
+          <button type="button" id="title-settings-back" class="title-panel-btn">BACK</button>
+        </div>
+        <div id="title-toast" class="title-toast" hidden></div>
       </div>
       <canvas id="cv" width="960" height="540"></canvas>
       <div id="hud">
@@ -193,102 +214,115 @@
     <section class="home-seo" aria-label="About the game">
       <h2>What is The Impossible Levels?</h2>
       <p>
-        The Impossible Levels is a free browser troll platformer — no download, no account, just
-        a survey of bad ideas waiting on the world map. Five themed worlds — Dusk, Ember, Toxic,
-        Frost, and a secret Void — hold 44 short levels plus one hidden one, and every single
-        level is built around its own one-of-a-kind trap. Your progress stays on your device in
-        the browser.
+        A free browser troll platformer — no download, no account. Five themed worlds, 44 short
+        levels plus a secret one, and a different unfair trick waiting in every single stage.
       </p>
 
-      <h2>How to play</h2>
-      <p>
-        Move with the arrow keys or the on-screen controls, jump when you must, and reach the
-        door before the level finishes teaching you a lesson. Deaths are counted, shards are
-        optional, and clearing a level banks whatever shards you grabbed along the way.
-      </p>
+      <div class="home-media">
+        <video class="home-clip" width="960" height="540" autoplay loop muted playsinline
+          poster="img/screenshot-toxic.png" aria-label="Gameplay clip: a bounce pad launching the player over an acid pool">
+          <source src="img/gameplay-boing.mp4" type="video/mp4">
+        </video>
+        <figure class="home-shot">
+          <img src="img/screenshot-title.png" width="960" height="540" loading="lazy"
+            alt="The Impossible Levels title screen, with PLAY, LEVELS, SETTINGS and QUIT">
+          <figcaption>The title screen</figcaption>
+        </figure>
+      </div>
 
-      <h2>The mechanics that will kill you</h2>
-      <p>
-        Dusk plays classic troll tricks: floors that vanish the instant you step on them, doors
-        that slide away the moment you reach for them, blocks that were never really there.
-      </p>
-      <p>
-        Ember trades floors for lava — rising, erupting, or quietly cooling just where you
-        trusted it least. Toxic swaps spikes for bounce pads, acid, and pads that bite back.
-        Frost adds ice physics on top: momentum that refuses to stop, and wind that pushes you
-        somewhere you didn't ask to go.
-      </p>
-      <p>
-        Collect all 132 shards scattered across the 44 levels and a secret, gravity-reversed
-        level unlocks on the map.
-      </p>
+      <h2 id="how-to-play">How to play</h2>
+      <p>Arrow keys or the on-screen pad. Reach the door before the level finishes its lesson.</p>
+      <figure class="home-shot home-shot-wide">
+        <img src="img/screenshot-map.png" width="960" height="540" loading="lazy"
+          alt="World map screen showing level nodes, a Hell Gate, and the Frost world tab selected">
+        <figcaption>The world map — pick a door, track shards and clears</figcaption>
+      </figure>
+
+      <h2 id="mechanics">The mechanics that will kill you</h2>
+      <div class="home-world-grid">
+        <figure class="home-world-card">
+          <img src="img/screenshot-dusk.png" width="960" height="540" loading="lazy"
+            alt="Dusk world: a gap in the floor with spikes below">
+          <figcaption><strong>Dusk</strong> — floors that vanish the instant you trust them</figcaption>
+        </figure>
+        <figure class="home-world-card">
+          <img src="img/screenshot-ember.png" width="960" height="540" loading="lazy"
+            alt="Ember world: a lava pit under flame jets">
+          <figcaption><strong>Ember</strong> — lava that rises right when you relax</figcaption>
+        </figure>
+        <figure class="home-world-card">
+          <img src="img/screenshot-toxic.png" width="960" height="540" loading="lazy"
+            alt="Toxic world: bounce pads over acid pools, ceiling spikes above">
+          <figcaption><strong>Toxic</strong> — bounce pads, acid, and a ceiling that bites</figcaption>
+        </figure>
+        <figure class="home-world-card">
+          <img src="img/screenshot-frost.png" width="960" height="540" loading="lazy"
+            alt="Frost world: an upside-down gravity-flip level over spikes">
+          <figcaption><strong>Frost</strong> — ice physics, and gravity that flips on you</figcaption>
+        </figure>
+      </div>
 
       <h2>Tips for surviving a troll platformer</h2>
-      <p>
-        Edge forward tile by tile. Treat every death as a note, not a verdict — most levels are
-        beatable in under 30 seconds once you know the trick. Rushing is how the survey grades you.
-      </p>
-
-      <h2>Free browser platformer, no download</h2>
-      <p>
-        If you like games like Level Devil, this free online troll platformer is built for the
-        same short-level cruelty — an HTML5 game with no download, just open the page and start walking.
-      </p>
+      <ul class="home-tips">
+        <li><span class="home-tip-icon" aria-hidden="true">&rarr;</span>Edge forward a tile at a time — don't sprint blind.</li>
+        <li><span class="home-tip-icon" aria-hidden="true">&#9760;</span>Every death is a note, not a verdict. Most levels click in &lt;30s once you've seen the trick.</li>
+        <li><span class="home-tip-icon" aria-hidden="true">&#9201;</span>Rushing is how the survey grades you — slow down right after your first death.</li>
+        <li><span class="home-tip-icon" aria-hidden="true">&#9670;</span>132 shards across all 44 levels unlock a secret, gravity-reversed stage.</li>
+      </ul>
     </section>
 
     <section class="home-faq" aria-labelledby="faq-heading">
-      <h2 id="faq-heading">Frequently asked questions</h2>
+      <div class="home-faq-head">
+        <h2 id="faq-heading">Frequently asked questions</h2>
+        <img class="home-faq-shot" src="img/screenshot-ember.png" width="960" height="540" loading="lazy"
+          alt="Gameplay screenshot from the Ember world">
+      </div>
 
       <h3>Is The Impossible Levels free to play?</h3>
-      <p>
-        Yes. The Impossible Levels is free to play in your browser on Pawive. There is no paywall
-        on the world map — advertising helps keep the survey of bad ideas running.
-      </p>
+      <p>Yes, free in your browser — no paywall on the world map.</p>
 
       <h3>How many levels are there?</h3>
-      <p>
-        44 levels across 4 themed worlds — Dusk, Ember, Toxic and Frost — plus one secret level
-        with reversed gravity. Every level has its own unique trap.
-      </p>
+      <p>44 levels across 4 themed worlds — Dusk, Ember, Toxic and Frost — plus one secret level with reversed gravity. Every level has its own unique trap.</p>
 
       <h3>How do I unlock the secret level?</h3>
-      <p>
-        Collect all 132 shards scattered across the 44 levels (3 per level) and the Void tab
-        unlocks on the world map.
-      </p>
+      <p>Collect all 132 shards scattered across the 44 levels (3 per level) and the Void tab unlocks on the world map.</p>
 
       <h3>Do I need to download anything or make an account?</h3>
-      <p>
-        No. It is an HTML5 game that runs in the browser. Progress is saved in localStorage on
-        your device — no account required.
-      </p>
+      <p>No. Progress saves locally in your browser — no account required.</p>
 
       <h3>Does it work on mobile?</h3>
-      <p>
-        Yes. On phones and tablets you get on-screen controls for left, right, and jump.
-        Landscape helps, but the stages are short either way.
-      </p>
+      <p>Yes — on-screen controls for left, right, and jump. Landscape helps, but stages are short either way.</p>
 
       <h3>Is my progress saved?</h3>
-      <p>
-        Yes — locally in the browser. Clear site data (or wipe localStorage for pawive.com) and
-        the map resets. We do not sync progress to a server.
-      </p>
+      <p>Yes, locally in the browser. Clearing site data resets the map — progress never syncs to a server.</p>
 
       <h3>What games is it similar to?</h3>
-      <p>
-        It sits in the same mean little niche as Level Devil and other troll platformers: short
-        stages, unreliable floors, and exits that refuse to behave.
-      </p>
+      <p>The same mean little niche as Level Devil and other troll platformers: short stages, unreliable floors, exits that refuse to behave.</p>
     </section>
   </div>
 
-  <nav class="game-site-footer" aria-label="Site links">
-    <a href="/about.html">About</a>
-    <a href="/contact.html">Contact</a>
-    <a href="/privacy.html">Privacy</a>
-    <a href="/terms.html">Terms</a>
-  </nav>
+  <footer class="game-site-footer-wrap">
+    <div class="game-site-footer">
+      <div class="footer-col">
+        <h3 class="footer-col-title">Play</h3>
+        <a href="/">Home</a>
+        <a href="#how-to-play">How to play</a>
+        <a href="#mechanics">Worlds &amp; traps</a>
+        <a href="#faq-heading">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Pawive</h3>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Legal</h3>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+      </div>
+    </div>
+    <p class="footer-copyright">&copy; Pawive &mdash; The Impossible Levels. A survey of bad ideas.</p>
+  </footer>
 </div>
 <script type="module" src="js/main.js?v=20260728c"></script>
 <script>

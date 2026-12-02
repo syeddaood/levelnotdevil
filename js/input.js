@@ -2,9 +2,36 @@
 
 import { keys, meta } from './state.js';
 import { isMapOpen, moveSelect, switchWorld, enterSelected, showMap } from './map.js';
+import { toggleDebugOverlay, isDevBuild } from './debug.js';
+import { gotoLevel, resetPlayer } from './world.js';
+import { LEVELS } from './levels.js';
+import { isIntroActive, skipIntro } from './intro.js';
+import { isTitleOpen, moveTitleSelect, activateSelected, titleBack } from './titleScreen.js';
 
 export function initInput() {
   addEventListener('keydown', e => {
+    if (isIntroActive()) { e.preventDefault(); skipIntro(); return; }
+
+    if (isTitleOpen()) {
+      if (e.key === 'Escape') { e.preventDefault(); titleBack(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault(); moveTitleSelect(-1); return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D' || e.key === 's' || e.key === 'S') {
+        e.preventDefault(); moveTitleSelect(1); return;
+      }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); activateSelected(); return; }
+      return;
+    }
+
+    // Debug tools (Section C): dev builds only, gated in debug.js.
+    if (!isMapOpen() && meta.state !== 'map' && isDevBuild()) {
+      if (e.key === '`') { e.preventDefault(); toggleDebugOverlay(); return; }
+      if (e.key === ']') { e.preventDefault(); gotoLevel(Math.min(LEVELS.length - 1, meta.levelIndex + 1)); return; }
+      if (e.key === '[') { e.preventDefault(); gotoLevel(Math.max(0, meta.levelIndex - 1)); return; }
+      if (e.key === 'r' || e.key === 'R') { e.preventDefault(); meta.checkpoint = null; resetPlayer(); return; }
+    }
+
     if (isMapOpen()) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') {
         e.preventDefault(); moveSelect(-1); return;
@@ -25,7 +52,7 @@ export function initInput() {
     if (e.key === ' ') e.preventDefault();
     if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') {
       e.preventDefault();
-      showMap(meta.bonusId ? 'bonus' : meta.levelIndex);
+      showMap(meta.levelIndex);
       return;
     }
   });
@@ -44,6 +71,6 @@ export function initInput() {
 
   document.getElementById('map-back')?.addEventListener('click', e => {
     e.preventDefault();
-    showMap(meta.bonusId ? 'bonus' : meta.levelIndex);
+    showMap(meta.levelIndex);
   });
 }

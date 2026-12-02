@@ -132,24 +132,6 @@ body.site-page {
 
 .site-footer a { color: inherit; }
 
-.game-site-footer {
-  width: min(100%, calc(var(--game-max-w) + var(--ad-side-w) * 2 + 24px));
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 16px;
-  padding: 4px 8px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.game-site-footer a {
-  color: #5A7A82;
-  text-decoration: none;
-}
-.game-site-footer a:hover { color: var(--map-acid, #E7F06A); }
-
 /* Homepage SEO + FAQ (below game frame) */
 .home-copy {
   width: min(100%, calc(var(--game-max-w, 960px) + var(--ad-side-w, 160px) * 2 + 24px));
@@ -196,4 +178,139 @@ body.site-page {
   border-top: 1px solid #143038;
   margin-top: 12px;
   padding-top: 8px;
+}
+
+/* Hero: gameplay clip + title-screen shot side by side */
+.home-media {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+.home-clip,
+.home-shot img,
+.home-world-card img,
+.home-faq-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 2px solid #143038;
+  background: #081219;
+}
+.home-shot,
+.home-world-card {
+  margin: 0;
+}
+.home-shot figcaption,
+.home-world-card figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(215, 242, 227, 0.75);
+  text-align: center;
+}
+.home-shot-wide {
+  margin: 14px 0 18px;
+}
+.home-shot-wide figcaption { text-align: left; }
+
+/* One screenshot per world, 2x2 on desktop */
+.home-world-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+.home-world-card strong { color: var(--map-acid, #E7F06A); }
+
+/* Tips: short graphical rows instead of a paragraph */
+.home-tips {
+  list-style: none;
+  margin: 10px 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.home-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(7, 21, 28, 0.55);
+  border: 2px solid #143038;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.home-tip-icon {
+  flex: 0 0 auto;
+  color: var(--map-acid, #E7F06A);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* FAQ: a supporting shot beside the heading */
+.home-faq-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.home-faq-head h2 { margin: 0; flex: 1 1 auto; }
+.home-faq-shot {
+  width: 180px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .home-media { grid-template-columns: 1fr; }
+  .home-world-grid { grid-template-columns: 1fr; }
+  .home-faq-shot { width: 120px; }
+}
+
+/* ── Footer: full sitemap-style, multi-column ───────────── */
+.game-site-footer-wrap {
+  width: min(100%, calc(var(--game-max-w) + var(--ad-side-w) * 2 + 24px));
+  margin: 8px auto 0;
+  padding: 18px 8px 10px;
+  border-top: 1px solid #143038;
+}
+.game-site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 48px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+}
+.footer-col-title {
+  font-family: "Bungee", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--map-acid, #E7F06A);
+  margin: 0 0 4px;
+}
+.footer-col a {
+  color: #5A7A82;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.footer-col a:hover { color: var(--map-acid, #E7F06A); }
+.footer-copyright {
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.55;
+  margin: 0;
 }

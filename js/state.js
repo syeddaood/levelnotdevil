@@ -2,9 +2,10 @@
 
 export const meta = {
   deaths: 0,
-  state: 'map',           // 'map' | 'play' | 'door_close' | 'next' | 'dead_float' | 'reassemble' | 'vanish'
+  state: 'map',           // 'map' | 'play' | 'door_close' | 'next' | 'impact' | 'dead_float' | 'reassemble' | 'vanish'
+  impactT: 0,             // frames into the brief freeze-and-flash on death, before the shatter (rule A6)
+  deathCause: null,       // {x,y,w,h}|{x,y,r}|null — what to flash during 'impact' (see effects.js die())
   levelIndex: 0,          // 0–44 (44 = secret level)
-  bonusId: null,          // non-null while playing a bonus stage ('long-1' | 'vertical-1'); overrides levelIndex
   vanishT: 0,
   floatT: 0,
   playT: 0,               // frames since stage entered play
@@ -37,7 +38,10 @@ export const world = {
   gravFlips: 0,
   rhythm: null,         // { period, beats } for synced movers
   wrapX: false,         // walk off left/right edge → reappear opposite side
-  portal: null, fakePortal: null, trollLeft: 0, trollPos: null,
+  portal: null, fakePortals: [], trollLeft: 0, trollPos: null,
+  forcedJumpZone: false, // inside a Forced-jump rule zone this frame
+  freezeStillT: 0,       // frames stood still inside a Freeze rule zone
+  insideGravityZone: false, // last frame's containment, for edge-triggered flips (lets gravity_timer self-toggle)
   doorChain: null,      // stepping-stone doors over spikes + sinking exit
   travelGap: null,      // single-tile hole sliding along a floor row
   jumpFlee: null,       // exit tile+door slide away when player jumps
@@ -50,6 +54,7 @@ export const world = {
   pads: [],             // bounce pads (generic launch; traps may override)
   checkpoints: [],      // respawn flags
   shards: [],           // 3 per level, optional pickups
+  props: [],            // trap-component idle ("tell") decorations — see props.js
   crumbleTiles: [],     // per-tile crumble refs (collapsing_bridge, chain_collapse, ...)
   speedMul: 1,          // sticky-floor-style global speed multiplier
   windX: 0,             // horizontal wind force applied to the player
@@ -57,7 +62,7 @@ export const world = {
   trapRuntimes: [],     // bonus stages only: one trap instance per section
   rng: null,            // seeded per-level RNG (background art + any trap that wants determinism)
   bounds: { w: 960, h: 540 }, // level pixel size (bigger than the screen for bonus stages)
-  cameraMode: null,     // null | 'h' | 'v' — bonus stages only
+  cameraMode: null,     // null | 'h' | 'v' — scrolling Hell Gate stages only
   camera: { x: 0, y: 0 } // top-left of the visible window into the level
 };
 

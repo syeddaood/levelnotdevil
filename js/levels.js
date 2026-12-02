@@ -2,8 +2,14 @@
 // and exposes them as a flat, 0-indexed array: LEVELS[0]..LEVELS[43] are
 // levels 1-44, LEVELS[44] is the secret level. Levels keep their numbers so
 // existing save data (flat index -> unlocked/cleared) keeps working.
+//
+// Each world is 4 doors' worth of stages — Door A (5), Door B (5), then one
+// big "Hell Gate" stage combining the world's ideas (level 11 of that world).
+// Hell Gates are regular levels in this sequence, not a separate unlockable
+// tier — they just happen to be bigger (`cols`/`rows`/`camera` set) and use
+// several traps at once (`traps` is an array there instead of one `trap`).
 
-import { WORLDS, LEVELS_DATA, BONUS_LEVELS_DATA } from './data/levelsData.js';
+import { WORLDS, LEVELS_DATA } from './data/levelsData.js';
 
 export const SECRET_INDEX = 44;
 
@@ -13,26 +19,16 @@ export const LEVELS = LEVELS_DATA
   .map(raw => ({
     ...raw,
     i: raw.index === '?' ? SECRET_INDEX : raw.index - 1,
-    boss: !!raw.boss,
+    boss: !!raw.hell,       // "Hell Gate" stage — map node + hazard-colored kicker
     secret: raw.index === '?'
   }));
-
-// Bonus stages (bigger-than-one-screen, scrolling levels). Kept separate from
-// LEVELS so they never touch the 0-44 index math progress.js relies on; they
-// have their own unlock rule (Dusk fully cleared) and their own save slice.
-export const BONUS_LEVELS = BONUS_LEVELS_DATA.map(raw => ({ ...raw, bonus: true }));
 
 export function getLevel(i) {
   return LEVELS[i];
 }
 
-export function getBonusLevel(id) {
-  return BONUS_LEVELS.find(b => b.id === id);
-}
-
-/** The level currently being played, whichever kind it is. */
 export function currentLevel(meta) {
-  return meta.bonusId ? getBonusLevel(meta.bonusId) : LEVELS[meta.levelIndex];
+  return LEVELS[meta.levelIndex];
 }
 
 export function worldMeta(worldId) {

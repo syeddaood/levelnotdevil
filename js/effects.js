@@ -4,22 +4,15 @@ import { W, H, PH, PW, SP, SPX } from './config.js';
 import { meta, player, world, keys, hooks } from './state.js';
 import { FRAME_A } from './sprite.js';
 import { showMsg } from './ui.js';
-import { rectsHit } from './physics.js';
+import { recordDeath } from './progress.js';
 
 const TAUNTS = ['NOPE.', 'THE FLOOR LIED.', 'TRY AGAIN, HERO.', 'THAT WAS A TRAP.',
   'THE LEVEL WINS.', 'OUCH.', 'DEVILISH, RIGHT?', 'SO CLOSE. NOT.'];
 
-// Called by any trap when it kills the player.
-export function die() {
-  if (player.dead || meta.state !== 'play') return;
-  player.dead = true;
-  meta.deaths++;
-  document.getElementById('deaths').textContent = meta.deaths;
-  meta.shake = 12;
+const IMPACT_FRAMES = 18; // ~0.3s @60fps — brief rule A6: freeze + flash the cause before the shatter
 
-  // Break the sprite into big 4x4 chunks that will float around the screen.
+export function buildShatterChunks() {
   world.chunks = [];
-  meta.hintShown = false;
   for (let by = 0; by < 4; by++) for (let bx = 0; bx < 4; bx++) {
     const cells = [];
     for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++)
@@ -31,8 +24,24 @@ export function die() {
       tx: 40 + Math.random() * (W - 120), ty: 40 + Math.random() * (H - 140),
       phase: Math.random() * 6.28 });
   }
-  meta.state = 'dead_float';
-  meta.floatT = 0;
+}
+
+// Called by any trap when it kills the player. `cause` is an optional
+// {x,y,w,h} or {x,y,r} rect/circle — what actually killed the player, so it
+// can be flashed on screen per brief rule A6 ("show the cause of death").
+// Traps that can't cheaply name one spot (e.g. a zone-wide hazard) can omit
+// it; render.js falls back to a full-screen hazard-colored flash.
+export function die(cause) {
+  if (player.dead || meta.state !== 'play') return;
+  player.dead = true;
+  meta.deaths++;
+  recordDeath();
+  document.getElementById('deaths').textContent = meta.deaths;
+  meta.shake = 12;
+  meta.hintShown = false;
+  meta.deathCause = cause || null;
+  meta.state = 'impact';
+  meta.impactT = 0;
   showMsg(TAUNTS[(meta.deaths - 1) % TAUNTS.length], 1100, world.theme && world.theme['actor/hazard']);
 }
 
@@ -48,6 +57,16 @@ function beginReassemble() {
 
 // Advances all death-related states. Returns true if it consumed this frame.
 export function updateEffects() {
+  if (meta.state === 'impact') {
+    meta.impactT++;
+    if (meta.impactT >= IMPACT_FRAMES) {
+      buildShatterChunks();
+      meta.state = 'dead_float';
+      meta.floatT = 0;
+    }
+    return true;
+  }
+
   if (meta.state === 'vanish') {
     meta.vanishT++;
     if (world.portal) world.portal.hue += 4;
@@ -60,7 +79,7 @@ export function updateEffects() {
     if (meta.vanishT === 120) showMsg('YOU... VANISHED', 4000);
     if (meta.vanishT === 280 && hooks.showMap) {
       hooks.hideMsg();
-      hooks.showMap(meta.bonusId ? 'bonus' : meta.levelIndex);
+      hooks.showMap(meta.levelIndex);
     }
     return true;
   }

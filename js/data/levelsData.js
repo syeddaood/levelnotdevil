@@ -1,143 +1,70 @@
-// Generated from design/levels.json — 45 stages (44 numbered + secret "?") plus 2 bonus stages.
-// grid: 40x22.5 tiles @ 32px source scale; in-game we render at 24px/tile (see TILE in config.js).
+// Generated from design/levels.json (Door A / Door B / Hell Gate redesign).
+// Do not hand-edit — regenerate from js/data/levels.source.json.
 
 export const WORLDS = [
-  {
-    "id": "dusk",
-    "name": "Dusk",
-    "levels": "1-11",
-    "theme": "classic trick traps",
-    "fx": "dust"
-  },
-  {
-    "id": "ember",
-    "name": "Ember",
-    "levels": "12-22",
-    "theme": "lava and fire, crumbling platforms",
-    "fx": "embers"
-  },
-  {
-    "id": "toxic",
-    "name": "Toxic",
-    "levels": "23-33",
-    "theme": "bounce pads and acid",
-    "fx": "spores"
-  },
-  {
-    "id": "frost",
-    "name": "Frost",
-    "levels": "34-44",
-    "theme": "ice (slippery), wind, snow",
-    "fx": "snow",
-    "ice": true
-  },
-  {
-    "id": "void",
-    "name": "Void",
-    "levels": "?",
-    "theme": "reversed gravity; unlocked by collecting all 132 shards",
-    "fx": "void"
-  }
+ {
+  "id": "dusk",
+  "name": "Dusk",
+  "levels": "1-11",
+  "doors": [
+   "THE FLOOR (1-5)",
+   "THE DOOR (6-10)"
+  ],
+  "hellGate": "1-11 THE LONG WAY ROUND (4 screens wide)",
+  "fx": "dust"
+ },
+ {
+  "id": "ember",
+  "name": "Ember",
+  "levels": "12-22",
+  "doors": [
+   "POP-UP (2-1..2-5)",
+   "FROM ABOVE (2-6..2-10)"
+  ],
+  "hellGate": "2-11 THE CHIMNEY (4 screens tall, vertical climb, rising lava)",
+  "fx": "embers"
+ },
+ {
+  "id": "toxic",
+  "name": "Toxic",
+  "levels": "23-33",
+  "doors": [
+   "SPRINGS (3-1..3-5)",
+   "WARPS (3-6..3-10)"
+  ],
+  "hellGate": "3-11 ACID TEST (2 screens wide)",
+  "fx": "spores"
+ },
+ {
+  "id": "frost",
+  "name": "Frost",
+  "levels": "34-44",
+  "doors": [
+   "CONTROLS (4-1..4-5)",
+   "GRAVITY (4-6..4-10)"
+  ],
+  "hellGate": "4-11 WHITEOUT (2 screens wide)",
+  "fx": "snow",
+  "ice": true
+ },
+ {
+  "id": "void",
+  "name": "Void",
+  "levels": "?",
+  "note": "secret, reversed gravity, unlocks at 132 shards",
+  "fx": "void"
+ }
 ];
 
 export const LEVELS_DATA = [
  {
   "index": 1,
   "world": "dusk",
+  "door": "DOOR 1 \u00b7 THE FLOOR",
   "num": "1-1",
-  "title": "FIRST BAD IDEA",
+  "kicker": "DOOR 1 \u00b7 THE FLOOR \u00b7 1/5",
+  "title": "FIRST STEP",
   "hint": "the floor is safe. probably.",
-  "blocks": [
-   [
-    0,
-    8,
-    13,
-    22
-   ],
-   [
-    9,
-    12,
-    19,
-    22
-   ],
-   [
-    13,
-    39,
-    13,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    18,
-    21,
-    9
-   ],
-   [
-    29,
-    31,
-    8
-   ],
-   [
-    10,
-    12,
-    16
-   ]
-  ],
-  "spikes": [
-   [
-    9,
-    12,
-    19
-   ]
-  ],
-  "pickups": [
-   [
-    10.9,
-    14.1
-   ],
-   [
-    19.5,
-    7.4
-   ],
-   [
-    30,
-    6.4
-   ]
-  ],
-  "player": [
-   3,
-   13
-  ],
-  "goal": [
-   36,
-   13
-  ],
-  "trap": {
-   "type": "popup_spikes",
-   "name": "POP-UP SPIKES",
-   "desc": "spikes shoot up right before the door",
-   "zone": [
-    32,
-    11,
-    4,
-    2
-   ],
-   "ghostSpikes": [
-    [
-     32,
-     35,
-     13
-    ]
-   ]
-  }
- },
- {
-  "index": 2,
-  "world": "dusk",
-  "num": "1-2",
-  "title": "TRUST ISSUES",
-  "hint": "solid ground is a suggestion",
   "blocks": [
    [
     0,
@@ -148,35 +75,956 @@ export const LEVELS_DATA = [
   ],
   "plats": [
    [
-    8,
     10,
+    12,
     11
    ],
+   [
+    27,
+    29,
+    11
+   ]
+  ],
+  "props": [
+   [
+    "fakeFloor",
+    "State=Idle",
+    18,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    19,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    20,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    21,
+    15,
+    0
+   ]
+  ],
+  "pickups": [
+   [
+    11,
+    9.4
+   ],
+   [
+    19.5,
+    12.5
+   ],
+   [
+    28,
+    9.4
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "fake_floor",
+    "name": "FAKE FLOOR",
+    "desc": "these 4 tiles drop away. jump them",
+    "zone": [
+     18,
+     14,
+     4,
+     2
+    ],
+    "arrow": [
+     19.75,
+     16.3,
+     19.75,
+     20.5
+    ],
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      18,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      19,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      20,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      21,
+      17,
+      0
+     ]
+    ],
+    "ghostSpikes": [
+     [
+      18,
+      21,
+      22
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 2,
+  "world": "dusk",
+  "door": "DOOR 1 \u00b7 THE FLOOR",
+  "num": "1-2",
+  "kicker": "DOOR 1 \u00b7 THE FLOOR \u00b7 2/5",
+  "title": "LANDING ZONE",
+  "hint": "nice jump. bad landing.",
+  "blocks": [
+   [
+    0,
+    9,
+    15,
+    22
+   ],
+   [
+    13,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    10,
+    12,
+    22
+   ]
+  ],
+  "props": [
+   [
+    "fakeFloor",
+    "State=Idle",
+    13,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    14,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    15,
+    15,
+    0
+   ]
+  ],
+  "plats": [
    [
     25,
     28,
     11
    ]
   ],
-  "spikes": [
-   [
-    30,
-    31,
-    15
-   ]
-  ],
   "pickups": [
    [
-    9,
-    9.4
-   ],
-   [
-    17.5,
-    13
+    11,
+    12
    ],
    [
     26.5,
     9.4
+   ],
+   [
+    32,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "fake_landing",
+    "name": "FAKE LANDING",
+    "desc": "the 3 tiles after the gap drop. jump long",
+    "zone": [
+     13,
+     14,
+     3,
+     2
+    ],
+    "arrow": [
+     14.5,
+     16.3,
+     14.5,
+     20.5
+    ],
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      13,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      14,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      15,
+      17,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 3,
+  "world": "dusk",
+  "door": "DOOR 1 \u00b7 THE FLOOR",
+  "num": "1-3",
+  "kicker": "DOOR 1 \u00b7 THE FLOOR \u00b7 3/5",
+  "title": "HIGH ROAD",
+  "hint": "take the high road. or don't.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    16,
+    19,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "fakeFloor",
+    "State=Idle",
+    15,
+    11,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    16,
+    11,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    17,
+    11,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    18,
+    11,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    19,
+    11,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    20,
+    11,
+    0
+   ]
+  ],
+  "pickups": [
+   [
+    17.5,
+    9
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    30,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "fake_platform",
+    "name": "FAKE PLATFORM",
+    "desc": "the platform over the spikes is fake. jump the spikes instead",
+    "zone": [
+     15,
+     10,
+     6,
+     2
+    ],
+    "arrow": [
+     17.5,
+     12.3,
+     17.5,
+     14
+    ],
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      15,
+      12.5,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      16,
+      12.5,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      17,
+      12.5,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      18,
+      12.5,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      19,
+      12.5,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      20,
+      12.5,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 4,
+  "world": "dusk",
+  "door": "DOOR 1 \u00b7 THE FLOOR",
+  "num": "1-4",
+  "kicker": "DOOR 1 \u00b7 THE FLOOR \u00b7 4/5",
+  "title": "RUN",
+  "hint": "don't stop. don't look back.",
+  "blocks": [
+   [
+    0,
+    5,
+    15,
+    22
+   ],
+   [
+    34,
+    39,
+    15,
+    22
+   ]
+  ],
+  "props": [
+   [
+    "fakeFloor",
+    "State=Idle",
+    6,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    7,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    8,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    9,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    10,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    11,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    12,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    13,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    14,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    15,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    16,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    17,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    18,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    19,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    20,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    21,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    22,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    23,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    24,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    25,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    26,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    27,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    28,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    29,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    30,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    31,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    32,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    33,
+    15,
+    0
+   ]
+  ],
+  "spikes": [
+   [
+    6,
+    33,
+    22
+   ]
+  ],
+  "pickups": [
+   [
+    12,
+    12.5
+   ],
+   [
+    20,
+    11.5
+   ],
+   [
+    28,
+    12.5
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "collapsing_run",
+    "name": "COLLAPSING RUN",
+    "desc": "each tile drops 0.3s after you touch it. keep running",
+    "zone": [
+     6,
+     14,
+     28,
+     2
+    ],
+    "arrow": [
+     8,
+     17.5,
+     31,
+     17.5
+    ],
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      6,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      7,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      8,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      9,
+      17,
+      0
+     ]
+    ],
+    "params": {
+     "dropDelay": 0.3
+    }
+   }
+  ]
+ },
+ {
+  "index": 5,
+  "world": "dusk",
+  "door": "DOOR 1 \u00b7 THE FLOOR",
+  "num": "1-5",
+  "kicker": "DOOR 1 \u00b7 THE FLOOR \u00b7 5/5",
+  "title": "TRUST ME",
+  "hint": "this time the floor really is safe.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "props": [
+   [
+    "fakeFloor",
+    "State=Idle",
+    5,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    6,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    7,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    8,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    9,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    10,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    11,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    12,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    13,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    14,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    15,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    16,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    17,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    18,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    19,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    20,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    21,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    22,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    23,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    24,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    25,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    26,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    27,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    28,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    29,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    30,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    31,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    32,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    33,
+    15,
+    0
+   ],
+   [
+    "fakeFloor",
+    "State=Idle",
+    34,
+    15,
+    0
+   ]
+  ],
+  "plats": [
+   [
+    12,
+    14,
+    11
+   ],
+   [
+    24,
+    26,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    13,
+    9.4
+   ],
+   [
+    25,
+    9.4
+   ],
+   [
+    19.5,
+    13
    ]
   ],
   "player": [
@@ -187,367 +1035,92 @@ export const LEVELS_DATA = [
    37,
    15
   ],
-  "trap": {
-   "type": "fake_floor",
-   "name": "FAKE FLOOR",
-   "desc": "these 6 tiles drop away into spikes",
-   "zone": [
-    15,
-    15,
-    6,
-    7
-   ],
-   "arrow": [
-    18,
-    16.5,
-    18,
-    20.5
-   ],
-   "ghostSpikes": [
-    [
-     15,
-     20,
-     22
-    ]
-   ]
-  }
+  "traps": [
+   {
+    "type": "stop_and_drop",
+    "name": "DON'T STOP",
+    "desc": "none of it drops while you keep moving. stop for 1s and it falls",
+    "zone": [
+     5,
+     14,
+     30,
+     2
+    ],
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      18,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      19,
+      17,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      20,
+      17,
+      0
+     ]
+    ],
+    "params": {
+     "stillSeconds": 1
+    }
+   }
+  ]
  },
  {
-  "index": 3,
+  "index": 6,
   "world": "dusk",
-  "num": "1-3",
+  "door": "DOOR 2 \u00b7 THE DOOR",
+  "num": "1-6",
+  "kicker": "DOOR 2 \u00b7 THE DOOR \u00b7 1/5",
   "title": "OVER HERE",
   "hint": "the exit has commitment issues",
   "blocks": [
    [
     0,
-    6,
-    16,
-    22
-   ],
-   [
-    7.0,
-    13.0,
-    13,
-    22
-   ],
-   [
-    17.0,
-    23.0,
-    16,
-    22
-   ],
-   [
-    27.0,
-    36.0,
-    11,
+    39,
+    15,
     22
    ]
   ],
   "spikes": [
    [
-    7,
-    9,
-    22
-   ],
-   [
-    14.0,
-    16.0,
-    22
-   ],
-   [
-    24.0,
-    26.0,
-    22
-   ]
-  ],
-  "pickups": [
-   [
-    8,
-    12.5
-   ],
-   [
-    15.0,
-    10
-   ],
-   [
-    25.0,
-    10.5
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   21.0,
-   16
-  ],
-  "trap": {
-   "type": "runaway_door",
-   "name": "RUNAWAY DOOR",
-   "desc": "get close and the door slides to the far ledge",
-   "zone": [
-    17.0,
-    13,
-    7,
-    3
-   ],
-   "arrow": [
-    22.0,
-    12.5,
-    32.5,
-    8.5
-   ],
-   "ghostGoal": [
-    33.0,
-    11
-   ]
-  }
- },
- {
-  "index": 4,
-  "world": "dusk",
-  "num": "1-4",
-  "title": "LOOK UP",
-  "hint": "what goes up stays up. mostly.",
-  "blocks": [
-   [
-    0,
-    39,
-    16,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    22,
-    0,
-    4
+    20,
+    21,
+    15
    ]
   ],
   "plats": [
    [
-    5,
-    7,
-    12
-   ],
-   [
-    30,
-    33,
-    12
+    10,
+    12,
+    11
    ]
-  ],
-  "spikes": [
-   [
-    26,
-    27,
-    16
-   ]
-  ],
-  "pickups": [
-   [
-    6,
-    10.4
-   ],
-   [
-    18,
-    13.5
-   ],
-   [
-    31.5,
-    10.4
-   ]
-  ],
-  "player": [
-   2,
-   16
   ],
   "goal": [
-   37,
-   16
+   30,
+   15
   ],
-  "trap": {
-   "type": "falling_ceiling",
-   "name": "FALLING CEILING",
-   "desc": "the slab drops when you walk under it",
-   "zone": [
-    14,
-    5,
-    9,
-    11
-   ],
-   "arrow": [
-    18,
-    5.5,
-    18,
-    11.5
-   ],
-   "ghostBlocks": [
-    [
-     14,
-     22,
-     12,
-     15
-    ]
-   ]
-  }
- },
- {
-  "index": 5,
-  "world": "dusk",
-  "num": "1-5",
-  "title": "THIN AIR",
-  "hint": "jump carefully. or don't.",
-  "blocks": [
+  "goalKind": "runaway",
+  "pickups": [
    [
-    0,
-    9,
-    14,
-    22
-   ],
-   [
-    12.5,
-    19.5,
-    14,
-    22
-   ],
-   [
-    25.0,
-    34.0,
-    14,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    10,
-    13.0,
-    22
+    11,
+    9.4
    ],
    [
     20.5,
-    25.5,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    10.0,
-    11.0,
-    11
+    12
    ],
    [
-    22.5,
-    23.5,
-    11
-   ]
-  ],
-  "pickups": [
-   [
-    10.5,
-    9.4
-   ],
-   [
-    16.0,
-    12.5
-   ],
-   [
-    23.0,
-    9.4
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   31.0,
-   14
-  ],
-  "trap": {
-   "type": "invisible_block",
-   "name": "INVISIBLE BLOCK",
-   "desc": "a hidden block appears mid-jump and bonks you down",
-   "zone": [
-    10,
-    7,
-    3,
-    3
-   ],
-   "ghostBlocks": [
-    [
-     10.0,
-     10.0,
-     8,
-     8
-    ]
-   ]
-  }
- },
- {
-  "index": 6,
-  "world": "dusk",
-  "num": "1-6",
-  "title": "TWO DOORS",
-  "hint": "choose wisely",
-  "blocks": [
-   [
-    0,
-    12,
-    15,
-    22
-   ],
-   [
-    13,
-    26,
-    17,
-    22
-   ],
-   [
-    26.5,
-    38.5,
-    15,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    29.5,
-    32.5,
-    11
-   ],
-   [
-    33.5,
-    37.5,
-    7
-   ]
-  ],
-  "spikes": [
-   [
-    16,
-    18,
-    17
-   ]
-  ],
-  "decoys": [
-   [
-    24,
-    17
-   ]
-  ],
-  "pickups": [
-   [
-    20,
-    15
-   ],
-   [
-    31.0,
-    8.4
-   ],
-   [
-    14,
+    36.5,
     13
    ]
   ],
@@ -555,3590 +1128,403 @@ export const LEVELS_DATA = [
    2,
    15
   ],
-  "goal": [
-   35.5,
-   7
-  ],
-  "trap": {
-   "type": "fake_door",
-   "name": "FAKE DOOR",
-   "desc": "this door is a mouth. the real exit is up top",
-   "zone": [
-    23,
-    14,
-    3,
-    3
-   ]
-  }
+  "traps": [
+   {
+    "type": "runaway_door",
+    "name": "RUNAWAY DOOR",
+    "desc": "get close and it runs 6 tiles right. follow it",
+    "zone": [
+     26,
+     13,
+     4,
+     2
+    ],
+    "arrow": [
+     31.5,
+     11.5,
+     36.5,
+     11.5
+    ],
+    "ghosts": [
+     [
+      "runawayDoor",
+      "State=Active",
+      36,
+      12.75
+     ]
+    ],
+    "params": {
+     "to": [
+      36,
+      15
+     ]
+    }
+   }
+  ]
  },
  {
   "index": 7,
   "world": "dusk",
+  "door": "DOOR 2 \u00b7 THE DOOR",
   "num": "1-7",
-  "title": "DON'T LOOK BACK",
-  "hint": "the bridge only goes one way",
+  "kicker": "DOOR 2 \u00b7 THE DOOR \u00b7 2/5",
+  "title": "UP THERE",
+  "hint": "doors can climb too",
   "blocks": [
    [
     0,
-    5,
-    14,
+    30,
+    15,
     22
    ],
    [
-    34,
+    31,
     39,
-    14,
+    9,
     22
    ]
   ],
-  "crumble": [
+  "plats": [
    [
-    6,
-    33,
-    14
+    22,
+    24,
+    12
    ]
   ],
   "spikes": [
    [
-    6,
-    33,
-    22
+    17,
+    18,
+    15
    ]
   ],
+  "goal": [
+   28,
+   15
+  ],
+  "goalKind": "runaway",
   "pickups": [
    [
-    12,
+    23,
+    10.4
+   ],
+   [
+    17.5,
     12
    ],
    [
-    20,
-    11
-   ],
-   [
-    28,
-    12
+    36,
+    7.4
    ]
   ],
   "player": [
    2,
-   14
+   15
   ],
-  "goal": [
-   36,
-   14
-  ],
-  "trap": {
-   "type": "collapsing_bridge",
-   "name": "COLLAPSING BRIDGE",
-   "desc": "each tile falls 0.4s after you step off it",
-   "zone": [
-    6,
-    14,
-    28,
-    2
-   ],
-   "arrow": [
-    8,
-    17,
-    31,
-    17
-   ],
-   "params": {
-    "fallDelay": 0.4
+  "traps": [
+   {
+    "type": "climbing_door",
+    "name": "CLIMBING DOOR",
+    "desc": "the door hops up to the high ledge. use the step",
+    "zone": [
+     24,
+     13,
+     5,
+     2
+    ],
+    "arrow": [
+     29.5,
+     12.5,
+     34.5,
+     6.6
+    ],
+    "ghosts": [
+     [
+      "runawayDoor",
+      "State=Active",
+      33,
+      6.75
+     ]
+    ],
+    "params": {
+     "to": [
+      33,
+      9
+     ]
+    }
    }
-  }
+  ]
  },
  {
   "index": 8,
   "world": "dusk",
+  "door": "DOOR 2 \u00b7 THE DOOR",
   "num": "1-8",
-  "title": "PERSONAL SPACE",
-  "hint": "the walls are friendly. too friendly.",
+  "kicker": "DOOR 2 \u00b7 THE DOOR \u00b7 3/5",
+  "title": "SAY AHH",
+  "hint": "not every door is a door",
   "blocks": [
    [
     0,
     39,
-    16,
+    15,
     22
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    19,
-    0,
-    9
-   ]
-  ],
-  "spikes": [
-   [
-    20,
-    23,
-    16
    ]
   ],
   "plats": [
    [
-    8,
-    11,
-    12
+    14,
+    17,
+    11
    ],
    [
-    27,
-    30,
-    12
+    21,
+    24,
+    8
    ]
+  ],
+  "props": [
+   [
+    "fakeDoor",
+    "State=Idle",
+    35,
+    12.75
+   ]
+  ],
+  "goal": [
+   22,
+   8
   ],
   "pickups": [
    [
-    9.5,
-    10.4
+    15.5,
+    9.4
    ],
    [
-    16.5,
-    14.5
+    30,
+    13
    ],
    [
-    28.5,
-    10.4
+    8,
+    13
    ]
   ],
   "player": [
    2,
-   16
+   15
   ],
-  "goal": [
-   36,
-   16
-  ],
-  "trap": {
-   "type": "sliding_wall",
-   "name": "SLIDING WALL",
-   "desc": "the pillar slides right and shoves you onto spikes",
-   "zone": [
-    14,
-    10,
-    6,
-    6
-   ],
-   "arrow": [
-    17,
-    13,
-    23,
-    13
-   ],
-   "ghostBlocks": [
-    [
-     18,
-     23,
-     10,
-     15
+  "traps": [
+   {
+    "type": "fake_door",
+    "name": "FAKE DOOR",
+    "desc": "this door bites. the real exit is up on the platform",
+    "zone": [
+     34,
+     12,
+     4,
+     3
     ]
-   ]
-  }
+   }
+  ]
  },
  {
   "index": 9,
   "world": "dusk",
+  "door": "DOOR 2 \u00b7 THE DOOR",
   "num": "1-9",
-  "title": "SHINY THING",
-  "hint": "it's just a shard. relax.",
+  "kicker": "DOOR 2 \u00b7 THE DOOR \u00b7 4/5",
+  "title": "TWO DOORS",
+  "hint": "one is lying. the other is running.",
   "blocks": [
    [
     0,
-    10,
-    13,
-    22
-   ],
-   [
-    11,
-    28,
-    17,
-    22
-   ],
-   [
-    29,
     39,
-    13,
+    15,
     22
    ]
   ],
   "plats": [
    [
-    14,
-    16,
-    13
-   ],
-   [
-    23,
-    25,
-    13
+    24,
+    27,
+    10
    ]
   ],
+  "spikes": [
+   [
+    16,
+    17,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "fakeDoor",
+    "State=Idle",
+    9,
+    12.75
+   ]
+  ],
+  "goal": [
+   35,
+   15
+  ],
+  "goalKind": "runaway",
   "pickups": [
    [
-    19.5,
-    15.5
+    25.5,
+    8.4
    ],
    [
-    15,
-    11.4
+    16.5,
+    12
    ],
    [
-    24,
-    11.4
+    30,
+    13
    ]
   ],
   "player": [
    2,
-   13
+   15
   ],
-  "goal": [
-   36,
-   13
-  ],
-  "trap": {
-   "type": "spike_ball_drop",
-   "name": "SPIKE BALL",
-   "desc": "grab the low shard and a spiked ball drops on it",
-   "zone": [
-    18,
-    14,
-    3,
-    3
-   ],
-   "arrow": [
-    19.75,
-    5,
-    19.75,
-    13
-   ],
-   "ghostOrbs": [
-    [
-     19.75,
+  "traps": [
+   {
+    "type": "fake_door",
+    "name": "FAKE DOOR",
+    "desc": "the close door bites",
+    "zone": [
+     8,
+     12,
      4,
-     44
+     3
     ]
-   ]
-  }
+   },
+   {
+    "type": "runaway_door_back",
+    "name": "RUNAWAY DOOR",
+    "desc": "the far door runs back onto the platform",
+    "zone": [
+     31,
+     13,
+     4,
+     2
+    ],
+    "arrow": [
+     34,
+     12.2,
+     27.5,
+     8
+    ],
+    "ghosts": [
+     [
+      "runawayDoor",
+      "State=Active",
+      24.5,
+      7.75
+     ]
+    ],
+    "params": {
+     "to": [
+      24.5,
+      10
+     ]
+    }
+   }
+  ]
  },
  {
   "index": 10,
   "world": "dusk",
+  "door": "DOOR 2 \u00b7 THE DOOR",
   "num": "1-10",
-  "title": "LEFT IS RIGHT",
-  "hint": "your hands will lie to you",
+  "kicker": "DOOR 2 \u00b7 THE DOOR \u00b7 5/5",
+  "title": "SPECIAL DELIVERY",
+  "hint": "it's right there. somewhere.",
   "blocks": [
    [
     0,
-    8,
+    39,
     15,
-    22
-   ],
-   [
-    9.0,
-    13.0,
-    12,
-    22
-   ],
-   [
-    14.0,
-    18.0,
-    9,
-    22
-   ],
-   [
-    22.0,
-    33.0,
-    13,
     22
    ]
   ],
   "spikes": [
    [
-    9,
-    11,
-    22
+    14,
+    15,
+    15
    ],
    [
-    14.0,
-    16.0,
-    22
-   ],
-   [
-    19.0,
-    21.0,
-    22
+    24,
+    25,
+    15
    ]
   ],
+  "plats": [
+   [
+    18,
+    20,
+    11
+   ]
+  ],
+  "goal": null,
+  "goalKind": "none",
   "pickups": [
    [
-    10,
-    12
+    19,
+    9.4
    ],
    [
-    15.0,
-    8
+    8,
+    13
    ],
    [
-    20.0,
-    8.5
+    30,
+    13
    ]
   ],
   "player": [
    2,
    15
   ],
-  "goal": [
-   30.0,
-   13
-  ],
-  "trap": {
-   "type": "mirror_zone",
-   "name": "MIRROR ZONE",
-   "desc": "inside the box, left and right swap",
-   "zone": [
-    10.0,
-    4,
-    15,
-    8
-   ]
-  }
+  "traps": [
+   {
+    "type": "door_drop",
+    "name": "DOOR DROP",
+    "desc": "no door yet. it drops from the sky when you arrive. stand back",
+    "zone": [
+     33,
+     4,
+     6,
+     11
+    ],
+    "arrow": [
+     36.75,
+     1.5,
+     36.75,
+     10.5
+    ],
+    "ghostGoal": [
+     36,
+     15
+    ],
+    "params": {
+     "landsAt": [
+      36,
+      15
+     ]
+    }
+   }
+  ]
  },
  {
   "index": 11,
   "world": "dusk",
+  "door": "hell_gate",
   "num": "1-11",
-  "boss": true,
-  "title": "THE CEILING IS LOWERING",
-  "hint": "run.",
-  "blocks": [
-   [
-    0,
-    39,
-    17,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    39,
-    0,
-    2
-   ]
-  ],
-  "plats": [
-   [
-    10,
-    13,
-    13
-   ],
-   [
-    22,
-    25,
-    12
-   ]
-  ],
-  "spikes": [
-   [
-    16,
-    17,
-    17
-   ],
-   [
-    29,
-    30,
-    17
-   ]
-  ],
-  "pickups": [
-   [
-    11.5,
-    11.4
-   ],
-   [
-    23.5,
-    10.4
-   ],
-   [
-    34,
-    15.5
-   ]
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "goal": [
-   37,
-   17
-  ],
-  "trap": {
-   "type": "crushing_ceiling",
-   "name": "CRUSHING CEILING",
-   "desc": "the whole ceiling drops 1 tile per second",
-   "zone": [
-    14,
-    3,
-    26,
-    2
-   ],
-   "arrow": [
-    27,
-    3.5,
-    27,
-    10
-   ],
-   "params": {
-    "tilesPerSecond": 1
-   }
-  }
- },
- {
-  "index": 12,
-  "world": "ember",
-  "num": "2-1",
-  "title": "THE FLOOR IS A BAD IDEA",
-  "hint": "keep climbing",
-  "blocks": [
-   [
-    0,
-    5,
-    16,
-    22
-   ],
-   [
-    18.0,
-    21.0,
-    10,
-    22
-   ],
-   [
-    22.0,
-    27.0,
-    7,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    6,
-    17.0,
-    19
-   ],
-   [
-    22.0,
-    27.0,
-    19
-   ]
-  ],
-  "crumble": [
-   [
-    5.5,
-    7.5,
-    14
-   ],
-   [
-    8.0,
-    10.0,
-    12
-   ]
-  ],
-  "moving": [
-   {
-    "c": 12.0,
-    "r": 11,
-    "t": [
-     10.0,
-     17.0
-    ],
-    "dir": "h"
-   }
-  ],
-  "spikes": [
-   [
-    20.0,
-    20.0,
-    10
-   ]
-  ],
-  "pickups": [
-   [
-    6.5,
-    12.4
-   ],
-   [
-    13.2,
-    9.4
-   ],
-   [
-    25.5,
-    6
-   ]
-  ],
-  "goal": [
-   25.0,
-   7
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "trap": {
-   "type": "rising_lava",
-   "name": "RISING LAVA",
-   "desc": "the lava climbs 1 tile every 2 seconds",
-   "zone": [
-    6,
-    15,
-    18,
-    4
-   ],
-   "arrow": [
-    9.5,
-    18.5,
-    9.5,
-    15.5
-   ],
-   "params": {
-    "secondsPerTile": 2
-   }
-  }
- },
- {
-  "index": 13,
-  "world": "ember",
-  "num": "2-2",
-  "title": "GEYSER SEASON",
-  "hint": "the lava is just resting",
-  "blocks": [
-   [
-    0,
-    7,
-    15,
-    22
-   ],
-   [
-    23.5,
-    30.5,
-    15,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    8,
-    24.5,
-    18
-   ]
-  ],
-  "plats": [
-   [
-    7.0,
-    9.0,
-    14
-   ],
-   [
-    9.5,
-    11.5,
-    12
-   ],
-   [
-    15.5,
-    17.5,
-    14
-   ],
-   [
-    20.5,
-    22.5,
-    12
-   ]
-  ],
-  "pickups": [
-   [
-    8.0,
-    12.4
-   ],
-   [
-    10.5,
-    10.4
-   ],
-   [
-    21.5,
-    10.4
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   27.5,
-   15
-  ],
-  "trap": {
-   "type": "lava_geyser",
-   "name": "LAVA GEYSER",
-   "desc": "lava erupts through the 3rd platform as you land",
-   "zone": [
-    15.5,
-    6,
-    3,
-    12
-   ],
-   "arrow": [
-    17.0,
-    17.5,
-    17.0,
-    7
-   ]
-  }
- },
- {
-  "index": 14,
-  "world": "ember",
-  "num": "2-3",
-  "title": "DOMINO EFFECT",
-  "hint": "touch one, touch all",
-  "blocks": [
-   [
-    0,
-    5,
-    12,
-    22
-   ],
-   [
-    31.0,
-    35.0,
-    12,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    6,
-    30.0,
-    19
-   ]
-  ],
-  "crumble": [
-   [
-    7,
-    9,
-    13
-   ],
-   [
-    12,
-    14,
-    11
-   ],
-   [
-    14.5,
-    16.5,
-    13
-   ],
-   [
-    19.5,
-    21.5,
-    11
-   ],
-   [
-    24.5,
-    26.5,
-    13
-   ],
-   [
-    27.0,
-    29.0,
-    11
-   ]
-  ],
-  "pickups": [
-   [
-    13.5,
-    9.4
-   ],
-   [
-    21.0,
-    9.4
-   ],
-   [
-    28.5,
-    9.4
-   ]
-  ],
-  "player": [
-   2,
-   12
-  ],
-  "goal": [
-   33.0,
-   12
-  ],
-  "trap": {
-   "type": "chain_collapse",
-   "name": "CHAIN COLLAPSE",
-   "desc": "touch the first platform and they all start falling",
-   "zone": [
-    7,
-    10,
-    27,
-    5
-   ],
-   "arrow": [
-    8,
-    15.5,
-    29.0,
-    15.5
-   ]
-  }
- },
- {
-  "index": 15,
-  "world": "ember",
-  "num": "2-4",
-  "title": "SCATTERED SHOWERS",
-  "hint": "it's raining. fire.",
-  "blocks": [
-   [
-    0,
-    13,
-    15,
-    22
-   ],
-   [
-    18,
-    39,
-    15,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    14,
-    17,
-    17
-   ]
-  ],
-  "plats": [
-   [
-    15,
-    16,
-    12
-   ]
-  ],
-  "orbs": [
-   [
-    8,
-    8,
-    30
-   ],
-   [
-    22,
-    4,
-    30
-   ],
-   [
-    30,
-    9,
-    30
-   ]
-  ],
-  "pickups": [
-   [
-    15.5,
-    10.4
-   ],
-   [
-    25,
-    13
-   ],
-   [
-    33,
-    13
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   37,
-   15
-  ],
-  "trap": {
-   "type": "shifty_fireball",
-   "name": "SHIFTY FIREBALL",
-   "desc": "the middle fireball column jumps sideways as you pass",
-   "zone": [
-    21,
-    2,
-    9,
-    13
-   ],
-   "arrow": [
-    22,
-    6.5,
-    28,
-    6.5
-   ],
-   "ghostOrbs": [
-    [
-     28.5,
-     4,
-     30
-    ]
-   ]
-  }
- },
- {
-  "index": 16,
-  "world": "ember",
-  "num": "2-5",
-  "title": "TRUST THE LAVA",
-  "hint": "the safe path is the obvious one. right?",
-  "blocks": [
-   [
-    0,
-    6,
-    14,
-    22
-   ],
-   [
-    29.0,
-    35.0,
-    14,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    7,
-    30.5,
-    17
-   ]
-  ],
-  "plats": [
-   [
-    7.5,
-    22.5,
-    10
-   ]
-  ],
-  "pickups": [
-   [
-    10.5,
-    15.4
-   ],
-   [
-    18.5,
-    15.4
-   ],
-   [
-    26.5,
-    15.4
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   32.0,
-   14
-  ],
-  "trap": {
-   "type": "cool_lava",
-   "name": "COOL LAVA",
-   "desc": "the bridge burns up. the lava below is safe to walk",
-   "zone": [
-    7.5,
-    9,
-    16,
-    2
-   ],
-   "arrow": [
-    15.5,
-    11.5,
-    15.5,
-    16
-   ]
-  }
- },
- {
-  "index": 17,
-  "world": "ember",
-  "num": "2-6",
-  "title": "FLAME ON",
-  "hint": "wait for it",
-  "blocks": [
-   [
-    0,
-    39,
-    16,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    13,
-    30,
-    0,
-    6
-   ]
-  ],
-  "plats": [
-   [
-    4,
-    6,
-    12
-   ],
-   [
-    33,
-    35,
-    12
-   ]
-  ],
-  "pickups": [
-   [
-    5,
-    10.4
-   ],
-   [
-    21,
-    14.5
-   ],
-   [
-    34,
-    10.4
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   37,
-   16
-  ],
-  "trap": {
-   "type": "flame_jets",
-   "name": "FLAME JETS",
-   "desc": "jets fire down in rhythm. the last one fires early",
-   "zone": [
-    25,
-    7,
-    4,
-    9
-   ],
-   "ghostOrbs": [
-    [
-     16,
-     10,
-     26
-    ],
-    [
-     21.5,
-     10,
-     26
-    ],
-    [
-     27,
-     10,
-     26
-    ]
-   ],
-   "params": {
-    "interval": 1.5
-   }
-  }
- },
- {
-  "index": 18,
-  "world": "ember",
-  "num": "2-7",
-  "title": "SINKING FEELING",
-  "hint": "the ride ends early",
-  "blocks": [
-   [
-    0,
-    5,
-    13,
-    22
-   ],
-   [
-    34,
-    39,
-    13,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    6,
-    33,
-    19
-   ]
-  ],
-  "moving": [
-   {
-    "c": 7,
-    "r": 13,
-    "t": [
-     6,
-     33
-    ],
-    "dir": "h"
-   }
-  ],
-  "plats": [
-   [
-    18,
-    20,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    19,
-    7.4
-   ],
-   [
-    13,
-    11.4
-   ],
-   [
-    27,
-    11.4
-   ]
-  ],
-  "player": [
-   2,
-   13
-  ],
-  "goal": [
-   37,
-   13
-  ],
-  "trap": {
-   "type": "diving_platform",
-   "name": "DIVING PLATFORM",
-   "desc": "halfway across, the platform sinks into the lava",
-   "zone": [
-    18,
-    12,
-    6,
-    7
-   ],
-   "arrow": [
-    21,
-    13.5,
-    21,
-    18.5
-   ]
-  }
- },
- {
-  "index": 19,
-  "world": "ember",
-  "num": "2-8",
-  "title": "HOT FEET",
-  "hint": "don't stand still",
-  "blocks": [
-   [
-    0,
-    39,
-    15,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    8,
-    11,
-    11
-   ],
-   [
-    17,
-    20,
-    8
-   ],
-   [
-    26,
-    29,
-    11
-   ]
-  ],
-  "spikes": [
-   [
-    13,
-    14,
-    15
-   ],
-   [
-    23,
-    24,
-    15
-   ]
-  ],
-  "pickups": [
-   [
-    9.5,
-    9.4
-   ],
-   [
-    18.5,
-    6.4
-   ],
-   [
-    27.5,
-    9.4
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   37,
-   15
-  ],
-  "trap": {
-   "type": "hot_floor",
-   "name": "HOT FLOOR",
-   "desc": "the ground turns to lava 2s after you touch it",
-   "zone": [
-    5,
-    14,
-    28,
-    2
-   ],
-   "params": {
-    "delay": 2
-   }
-  }
- },
- {
-  "index": 20,
-  "world": "ember",
-  "num": "2-9",
-  "title": "TOO GOOD TO BE TRUE",
-  "hint": "free shard!",
-  "blocks": [
-   [
-    0,
-    10,
-    14,
-    22
-   ],
-   [
-    11.0,
-    22.0,
-    11,
-    22
-   ],
-   [
-    26.0,
-    36.0,
-    14,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    11,
-    13,
-    19
-   ],
-   [
-    23.0,
-    25.0,
-    19
-   ]
-  ],
-  "plats": [
-   [
-    15.0,
-    18.0,
-    7
-   ]
-  ],
-  "pickups": [
-   [
-    16.5,
-    5.4
-   ],
-   [
-    12,
-    12.5
-   ],
-   [
-    24.0,
-    12.5
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   33.0,
-   14
-  ],
-  "trap": {
-   "type": "shard_bomb",
-   "name": "SHARD BOMB",
-   "desc": "the top shard explodes and clears the platform",
-   "zone": [
-    14.0,
-    3,
-    6,
-    5
-   ],
-   "ghostOrbs": [
-    [
-     16.75,
-     5.6,
-     80
-    ]
-   ]
-  }
- },
- {
-  "index": 21,
-  "world": "ember",
-  "num": "2-10",
-  "title": "HIGH TIDE",
-  "hint": "the lava has places to be",
-  "blocks": [
-   [
-    0,
-    39,
-    17,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    6,
-    9,
-    13
-   ],
-   [
-    14,
-    17,
-    10
-   ],
-   [
-    22,
-    25,
-    13
-   ],
-   [
-    30,
-    33,
-    10
-   ]
-  ],
-  "pickups": [
-   [
-    7.5,
-    11.4
-   ],
-   [
-    15.5,
-    8.4
-   ],
-   [
-    31.5,
-    8.4
-   ]
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "goal": [
-   37,
-   17
-  ],
-  "trap": {
-   "type": "lava_wave",
-   "name": "LAVA WAVE",
-   "desc": "a wave of lava sweeps the floor right to left",
-   "zone": [
-    0,
-    15,
-    40,
-    2
-   ],
-   "arrow": [
-    37,
-    14.5,
-    5,
-    14.5
-   ]
-  }
- },
- {
-  "index": 22,
-  "world": "ember",
-  "num": "2-11",
-  "boss": true,
-  "title": "MAGMA WORM",
-  "hint": "it's under you",
-  "blocks": [
-   [
-    0,
-    8,
-    16,
-    22
-   ],
-   [
-    9.0,
-    17.0,
-    13,
-    22
-   ],
-   [
-    21.0,
-    28.0,
-    16,
-    22
-   ],
-   [
-    29.5,
-    33.5,
-    12,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    9,
-    11,
-    19
-   ],
-   [
-    18.0,
-    20.0,
-    19
-   ],
-   [
-    29.0,
-    31.0,
-    19
-   ]
-  ],
-  "plats": [
-   [
-    13.0,
-    15.0,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    10,
-    14
-   ],
-   [
-    14.0,
-    7.4
-   ],
-   [
-    30.0,
-    14
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   31.5,
-   12
-  ],
-  "trap": {
-   "type": "magma_worm",
-   "name": "MAGMA WORM",
-   "desc": "a lava worm chases you through the ground",
-   "zone": [
-    0,
-    17,
-    40,
-    5
-   ],
-   "arrow": [
-    3,
-    19.5,
-    28.0,
-    19.5
-   ],
-   "ghostOrbs": [
-    [
-     6,
-     19.5,
-     48
-    ]
-   ]
-  }
- },
- {
-  "index": 23,
-  "world": "toxic",
-  "num": "3-1",
-  "title": "BOUNCE RESPONSIBLY",
-  "hint": "pads launch you. the ceiling bites",
-  "blocks": [
-   [
-    0,
-    7,
-    17,
-    22
-   ],
-   [
-    13.0,
-    21.0,
-    17,
-    22
-   ],
-   [
-    27.0,
-    36.0,
-    17,
-    22
-   ],
-   [
-    10,
-    13,
-    10,
-    11
-   ],
-   [
-    23.0,
-    27.0,
-    11,
-    12
-   ]
-  ],
-  "pools": [
-   [
-    8,
-    13,
-    18
-   ],
-   [
-    22.0,
-    28.0,
-    18
-   ]
-  ],
-  "spikes": [
-   [
-    16.0,
-    17.0,
-    17
-   ]
-  ],
-  "pads": [
-   [
-    6,
-    17
-   ],
-   [
-    20.0,
-    17
-   ]
-  ],
-  "ceil": [
-   [
-    15.0,
-    28.0,
-    0,
-    3
-   ]
-  ],
-  "spikesDown": [
-   [
-    17.0,
-    26.0,
-    4
-   ]
-  ],
-  "pickups": [
-   [
-    11.3,
-    8.3
-   ],
-   [
-    25.2,
-    9.3
-   ],
-   [
-    18.5,
-    14.5
-   ]
-  ],
-  "goal": [
-   33.0,
-   17
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "checkpoint": [
-   14.0,
-   17
-  ],
-  "trap": {
-   "type": "dropping_spikes",
-   "name": "DROPPING SPIKES",
-   "desc": "the ceiling spikes drop 2 tiles when you bounce",
-   "zone": [
-    15.0,
-    4,
-    14,
-    3
-   ],
-   "arrow": [
-    22.0,
-    4.6,
-    22.0,
-    6.6
-   ]
-  }
- },
- {
-  "index": 24,
-  "world": "toxic",
-  "num": "3-2",
-  "title": "WRONG WAY",
-  "hint": "pads have opinions",
-  "blocks": [
-   [
-    0,
-    9,
-    16,
-    22
-   ],
-   [
-    10.5,
-    17.5,
-    12,
-    22
-   ],
-   [
-    24.5,
-    32.5,
-    16,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    10,
-    16,
-    18
-   ],
-   [
-    18.5,
-    23.5,
-    18
-   ]
-  ],
-  "pads": [
-   [
-    8,
-    16
-   ],
-   [
-    16.5,
-    12
-   ]
-  ],
-  "plats": [
-   [
-    12,
-    14,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    13,
-    7.4
-   ],
-   [
-    13.5,
-    10
-   ],
-   [
-    21.5,
-    13
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   29.5,
-   16
-  ],
-  "trap": {
-   "type": "sideways_pad",
-   "name": "SIDEWAYS PAD",
-   "desc": "the 2nd pad fires you sideways into the acid",
-   "zone": [
-    15.5,
-    10,
-    3,
-    3
-   ],
-   "arrow": [
-    17.5,
-    11,
-    22.0,
-    17
-   ]
-  }
- },
- {
-  "index": 25,
-  "world": "toxic",
-  "num": "3-3",
-  "title": "DRIP",
-  "hint": "something is leaking",
-  "blocks": [
-   [
-    0,
-    15,
-    15,
-    22
-   ],
-   [
-    20,
-    39,
-    15,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    34,
-    0,
-    4
-   ]
-  ],
-  "pools": [
-   [
-    16,
-    19,
-    17
-   ]
-  ],
-  "plats": [
-   [
-    16,
-    19,
-    11
-   ]
-  ],
-  "pickups": [
-   [
-    10,
-    13
-   ],
-   [
-    17.5,
-    9.4
-   ],
-   [
-    28,
-    13
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   37,
-   15
-  ],
-  "trap": {
-   "type": "acid_drips",
-   "name": "ACID DRIPS",
-   "desc": "drops fall on a beat. the 4th one is off-beat",
-   "zone": [
-    28,
-    5,
-    3,
-    10
-   ],
-   "arrow": [
-    29.5,
-    6,
-    29.5,
-    14
-   ],
-   "ghostOrbs": [
-    [
-     17,
-     7,
-     14
-    ],
-    [
-     21,
-     8,
-     14
-    ],
-    [
-     25,
-     7,
-     14
-    ],
-    [
-     29.5,
-     9,
-     14
-    ]
-   ]
-  }
- },
- {
-  "index": 26,
-  "world": "toxic",
-  "num": "3-4",
-  "title": "FICKLE SPRING",
-  "hint": "it moved. you didn't.",
-  "blocks": [
-   [
-    0,
-    10,
-    16,
-    22
-   ],
-   [
-    16.0,
-    26.0,
-    9,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    11,
-    19.5,
-    18
-   ]
-  ],
-  "plats": [
-   [
-    11.0,
-    13.0,
-    13
-   ],
-   [
-    13.5,
-    15.5,
-    11
-   ]
-  ],
-  "pads": [
-   [
-    9,
-    16
-   ],
-   [
-    12.0,
-    13
-   ]
-  ],
-  "pickups": [
-   [
-    12.0,
-    10
-   ],
-   [
-    14.5,
-    9.4
-   ],
-   [
-    13,
-    14
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   22.0,
-   9
-  ],
-  "trap": {
-   "type": "runaway_pad",
-   "name": "RUNAWAY PAD",
-   "desc": "after one bounce the pad slides 3 tiles left",
-   "zone": [
-    11.0,
-    11,
-    3,
-    3
-   ],
-   "arrow": [
-    12.5,
-    12,
-    13,
-    12
-   ]
-  }
- },
- {
-  "index": 27,
-  "world": "toxic",
-  "num": "3-5",
-  "title": "BAD AIR",
-  "hint": "hold your breath",
-  "blocks": [
-   [
-    0,
-    39,
-    14,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    8,
-    11,
-    10
-   ],
-   [
-    17,
-    20,
-    7
-   ],
-   [
-    26,
-    29,
-    10
-   ]
-  ],
-  "spikes": [
-   [
-    13,
-    15,
-    14
-   ],
-   [
-    23,
-    24,
-    14
-   ]
-  ],
-  "pickups": [
-   [
-    9.5,
-    8.4
-   ],
-   [
-    18.5,
-    5.4
-   ],
-   [
-    27.5,
-    8.4
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   37,
-   14
-  ],
-  "trap": {
-   "type": "spore_cloud",
-   "name": "SPORE CLOUD",
-   "desc": "a gas cloud grows and fills the low path",
-   "zone": [
-    12,
-    9,
-    14,
-    5
-   ],
-   "ghostOrbs": [
-    [
-     19,
-     11.5,
-     130
-    ]
-   ]
-  }
- },
- {
-  "index": 28,
-  "world": "toxic",
-  "num": "3-6",
-  "title": "MIMIC",
-  "hint": "pads don't have teeth. usually.",
-  "blocks": [
-   [
-    0,
-    8,
-    17,
-    22
-   ],
-   [
-    9.0,
-    17.0,
-    14,
-    22
-   ],
-   [
-    20.0,
-    32.0,
-    10,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    9,
-    12,
-    19
-   ],
-   [
-    18.0,
-    20.5,
-    19
-   ]
-  ],
-  "pads": [
-   [
-    7,
-    17
-   ],
-   [
-    15.0,
-    14
-   ]
-  ],
-  "plats": [
-   [
-    17.5,
-    19.5,
-    12
-   ]
-  ],
-  "pickups": [
-   [
-    10.5,
-    13
-   ],
-   [
-    18.5,
-    10.4
-   ],
-   [
-    25.0,
-    8.4
-   ]
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "goal": [
-   29.0,
-   10
-  ],
-  "trap": {
-   "type": "mimic_pad",
-   "name": "MIMIC PAD",
-   "desc": "the 2nd pad bites. jump over it",
-   "zone": [
-    14.0,
-    12,
-    3,
-    3
-   ]
-  }
- },
- {
-  "index": 29,
-  "world": "toxic",
-  "num": "3-7",
-  "title": "UPWARD MOBILITY",
-  "hint": "the acid is coming. bounce.",
-  "blocks": [
-   [
-    0,
-    6,
-    18,
-    22
-   ],
-   [
-    18.0,
-    24.0,
-    5,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    7,
-    21.0,
-    19
-   ]
-  ],
-  "plats": [
-   [
-    7.0,
-    9.0,
-    15
-   ],
-   [
-    10.0,
-    12.0,
-    12
-   ],
-   [
-    13.0,
-    15.0,
-    9
-   ],
-   [
-    16.0,
-    18.0,
-    6
-   ]
-  ],
-  "pads": [
-   [
-    8.0,
-    15
-   ],
-   [
-    11.0,
-    12
-   ],
-   [
-    14.0,
-    9
-   ],
-   [
-    17.0,
-    6
-   ]
-  ],
-  "pickups": [
-   [
-    11.0,
-    12
-   ],
-   [
-    14.0,
-    9
-   ],
-   [
-    17.0,
-    6
-   ]
-  ],
-  "player": [
-   2,
-   18
-  ],
-  "goal": [
-   21.0,
-   5
-  ],
-  "trap": {
-   "type": "rising_acid",
-   "name": "RISING ACID",
-   "desc": "the acid rises 1 tile per second",
-   "zone": [
-    0,
-    14,
-    33,
-    5
-   ],
-   "arrow": [
-    15.0,
-    18.5,
-    15.0,
-    15
-   ],
-   "params": {
-    "tilesPerSecond": 1
-   }
-  }
- },
- {
-  "index": 30,
-  "world": "toxic",
-  "num": "3-8",
-  "title": "SQUEEZE",
-  "hint": "each bounce costs you",
-  "blocks": [
-   [
-    0,
-    39,
-    17,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    8,
-    32,
-    0,
-    2
-   ]
-  ],
-  "spikesDown": [
-   [
-    8,
-    32,
-    3
-   ]
-  ],
-  "pads": [
-   [
-    12,
-    17
-   ],
-   [
-    20,
-    17
-   ],
-   [
-    28,
-    17
-   ]
-  ],
-  "plats": [
-   [
-    14,
-    16,
-    10
-   ],
-   [
-    22,
-    24,
-    10
-   ]
-  ],
-  "pickups": [
-   [
-    15,
-    8.4
-   ],
-   [
-    23,
-    8.4
-   ],
-   [
-    33,
-    15.5
-   ]
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "goal": [
-   37,
-   17
-  ],
-  "trap": {
-   "type": "lowering_ceiling",
-   "name": "LOWERING CEILING",
-   "desc": "every bounce drops the ceiling 1 tile",
-   "zone": [
-    8,
-    3,
-    25,
-    3
-   ],
-   "arrow": [
-    20,
-    3.6,
-    20,
-    6.4
-   ]
-  }
- },
- {
-  "index": 31,
-  "world": "toxic",
-  "num": "3-9",
-  "title": "STICKY SITUATION",
-  "hint": "slow down. no, really.",
-  "blocks": [
-   [
-    0,
-    39,
-    15,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    12,
-    15,
-    11
-   ],
-   [
-    24,
-    27,
-    11
-   ]
-  ],
-  "spikes": [
-   [
-    33,
-    33,
-    15
-   ]
-  ],
-  "pickups": [
-   [
-    13.5,
-    9.4
-   ],
-   [
-    25.5,
-    9.4
-   ],
-   [
-    20,
-    13
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   37,
-   15
-  ],
-  "trap": {
-   "type": "sticky_floor_jets",
-   "name": "STICKY FLOOR",
-   "desc": "half speed on this strip while acid jets fire",
-   "zone": [
-    16,
-    13,
-    16,
-    3
-   ],
-   "ghostOrbs": [
-    [
-     18,
-     13.5,
-     22
-    ],
-    [
-     22,
-     13.5,
-     22
-    ],
-    [
-     29,
-     13.5,
-     22
-    ]
-   ],
-   "params": {
-    "speedMultiplier": 0.5
-   }
-  }
- },
- {
-  "index": 32,
-  "world": "toxic",
-  "num": "3-10",
-  "title": "SNAP",
-  "hint": "vines are strong. this one isn't.",
-  "blocks": [
-   [
-    0,
-    8,
-    12,
-    22
-   ],
-   [
-    21.5,
-    29.5,
-    12,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    9,
-    26.5,
-    18
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    23.5,
-    0,
-    2
-   ]
-  ],
-  "plats": [
-   [
-    14,
-    15,
-    13
-   ],
-   [
-    20.5,
-    21.5,
-    13
-   ]
-  ],
-  "pickups": [
-   [
-    14.5,
-    11.4
-   ],
-   [
-    20,
-    9
-   ],
-   [
-    21.0,
-    11.4
-   ]
-  ],
-  "player": [
-   2,
-   12
-  ],
-  "goal": [
-   26.5,
-   12
-  ],
-  "trap": {
-   "type": "snapping_vine",
-   "name": "SNAPPING VINE",
-   "desc": "swing on the vine. it snaps halfway across",
-   "zone": [
-    18,
-    3,
-    4,
-    9
-   ],
-   "arrow": [
-    20,
-    3.2,
-    20,
-    10
-   ]
-  }
- },
- {
-  "index": 33,
-  "world": "toxic",
-  "num": "3-11",
-  "boss": true,
-  "title": "TOXIC BLOOM",
-  "hint": "it's not a flower",
-  "blocks": [
-   [
-    0,
-    39,
-    16,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    6,
-    9,
-    12
-   ],
-   [
-    14,
-    17,
-    9
-   ],
-   [
-    22,
-    25,
-    12
-   ]
-  ],
-  "pads": [
-   [
-    11,
-    16
-   ],
-   [
-    19,
-    16
-   ]
-  ],
-  "orbs": [
-   [
-    32,
-    13,
-    70
-   ]
-  ],
-  "pickups": [
-   [
-    7.5,
-    10.4
-   ],
-   [
-    15.5,
-    7.4
-   ],
-   [
-    23.5,
-    10.4
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   37,
-   16
-  ],
-  "trap": {
-   "type": "toxic_bloom",
-   "name": "TOXIC BLOOM",
-   "desc": "the plant spits spores where you're about to land",
-   "zone": [
-    29,
-    10,
-    6,
-    6
-   ],
-   "arrow": [
-    30,
-    12,
-    22,
-    7
-   ],
-   "ghostOrbs": [
-    [
-     27,
-     10,
-     16
-    ],
-    [
-     24,
-     8.5,
-     16
-    ],
-    [
-     21,
-     7.5,
-     16
-    ]
-   ]
-  }
- },
- {
-  "index": 34,
-  "world": "frost",
-  "num": "4-1",
-  "title": "MOMENTUM IS FOREVER",
-  "hint": "ice doesn't stop when you do",
-  "blocks": [
-   [
-    0,
-    10,
-    15,
-    22
-   ],
-   [
-    15.5,
-    23.5,
-    15,
-    22
-   ],
-   [
-    29.5,
-    38.5,
-    15,
-    22
-   ]
-  ],
-  "moving": [
-   {
-    "c": 12,
-    "r": 13,
-    "t": [
-     11,
-     15.5
-    ],
-    "dir": "h"
-   },
-   {
-    "c": 25.5,
-    "r": 12,
-    "t": [
-     8,
-     16
-    ],
-    "dir": "v"
-   }
-  ],
-  "spikes": [
-   [
-    22.5,
-    22.5,
-    15
-   ]
-  ],
-  "ceil": [
-   [
-    15,
-    28.5,
-    0,
-    1
-   ]
-  ],
-  "spikesDown": [
-   [
-    16.5,
-    21.5,
-    2
-   ]
-  ],
-  "pickups": [
-   [
-    13.2,
-    11
-   ],
-   [
-    26.7,
-    9.6
-   ],
-   [
-    19.1,
-    6
-   ]
-  ],
-  "goal": [
-   35.5,
-   15
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "checkpoint": [
-   19.5,
-   15
-  ],
-  "trap": {
-   "type": "icicle_drop",
-   "name": "ICICLE DROP",
-   "desc": "icicles fall as you pass under them",
-   "zone": [
-    16.5,
-    2,
-    6,
-    12
-   ],
-   "arrow": [
-    19.5,
-    3,
-    19.5,
-    13
-   ]
-  }
- },
- {
-  "index": 35,
-  "world": "frost",
-  "num": "4-2",
-  "title": "EDGE CASE",
-  "hint": "stay away from the edge",
-  "blocks": [
-   [
-    0,
-    9,
-    12,
-    22
-   ],
-   [
-    14,
-    22,
-    15,
-    22
-   ],
-   [
-    24.0,
-    36.0,
-    11,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    10,
-    13,
-    22
-   ],
-   [
-    23,
-    24.5,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    22.5,
-    23.5,
-    13
-   ]
-  ],
-  "pickups": [
-   [
-    11.5,
-    10
-   ],
-   [
-    18,
-    13
-   ],
-   [
-    23.0,
-    11.4
-   ]
-  ],
-  "player": [
-   2,
-   12
-  ],
-  "goal": [
-   33.0,
-   11
-  ],
-  "trap": {
-   "type": "snow_cornice",
-   "name": "SNOW CORNICE",
-   "desc": "the last 2 tiles of the first ledge snap off",
-   "zone": [
-    8,
-    11,
-    2,
-    3
-   ],
-   "arrow": [
-    9,
-    14.5,
-    11,
-    20
-   ]
-  }
- },
- {
-  "index": 36,
-  "world": "frost",
-  "num": "4-3",
-  "title": "POND",
-  "hint": "it's frozen solid. definitely.",
-  "blocks": [
-   [
-    0,
-    8,
-    14,
-    22
-   ],
-   [
-    31,
-    39,
-    14,
-    22
-   ]
-  ],
-  "pools": [
-   [
-    9,
-    30,
-    16
-   ]
-  ],
-  "plats": [
-   [
-    9,
-    30,
-    14
-   ],
-   [
-    18,
-    20,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    15,
-    12.4
-   ],
-   [
-    19,
-    7.4
-   ],
-   [
-    27,
-    12.4
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   36,
-   14
-  ],
-  "trap": {
-   "type": "thin_ice",
-   "name": "THIN ICE",
-   "desc": "the pond cracks 3 tiles in. freezing water below",
-   "zone": [
-    12,
-    13,
-    19,
-    4
-   ]
-  }
- },
- {
-  "index": 37,
-  "world": "frost",
-  "num": "4-4",
-  "title": "DOWNHILL",
-  "hint": "what goes down keeps going",
-  "blocks": [
-   [
-    0,
-    8,
-    17,
-    22
-   ],
-   [
-    8.5,
-    14.5,
-    15,
-    22
-   ],
-   [
-    15.0,
-    21.0,
-    13,
-    22
-   ],
-   [
-    21.5,
-    27.5,
-    11,
-    22
-   ],
-   [
-    28.0,
-    37.0,
-    9,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    11.5,
-    11.5,
-    15
-   ]
-  ],
-  "pickups": [
-   [
-    11.5,
-    13
-   ],
-   [
-    18.0,
-    11
-   ],
-   [
-    24.5,
-    9
-   ]
-  ],
-  "player": [
-   2,
-   17
-  ],
-  "goal": [
-   34.0,
-   9
-  ],
-  "trap": {
-   "type": "snowball",
-   "name": "SNOWBALL",
-   "desc": "a snowball rolls down the steps, doubling in size",
-   "zone": [
-    8.5,
-    6,
-    24,
-    10
-   ],
-   "arrow": [
-    31.0,
-    7.5,
-    8.5,
-    14
-   ],
-   "ghostOrbs": [
-    [
-     32.0,
-     7,
-     44
-    ]
-   ]
-  }
- },
- {
-  "index": 38,
-  "world": "frost",
-  "num": "4-5",
-  "title": "MELTDOWN",
-  "hint": "don't get comfortable",
-  "blocks": [
-   [
-    0,
-    6,
-    13,
-    22
-   ],
-   [
-    27.5,
-    33.5,
-    13,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    7,
-    26.5,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    6.0,
-    8.0,
-    12
-   ],
-   [
-    11.0,
-    13.0,
-    10
-   ],
-   [
-    13.5,
-    15.5,
-    12
-   ],
-   [
-    18.5,
-    20.5,
-    10
-   ],
-   [
-    23.5,
-    25.5,
-    12
-   ]
-  ],
-  "pickups": [
-   [
-    12.0,
-    8.4
-   ],
-   [
-    19.5,
-    8.4
-   ],
-   [
-    14.5,
-    10.4
-   ]
-  ],
-  "player": [
-   2,
-   13
-  ],
-  "goal": [
-   30.5,
-   13
-  ],
-  "trap": {
-   "type": "melting_ice",
-   "name": "MELTING ICE",
-   "desc": "each platform melts 1 second after you land",
-   "zone": [
-    6.0,
-    9,
-    23,
-    4
-   ],
-   "params": {
-    "delay": 1
-   }
-  }
- },
- {
-  "index": 39,
-  "world": "frost",
-  "num": "4-6",
-  "title": "GUSTY",
-  "hint": "hold onto something",
-  "blocks": [
-   [
-    0,
-    10,
-    14,
-    22
-   ],
-   [
-    15.5,
-    21.5,
-    14,
-    22
-   ],
-   [
-    27.0,
-    38.0,
-    14,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    11,
-    14.5,
-    22
-   ],
-   [
-    22.5,
-    26.5,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    11.5,
-    13.5,
-    10
-   ]
-  ],
-  "pickups": [
-   [
-    12.5,
-    8.4
-   ],
-   [
-    18.5,
-    12.4
-   ],
-   [
-    24.5,
-    11
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   35.0,
-   14
-  ],
-  "trap": {
-   "type": "wind_gust",
-   "name": "WIND GUST",
-   "desc": "a gust blows you left over the 2nd gap",
-   "zone": [
-    21.5,
-    6,
-    7,
-    8
-   ],
-   "arrow": [
-    27.5,
-    9,
-    22.0,
-    9
-   ]
-  }
- },
- {
-  "index": 40,
-  "world": "frost",
-  "num": "4-7",
-  "title": "U-TURN",
-  "hint": "the ride has a mind of its own",
-  "blocks": [
-   [
-    0,
-    5,
-    14,
-    22
-   ],
-   [
-    34,
-    39,
-    14,
-    22
-   ]
-  ],
-  "spikes": [
-   [
-    6,
-    33,
-    22
-   ]
-  ],
-  "moving": [
-   {
-    "c": 7,
-    "r": 14,
-    "t": [
-     6,
-     33
-    ],
-    "dir": "h"
-   }
-  ],
-  "plats": [
-   [
-    19,
-    21,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    20,
-    7.4
-   ],
-   [
-    13,
-    12.4
-   ],
-   [
-    28,
-    12.4
-   ]
-  ],
-  "player": [
-   2,
-   14
-  ],
-  "goal": [
-   36,
-   14
-  ],
-  "trap": {
-   "type": "reversing_platform",
-   "name": "REVERSING PLATFORM",
-   "desc": "halfway across it reverses and speeds up",
-   "zone": [
-    17,
-    13,
-    6,
-    3
-   ],
-   "arrow": [
-    22,
-    16.5,
-    10,
-    16.5
-   ]
-  }
- },
- {
-  "index": 41,
-  "world": "frost",
-  "num": "4-8",
-  "title": "KNOCK KNOCK",
-  "hint": "one of these walls is lying",
-  "blocks": [
-   [
-    0,
-    39,
-    16,
-    22
-   ],
-   [
-    14,
-    15,
-    5,
-    15
-   ],
-   [
-    26,
-    27,
-    5,
-    15
-   ]
-  ],
-  "spikes": [
-   [
-    30,
-    31,
-    16
-   ]
-  ],
-  "pickups": [
-   [
-    14.5,
-    3.4
-   ],
-   [
-    21,
-    14.5
-   ],
-   [
-    26.5,
-    3.4
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   36,
-   16
-  ],
-  "trap": {
-   "type": "fake_wall",
-   "name": "FAKE WALL",
-   "desc": "the first wall breaks into spikes. the second is the way",
-   "zone": [
-    13,
-    5,
-    7,
-    11
-   ],
-   "ghostSpikes": [
-    [
-     16,
-     19,
-     16
-    ]
-   ]
-  }
- },
- {
-  "index": 42,
-  "world": "frost",
-  "num": "4-9",
-  "title": "AVALANCHE",
-  "hint": "listen for the rumble",
-  "blocks": [
-   [
-    0,
-    10,
-    16,
-    22
-   ],
-   [
-    10.5,
-    19.5,
-    14,
-    22
-   ],
-   [
-    20.0,
-    29.0,
-    12,
-    22
-   ],
-   [
-    29.5,
-    37.5,
-    10,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    5,
-    7,
-    11
-   ],
-   [
-    14.5,
-    16.5,
-    9
-   ]
-  ],
-  "pickups": [
-   [
-    6,
-    9.4
-   ],
-   [
-    15.5,
-    7.4
-   ],
-   [
-    25.0,
-    10
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   34.5,
-   10
-  ],
-  "trap": {
-   "type": "avalanche",
-   "name": "AVALANCHE",
-   "desc": "snow pours down from the top right",
-   "zone": [
-    20.0,
-    2,
-    19,
-    8
-   ],
-   "arrow": [
-    36.5,
-    3.5,
-    22.0,
-    9.5
-   ],
-   "ghostOrbs": [
-    [
-     34.5,
-     5,
-     32
-    ],
-    [
-     30.5,
-     6.5,
-     26
-    ],
-    [
-     27.0,
-     8,
-     20
-    ]
-   ]
-  }
- },
- {
-  "index": 43,
-  "world": "frost",
-  "num": "4-10",
-  "title": "CHILL OUT",
-  "hint": "keep moving",
-  "blocks": [
-   [
-    0,
-    39,
-    15,
-    22
-   ]
-  ],
-  "plats": [
-   [
-    7,
-    10,
-    11
-   ],
-   [
-    14,
-    17,
-    8
-   ],
-   [
-    21,
-    24,
-    11
-   ],
-   [
-    28,
-    31,
-    8
-   ]
-  ],
-  "spikes": [
-   [
-    11,
-    13,
-    15
-   ],
-   [
-    18,
-    20,
-    15
-   ],
-   [
-    25,
-    27,
-    15
-   ]
-  ],
-  "pickups": [
-   [
-    8.5,
-    9.4
-   ],
-   [
-    15.5,
-    6.4
-   ],
-   [
-    29.5,
-    6.4
-   ]
-  ],
-  "player": [
-   2,
-   15
-  ],
-  "goal": [
-   37,
-   15
-  ],
-  "trap": {
-   "type": "freeze_timer",
-   "name": "FREEZE TIMER",
-   "desc": "stand still for 2 seconds and you freeze solid",
-   "zone": [
-    0,
-    13,
-    40,
-    3
-   ],
-   "params": {
-    "stillSeconds": 2
-   }
-  }
- },
- {
-  "index": 44,
-  "world": "frost",
-  "num": "4-11",
-  "boss": true,
-  "title": "ICE CRUSHER",
-  "hint": "the room is shrinking",
-  "blocks": [
-   [
-    0,
-    39,
-    16,
-    22
-   ]
-  ],
-  "ceil": [
-   [
-    14,
-    39,
-    0,
-    2
-   ]
-  ],
-  "plats": [
-   [
-    8,
-    11,
-    11
-   ],
-   [
-    18,
-    21,
-    8
-   ],
-   [
-    28,
-    31,
-    11
-   ]
-  ],
-  "pickups": [
-   [
-    9.5,
-    9.4
-   ],
-   [
-    19.5,
-    6.4
-   ],
-   [
-    29.5,
-    9.4
-   ]
-  ],
-  "player": [
-   2,
-   16
-  ],
-  "goal": [
-   37,
-   16
-  ],
-  "trap": {
-   "type": "ice_crusher",
-   "name": "ICE CRUSHER",
-   "desc": "ice walls close in from both edges",
-   "zone": [
-    0,
-    7,
-    40,
-    9
-   ],
-   "arrow": [
-    1,
-    12,
-    7,
-    12
-   ],
-   "ghostBlocks": [
-    [
-     0,
-     1,
-     7,
-     15
-    ],
-    [
-     38,
-     39,
-     7,
-     15
-    ]
-   ]
-  }
- },
- {
-  "index": "?",
-  "world": "void",
-  "num": "?",
-  "title": "UP IS A BAD IDEA",
-  "hint": "gravity has been reversed",
-  "flipped": true,
-  "ceil": [
-   [
-    0,
-    12,
-    0,
-    6
-   ],
-   [
-    16,
-    27,
-    0,
-    5
-   ],
-   [
-    31,
-    39,
-    0,
-    7
-   ]
-  ],
-  "spikesDown": [
-   [
-    19,
-    21,
-    6
-   ]
-  ],
-  "ceilPlat": [
-   [
-    13,
-    15,
-    9
-   ],
-   [
-    28,
-    30,
-    9
-   ]
-  ],
-  "floorSpikes": true,
-  "pickups": [
-   [
-    14,
-    10.7
-   ],
-   [
-    29,
-    10.7
-   ],
-   [
-    22,
-    8
-   ]
-  ],
-  "goal": [
-   36,
-   8
-  ],
-  "player": [
-   3,
-   7
-  ],
-  "trap": {
-   "type": "gravity_flip",
-   "name": "GRAVITY FLIP",
-   "desc": "this zone flips gravity back mid-jump",
-   "zone": [
-    17,
-    7,
-    9,
-    5
-   ],
-   "arrow": [
-    21.5,
-    8,
-    21.5,
-    11.5
-   ]
-  }
- }
-];
-
-export const BONUS_LEVELS_DATA = [
- {
-  "id": "long-1",
-  "num": "L-1",
-  "world": "dusk",
   "title": "THE LONG WAY ROUND",
   "hint": "four screens. four bad ideas.",
-  "size": {
-   "cols": 160,
-   "rows": 22.5
-  },
   "camera": "horizontal",
   "screens": 4,
   "blocks": [
@@ -4149,98 +1535,98 @@ export const BONUS_LEVELS_DATA = [
     22
    ],
    [
-    14.5,
-    26.5,
+    18,
+    30,
     13,
     22
    ],
    [
-    30.5,
-    41.5,
+    34,
+    45,
     15,
     22
    ],
    [
-    54.5,
-    62.5,
+    58,
+    66,
     12,
     22
    ],
    [
-    76.5,
-    91.5,
+    80,
+    95,
     14,
     22
    ],
    [
-    105.5,
-    131.5,
+    114,
+    140,
     14,
     22
    ],
    [
-    135.5,
-    143.5,
+    144,
+    152,
     14,
     22
    ],
    [
-    144.5,
-    150.5,
+    153,
+    159,
     9,
     22
    ]
   ],
   "ceil": [
    [
-    56.5,
-    62.5,
+    60,
+    66,
     0,
     6
    ],
    [
-    82.5,
-    84.5,
+    86,
+    88,
     0,
     9
    ]
   ],
   "plats": [
    [
-    18.5,
-    20.5,
+    22,
+    24,
     9
    ],
    [
-    92.5,
-    94.5,
+    99,
+    101,
     11
    ],
    [
-    95.5,
-    97.5,
+    104,
+    106,
     8
    ],
    [
-    100.5,
-    102.5,
+    109,
+    111,
     11
    ]
   ],
   "crumble": [
    [
-    42.5,
-    53.5,
+    46,
+    57,
     15
    ]
   ],
   "moving": [
    {
-    "c": 64.5,
+    "c": 68,
     "r": 12,
     "t": [
-     63.5,
-     75.5
+     67,
+     79
     ],
     "dir": "h"
    }
@@ -4252,61 +1638,61 @@ export const BONUS_LEVELS_DATA = [
     22
    ],
    [
-    27.5,
-    29.5,
+    31,
+    33,
     22
    ],
    [
-    42.5,
-    53.5,
+    46,
+    57,
     22
    ],
    [
-    63.5,
-    75.5,
+    67,
+    79,
     22
    ],
    [
-    89.5,
-    91.5,
+    93,
+    95,
     14
    ],
    [
-    92.5,
-    104.5,
+    96,
+    113,
     22
    ],
    [
-    132.5,
-    134.5,
+    141,
+    143,
     22
    ]
   ],
   "checkpoints": [
    [
-    36.5,
+    40,
     15
    ],
    [
-    78.5,
+    82,
     14
    ],
    [
-    109.5,
+    118,
     14
    ]
   ],
   "pickups": [
    [
-    19.5,
+    23,
     7.4
    ],
    [
-    69.0,
+    72.5,
     9.6
    ],
    [
-    96.5,
+    105,
     6.4
    ]
   ],
@@ -4315,7 +1701,7 @@ export const BONUS_LEVELS_DATA = [
    15
   ],
   "goal": [
-   139.5,
+   148,
    14
   ],
   "traps": [
@@ -4324,15 +1710,15 @@ export const BONUS_LEVELS_DATA = [
     "name": "POP-UP SPIKES",
     "desc": "section 1: spikes shoot up as you land",
     "zone": [
-     22.5,
+     26,
      11,
      4,
      2
     ],
     "ghostSpikes": [
      [
-      22.5,
-      25.5,
+      26,
+      29,
       13
      ]
     ]
@@ -4342,21 +1728,21 @@ export const BONUS_LEVELS_DATA = [
     "name": "FALLING CEILING",
     "desc": "section 2: the slab drops right after the checkpoint",
     "zone": [
-     56.5,
+     60,
      7,
      7,
      5
     ],
     "arrow": [
-     59.5,
+     63,
      7.4,
-     59.5,
+     63,
      10.6
     ],
     "ghostBlocks": [
      [
-      56.5,
-      62.5,
+      60,
+      66,
       8,
       11
      ]
@@ -4367,21 +1753,21 @@ export const BONUS_LEVELS_DATA = [
     "name": "SLIDING WALL",
     "desc": "section 3: the pillar shoves you toward the spikes",
     "zone": [
-     82.5,
+     86,
      10,
      4,
      4
     ],
     "arrow": [
-     84.0,
+     87.5,
      12,
-     89.0,
+     92.5,
      12
     ],
     "ghostBlocks": [
      [
-      86.5,
-      88.5,
+      90,
+      92,
       10,
       13
      ]
@@ -4392,34 +1778,1501 @@ export const BONUS_LEVELS_DATA = [
     "name": "RUNAWAY DOOR",
     "desc": "section 4: the door escapes up to the high ledge",
     "zone": [
-     135.5,
+     144,
      11,
      9,
      3
     ],
     "arrow": [
-     140.5,
+     149,
      10.5,
-     147.0,
+     155.5,
      5.5
     ],
     "ghostGoal": [
-     147.5,
+     156,
      9
+    ]
+   }
+  ],
+  "hell": true,
+  "kicker": "HELL GATE \u00b7 WORLD 1",
+  "cols": 160,
+  "rows": 22.5
+ },
+ {
+  "index": 12,
+  "world": "ember",
+  "door": "DOOR 3 \u00b7 POP-UP",
+  "num": "2-1",
+  "kicker": "DOOR 3 \u00b7 POP-UP \u00b7 1/5",
+  "title": "HOT SPOT",
+  "hint": "that floor looks a little... slotted.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "plats": [
+   [
+    10,
+    12,
+    11
+   ],
+   [
+    28,
+    30,
+    11
+   ]
+  ],
+  "props": [
+   [
+    "popSpikes",
+    "State=Idle",
+    20,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    21,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    22,
+    14.5,
+    0
+   ]
+  ],
+  "pickups": [
+   [
+    11,
+    9.4
+   ],
+   [
+    21,
+    12
+   ],
+   [
+    29,
+    9.4
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "popup_spikes",
+    "name": "POP-UP SPIKES",
+    "desc": "spikes shoot up when you're 2 tiles away. jump early",
+    "zone": [
+     18,
+     13,
+     5,
+     2
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      20,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      21,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      22,
+      14.5,
+      0
+     ]
     ]
    }
   ]
  },
  {
-  "id": "vertical-1",
-  "num": "V-1",
+  "index": 13,
   "world": "ember",
+  "door": "DOOR 3 \u00b7 POP-UP",
+  "num": "2-2",
+  "kicker": "DOOR 3 \u00b7 POP-UP \u00b7 2/5",
+  "title": "STICK THE LANDING",
+  "hint": "lava below. spikes... where?",
+  "blocks": [
+   [
+    0,
+    11,
+    15,
+    22
+   ],
+   [
+    16,
+    39,
+    15,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    12,
+    15,
+    17
+   ]
+  ],
+  "props": [
+   [
+    "popSpikes",
+    "State=Idle",
+    16,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    17,
+    14.5,
+    0
+   ]
+  ],
+  "plats": [
+   [
+    26,
+    28,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    13.5,
+    12.5
+   ],
+   [
+    27,
+    9.4
+   ],
+   [
+    33,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "popup_landing",
+    "name": "LANDING SPIKES",
+    "desc": "spikes pop exactly where you land. jump long",
+    "zone": [
+     16,
+     13,
+     2,
+     2
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      16,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      17,
+      14.5,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 14,
+  "world": "ember",
+  "door": "DOOR 3 \u00b7 POP-UP",
+  "num": "2-3",
+  "kicker": "DOOR 3 \u00b7 POP-UP \u00b7 3/5",
+  "title": "HEADROOM",
+  "hint": "mind your head.",
+  "blocks": [
+   [
+    0,
+    17,
+    15,
+    22
+   ],
+   [
+    20,
+    39,
+    15,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    18,
+    19,
+    17
+   ]
+  ],
+  "ceil": [
+   [
+    13,
+    32,
+    0,
+    9
+   ]
+  ],
+  "props": [
+   [
+    "popSpikes",
+    "State=Idle",
+    14,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    15,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    16,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    17,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    18,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    19,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    20,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    21,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    22,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    23,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    24,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    25,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    26,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    27,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    28,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    29,
+    10,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    30,
+    10,
+    180
+   ]
+  ],
+  "pickups": [
+   [
+    18.5,
+    13
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    35,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "popup_ceiling",
+    "name": "CEILING SPIKES",
+    "desc": "jump high under here and spikes pop from the ceiling. small hops only",
+    "zone": [
+     14,
+     10,
+     17,
+     5
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      14,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      15,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      16,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      17,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      18,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      19,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      20,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      21,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      22,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      23,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      24,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      25,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      26,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      27,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      28,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      29,
+      10,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      30,
+      10,
+      180
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 15,
+  "world": "ember",
+  "door": "DOOR 3 \u00b7 POP-UP",
+  "num": "2-4",
+  "kicker": "DOOR 3 \u00b7 POP-UP \u00b7 4/5",
+  "title": "CHASER",
+  "hint": "don't look back.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "props": [
+   [
+    "popSpikes",
+    "State=Idle",
+    6,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    7,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    8,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    9,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    10,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    11,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    12,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    13,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    14,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    15,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    16,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    17,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    18,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    19,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    20,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    21,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    22,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    23,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    24,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    25,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    26,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    27,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    28,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    29,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    30,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    31,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    32,
+    14.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    33,
+    14.5,
+    0
+   ]
+  ],
+  "plats": [
+   [
+    12,
+    14,
+    11
+   ],
+   [
+    24,
+    26,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    13,
+    9.4
+   ],
+   [
+    25,
+    9.4
+   ],
+   [
+    19.5,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "popup_chase",
+    "name": "SPIKE CHASE",
+    "desc": "spikes rise one by one right behind you. don't stop",
+    "zone": [
+     6,
+     13,
+     28,
+     2
+    ],
+    "arrow": [
+     8,
+     17,
+     31,
+     17
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      6,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      7,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      8,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      9,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      10,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      11,
+      14.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      12,
+      14.5,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 16,
+  "world": "ember",
+  "door": "DOOR 3 \u00b7 POP-UP",
+  "num": "2-5",
+  "kicker": "DOOR 3 \u00b7 POP-UP \u00b7 5/5",
+  "title": "BACKWARDS DAY",
+  "hint": "the spikes are obviously the danger.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    17,
+    20,
+    15
+   ]
+  ],
+  "plats": [
+   [
+    16,
+    21,
+    11
+   ]
+  ],
+  "props": [
+   [
+    "popSpikes",
+    "State=Idle",
+    16,
+    10.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    17,
+    10.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    18,
+    10.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    19,
+    10.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    20,
+    10.5,
+    0
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    21,
+    10.5,
+    0
+   ]
+  ],
+  "pickups": [
+   [
+    18.5,
+    9
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    30,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "popup_reverse",
+    "name": "BACKWARDS DAY",
+    "desc": "the floor spikes sink as you approach. the platform above is the trap",
+    "zone": [
+     16,
+     9,
+     6,
+     2
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      16,
+      10.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      17,
+      10.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      18,
+      10.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      19,
+      10.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      20,
+      10.5,
+      0
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      21,
+      10.5,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 17,
+  "world": "ember",
+  "door": "DOOR 4 \u00b7 FROM ABOVE",
+  "num": "2-6",
+  "kicker": "DOOR 4 \u00b7 FROM ABOVE \u00b7 1/5",
+  "title": "HEADS UP",
+  "hint": "look up once in a while.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    17,
+    22,
+    0,
+    2
+   ]
+  ],
+  "props": [
+   [
+    "slab",
+    "State=Idle",
+    18,
+    3
+   ]
+  ],
+  "pickups": [
+   [
+    19.5,
+    13
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    30,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "falling_slab",
+    "name": "FALLING SLAB",
+    "desc": "it drops when you pass under. don't stop under it",
+    "zone": [
+     17,
+     5,
+     6,
+     10
+    ],
+    "arrow": [
+     19.5,
+     5.5,
+     19.5,
+     11.5
+    ],
+    "ghosts": [
+     [
+      "slab",
+      "State=Active",
+      18,
+      13
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 18,
+  "world": "ember",
+  "door": "DOOR 4 \u00b7 FROM ABOVE",
+  "num": "2-7",
+  "kicker": "DOOR 4 \u00b7 FROM ABOVE \u00b7 2/5",
+  "title": "DOUBLE TAP",
+  "hint": "one, two...",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    32,
+    0,
+    2
+   ]
+  ],
+  "props": [
+   [
+    "slab",
+    "State=Idle",
+    15,
+    3
+   ],
+   [
+    "slab",
+    "State=Idle",
+    27,
+    3
+   ]
+  ],
+  "pickups": [
+   [
+    16.5,
+    13
+   ],
+   [
+    28.5,
+    13
+   ],
+   [
+    8,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "delayed_slab",
+    "name": "LATE SLAB",
+    "desc": "the 1st slab drops on time. the 2nd waits for you to relax",
+    "zone": [
+     26,
+     5,
+     6,
+     10
+    ],
+    "arrow": [
+     28.5,
+     5.5,
+     28.5,
+     11.5
+    ],
+    "ghosts": [
+     [
+      "slab",
+      "State=Active",
+      15,
+      13
+     ],
+     [
+      "slab",
+      "State=Active",
+      27,
+      13
+     ]
+    ],
+    "params": {
+     "secondDelay": 0.8
+    }
+   }
+  ]
+ },
+ {
+  "index": 19,
+  "world": "ember",
+  "door": "DOOR 4 \u00b7 FROM ABOVE",
+  "num": "2-8",
+  "kicker": "DOOR 4 \u00b7 FROM ABOVE \u00b7 3/5",
+  "title": "SHINY",
+  "hint": "free shard. no strings attached.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    16,
+    24,
+    0,
+    1
+   ]
+  ],
+  "props": [
+   [
+    "spikeBall",
+    "State=Idle",
+    19.5,
+    4.5
+   ]
+  ],
+  "pickups": [
+   [
+    19.85,
+    13.4
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    32,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "spike_ball_drop",
+    "name": "SPIKE LANTERN",
+    "desc": "grab the shard and the lantern drops on it",
+    "zone": [
+     18,
+     12,
+     4,
+     3
+    ],
+    "arrow": [
+     20.1,
+     6,
+     20.1,
+     12
+    ],
+    "ghosts": [
+     [
+      "spikeBall",
+      "State=Active",
+      19.5,
+      13.75
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 20,
+  "world": "ember",
+  "door": "DOOR 4 \u00b7 FROM ABOVE",
+  "num": "2-9",
+  "kicker": "DOOR 4 \u00b7 FROM ABOVE \u00b7 4/5",
+  "title": "FORECAST: FIRE",
+  "hint": "bring an umbrella. a fireproof one.",
+  "blocks": [
+   [
+    0,
+    13,
+    15,
+    22
+   ],
+   [
+    18,
+    39,
+    15,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    14,
+    17,
+    17
+   ]
+  ],
+  "ceil": [
+   [
+    12,
+    32,
+    0,
+    9
+   ]
+  ],
+  "props": [
+   [
+    "flameJet",
+    "State=Idle",
+    14,
+    10
+   ],
+   [
+    "flameJet",
+    "State=Idle",
+    20,
+    10
+   ],
+   [
+    "flameJet",
+    "State=Idle",
+    27,
+    10
+   ]
+  ],
+  "pickups": [
+   [
+    15.5,
+    13
+   ],
+   [
+    23.5,
+    13
+   ],
+   [
+    34,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "flame_jets",
+    "name": "FLAME JETS",
+    "desc": "jets fire in turn every 1.5s. the last one fires early",
+    "zone": [
+     26,
+     10,
+     3,
+     5
+    ],
+    "ghosts": [
+     [
+      "flameJet",
+      "State=Active",
+      14,
+      10
+     ],
+     [
+      "flameJet",
+      "State=Active",
+      27,
+      10
+     ]
+    ],
+    "params": {
+     "interval": 1.5
+    }
+   }
+  ]
+ },
+ {
+  "index": 21,
+  "world": "ember",
+  "door": "DOOR 4 \u00b7 FROM ABOVE",
+  "num": "2-10",
+  "kicker": "DOOR 4 \u00b7 FROM ABOVE \u00b7 5/5",
+  "title": "WRONG WAY UP",
+  "hint": "nothing is going to fall on you. promise.",
+  "blocks": [
+   [
+    0,
+    13,
+    15,
+    22
+   ],
+   [
+    14,
+    26,
+    15,
+    22
+   ],
+   [
+    27,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    26,
+    0,
+    6
+   ]
+  ],
+  "spikesDown": [
+   [
+    14,
+    26,
+    7
+   ]
+  ],
+  "pickups": [
+   [
+    20,
+    13
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    32,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "rising_floor",
+    "name": "RISING FLOOR",
+    "desc": "nothing falls. the floor rises into the spikes. sprint across",
+    "zone": [
+     14,
+     13,
+     13,
+     2
+    ],
+    "arrow": [
+     20.5,
+     14.5,
+     20.5,
+     9
+    ],
+    "ghostBlocks": [
+     [
+      14,
+      26,
+      9,
+      14
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 22,
+  "world": "ember",
+  "door": "hell_gate",
+  "num": "2-11",
   "title": "THE CHIMNEY",
   "hint": "up is the only way out. the lava agrees.",
-  "size": {
-   "cols": 40,
-   "rows": 90
-  },
   "camera": "vertical",
   "screens": 4,
   "blocks": [
@@ -4483,119 +3336,114 @@ export const BONUS_LEVELS_DATA = [
   ],
   "plats": [
    [
+    6,
+    10,
+    83
+   ],
+   [
+    14,
+    17,
+    80
+   ],
+   [
     22,
     25,
     77
    ],
    [
-    14.0,
-    21.5,
-    82
-   ],
-   [
-    10.5,
-    18.0,
-    78
-   ],
-   [
-    7.0,
-    14.5,
+    30,
+    34,
     74
    ],
    [
-    3.6,
-    11.0,
-    70
+    20,
+    23,
+    71
    ],
    [
-    3.5,
-    7.6,
-    66
+    10,
+    14,
+    69
    ],
    [
-    3.5,
-    11.0,
-    62
+    13,
+    16,
+    63
    ],
    [
-    7.0,
-    18.0,
-    58
+    20,
+    23,
+    60
    ],
    [
-    14.0,
-    21.4,
+    27,
+    30,
+    57
+   ],
+   [
+    20,
+    23,
     54
    ],
    [
-    17.4,
-    28.4,
-    50
+    12,
+    15,
+    51
    ],
    [
-    24.4,
-    31.9,
-    46
+    18,
+    24,
+    48
    ],
    [
-    27.9,
-    35.5,
-    45
-   ],
-   [
-    28.0,
-    35.5,
+    12,
+    16,
     41
    ],
    [
-    21.0,
-    32.0,
+    6,
+    10,
     37
    ],
    [
-    17.6,
-    25.0,
+    12,
+    16,
     33
    ],
    [
-    10.6,
-    21.6,
+    27,
+    31,
     29
    ],
    [
-    7.1,
-    14.6,
+    20,
+    25,
     25
    ],
    [
-    3.5,
-    11.1,
-    22
+    12,
+    15,
+    19
    ],
    [
-    3.5,
-    11.0,
-    18
+    20,
+    23,
+    16
    ],
    [
-    7.0,
-    18.0,
-    14
+    28,
+    31,
+    13
    ],
    [
-    14.0,
-    21.4,
+    20,
+    23,
     10
    ],
    [
-    17.4,
-    28.4,
-    6
-   ],
-   [
-    24.4,
-    32.5,
-    5
+    14,
+    17,
+    7
    ]
   ],
   "moving": [
@@ -4632,15 +3480,15 @@ export const BONUS_LEVELS_DATA = [
   ],
   "pickups": [
    [
-    9.0,
+    32,
     72.4
    ],
    [
-    23.0,
+    8,
     35.4
    ],
    [
-    16.0,
+    29.5,
     11.4
    ]
   ],
@@ -4762,6 +3610,2377 @@ export const BONUS_LEVELS_DATA = [
      ]
     ]
    }
+  ],
+  "hell": true,
+  "kicker": "HELL GATE \u00b7 WORLD 2",
+  "cols": 40,
+  "rows": 90
+ },
+ {
+  "index": 23,
+  "world": "toxic",
+  "door": "DOOR 5 \u00b7 SPRINGS",
+  "num": "3-1",
+  "kicker": "DOOR 5 \u00b7 SPRINGS \u00b7 1/5",
+  "title": "BOING",
+  "hint": "pads launch you. the ceiling bites",
+  "blocks": [
+   [
+    0,
+    7,
+    17,
+    22
+   ],
+   [
+    14,
+    22,
+    17,
+    22
+   ],
+   [
+    30,
+    39,
+    17,
+    22
+   ],
+   [
+    10,
+    13,
+    10,
+    11
+   ]
+  ],
+  "pools": [
+   [
+    8,
+    13,
+    18
+   ],
+   [
+    23,
+    29,
+    18
+   ]
+  ],
+  "pads": [
+   [
+    6,
+    17
+   ],
+   [
+    21,
+    17
+   ]
+  ],
+  "plats": [
+   [
+    24,
+    28,
+    11
+   ]
+  ],
+  "ceil": [
+   [
+    16,
+    29,
+    0,
+    3
+   ]
+  ],
+  "spikesDown": [
+   [
+    18,
+    27,
+    4
+   ]
+  ],
+  "pickups": [
+   [
+    11.3,
+    8.3
+   ],
+   [
+    26.2,
+    9.3
+   ],
+   [
+    19.5,
+    14.5
+   ]
+  ],
+  "player": [
+   2,
+   17
+  ],
+  "goal": [
+   36,
+   17
+  ],
+  "traps": [
+   {
+    "type": "dropping_spikes",
+    "name": "DROPPING SPIKES",
+    "desc": "bounce and the ceiling spikes drop 2 tiles",
+    "zone": [
+     16,
+     4,
+     14,
+     3
+    ],
+    "arrow": [
+     23,
+     4.6,
+     23,
+     6.6
+    ]
+   }
   ]
+ },
+ {
+  "index": 24,
+  "world": "toxic",
+  "door": "DOOR 5 \u00b7 SPRINGS",
+  "num": "3-2",
+  "kicker": "DOOR 5 \u00b7 SPRINGS \u00b7 2/5",
+  "title": "WRONG WAY",
+  "hint": "pads have opinions",
+  "blocks": [
+   [
+    0,
+    9,
+    16,
+    22
+   ],
+   [
+    17,
+    24,
+    12,
+    22
+   ],
+   [
+    31,
+    39,
+    16,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    10,
+    16,
+    18
+   ],
+   [
+    25,
+    30,
+    18
+   ]
+  ],
+  "pads": [
+   [
+    8,
+    16
+   ],
+   [
+    23,
+    12
+   ]
+  ],
+  "plats": [
+   [
+    12,
+    14,
+    9
+   ]
+  ],
+  "pickups": [
+   [
+    13,
+    7.4
+   ],
+   [
+    20,
+    10
+   ],
+   [
+    28,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   16
+  ],
+  "goal": [
+   36,
+   16
+  ],
+  "traps": [
+   {
+    "type": "sideways_pad",
+    "name": "SIDEWAYS PAD",
+    "desc": "the 2nd pad fires you sideways into the acid",
+    "zone": [
+     22,
+     10,
+     3,
+     3
+    ],
+    "arrow": [
+     24,
+     11,
+     28.5,
+     17
+    ]
+   }
+  ]
+ },
+ {
+  "index": 25,
+  "world": "toxic",
+  "door": "DOOR 5 \u00b7 SPRINGS",
+  "num": "3-3",
+  "kicker": "DOOR 5 \u00b7 SPRINGS \u00b7 3/5",
+  "title": "FICKLE SPRING",
+  "hint": "it moved. you didn't.",
+  "blocks": [
+   [
+    0,
+    10,
+    16,
+    22
+   ],
+   [
+    29,
+    39,
+    9,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    11,
+    28,
+    18
+   ]
+  ],
+  "plats": [
+   [
+    15,
+    17,
+    13
+   ],
+   [
+    22,
+    24,
+    11
+   ]
+  ],
+  "pads": [
+   [
+    9,
+    16
+   ],
+   [
+    16,
+    13
+   ]
+  ],
+  "pickups": [
+   [
+    16,
+    10
+   ],
+   [
+    23,
+    9.4
+   ],
+   [
+    13,
+    14
+   ]
+  ],
+  "player": [
+   2,
+   16
+  ],
+  "goal": [
+   35,
+   9
+  ],
+  "traps": [
+   {
+    "type": "runaway_pad",
+    "name": "RUNAWAY PAD",
+    "desc": "after one bounce the pad slides 3 tiles left",
+    "zone": [
+     15,
+     11,
+     3,
+     3
+    ],
+    "arrow": [
+     16.5,
+     12,
+     13,
+     12
+    ]
+   }
+  ]
+ },
+ {
+  "index": 26,
+  "world": "toxic",
+  "door": "DOOR 5 \u00b7 SPRINGS",
+  "num": "3-4",
+  "kicker": "DOOR 5 \u00b7 SPRINGS \u00b7 4/5",
+  "title": "MIMIC",
+  "hint": "pads don't have teeth. usually.",
+  "blocks": [
+   [
+    0,
+    8,
+    17,
+    22
+   ],
+   [
+    13,
+    21,
+    14,
+    22
+   ],
+   [
+    27,
+    39,
+    10,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    9,
+    12,
+    19
+   ],
+   [
+    22,
+    26,
+    19
+   ]
+  ],
+  "pads": [
+   [
+    7,
+    17
+   ]
+  ],
+  "props": [
+   [
+    "mimicPad",
+    "State=Idle",
+    19,
+    13.5
+   ]
+  ],
+  "plats": [
+   [
+    23,
+    25,
+    12
+   ]
+  ],
+  "pickups": [
+   [
+    10.5,
+    13
+   ],
+   [
+    24,
+    10.4
+   ],
+   [
+    32,
+    8.4
+   ]
+  ],
+  "player": [
+   2,
+   17
+  ],
+  "goal": [
+   36,
+   10
+  ],
+  "traps": [
+   {
+    "type": "mimic_pad",
+    "name": "MIMIC PAD",
+    "desc": "the 2nd pad bites. jump over it to the platform",
+    "zone": [
+     18,
+     12,
+     3,
+     3
+    ],
+    "ghosts": [
+     [
+      "mimicPad",
+      "State=Active",
+      19,
+      10.8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 27,
+  "world": "toxic",
+  "door": "DOOR 5 \u00b7 SPRINGS",
+  "num": "3-5",
+  "kicker": "DOOR 5 \u00b7 SPRINGS \u00b7 5/5",
+  "title": "NONSTOP",
+  "hint": "the floor has springs now. all of it.",
+  "blocks": [
+   [
+    0,
+    39,
+    17,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    32,
+    0,
+    10
+   ]
+  ],
+  "spikesDown": [
+   [
+    14,
+    19,
+    11
+   ],
+   [
+    24,
+    32,
+    11
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Forced jump",
+    4,
+    6,
+    0,
+    32,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    21.5,
+    13
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    35,
+    14
+   ]
+  ],
+  "player": [
+   2,
+   17
+  ],
+  "goal": [
+   37,
+   17
+  ],
+  "traps": [
+   {
+    "type": "forced_bounce",
+    "name": "NONSTOP BOUNCE",
+    "desc": "in the zone you can't stop bouncing. only bounce under the gap",
+    "zone": [
+     14,
+     11,
+     19,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "index": 28,
+  "world": "toxic",
+  "door": "DOOR 6 \u00b7 WARPS",
+  "num": "3-6",
+  "kicker": "DOOR 6 \u00b7 WARPS \u00b7 1/5",
+  "title": "SHORTCUT",
+  "hint": "step in. step out. done.",
+  "blocks": [
+   [
+    0,
+    12,
+    15,
+    22
+   ],
+   [
+    27,
+    39,
+    15,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    13,
+    26,
+    17
+   ]
+  ],
+  "props": [
+   [
+    "portal",
+    "Kind=In",
+    10,
+    13
+   ],
+   [
+    "portal",
+    "Kind=Out",
+    29,
+    13
+   ]
+  ],
+  "spikes": [
+   [
+    32,
+    32,
+    15
+   ]
+  ],
+  "pickups": [
+   [
+    19.5,
+    12
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    35,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   37,
+   15
+  ],
+  "traps": [
+   {
+    "type": "warp_exit_spike",
+    "name": "HOT EXIT",
+    "desc": "you come out of the warp running. stop before the spike",
+    "zone": [
+     29,
+     13,
+     4,
+     2
+    ],
+    "arrow": [
+     30.5,
+     12.4,
+     32.3,
+     12.4
+    ]
+   }
+  ]
+ },
+ {
+  "index": 29,
+  "world": "toxic",
+  "door": "DOOR 6 \u00b7 WARPS",
+  "num": "3-7",
+  "kicker": "DOOR 6 \u00b7 WARPS \u00b7 2/5",
+  "title": "MOMENTUM",
+  "hint": "what goes in fast comes out fast.",
+  "blocks": [
+   [
+    0,
+    12,
+    15,
+    22
+   ],
+   [
+    25,
+    39,
+    10,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    13,
+    24,
+    17
+   ]
+  ],
+  "props": [
+   [
+    "portal",
+    "Kind=In",
+    10,
+    13
+   ],
+   [
+    "portal",
+    "Kind=Out",
+    17,
+    5
+   ]
+  ],
+  "pickups": [
+   [
+    20.5,
+    7
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    32,
+    8.4
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   10
+  ],
+  "traps": [
+   {
+    "type": "warp_momentum",
+    "name": "KEEP YOUR SPEED",
+    "desc": "you keep your speed through the warp. enter running or drop into the acid",
+    "zone": [
+     16,
+     5,
+     9,
+     6
+    ],
+    "arrow": [
+     18.5,
+     7,
+     25,
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "index": 30,
+  "world": "toxic",
+  "door": "DOOR 6 \u00b7 WARPS",
+  "num": "3-8",
+  "kicker": "DOOR 6 \u00b7 WARPS \u00b7 3/5",
+  "title": "PICK ONE",
+  "hint": "two doors. one bath.",
+  "blocks": [
+   [
+    0,
+    14,
+    15,
+    22
+   ],
+   [
+    27,
+    39,
+    15,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    15,
+    26,
+    17
+   ]
+  ],
+  "props": [
+   [
+    "portal",
+    "Kind=In",
+    8,
+    13
+   ],
+   [
+    "portal",
+    "Kind=In",
+    12,
+    13
+   ],
+   [
+    "portal",
+    "Kind=Out",
+    29,
+    13
+   ],
+   [
+    "portal",
+    "Kind=Bad out",
+    20,
+    7
+   ]
+  ],
+  "pickups": [
+   [
+    20.5,
+    12
+   ],
+   [
+    5,
+    13
+   ],
+   [
+    34,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "warp_bad",
+    "name": "BAD WARP",
+    "desc": "one warp leads to the sparky exit. it drops you in acid",
+    "zone": [
+     19,
+     7,
+     3,
+     4
+    ],
+    "arrow": [
+     20.5,
+     9.5,
+     20.5,
+     16
+    ],
+    "params": {
+     "pairs": [
+      [
+       "in@8,13",
+       "out@20,7 (bad)"
+      ],
+      [
+       "in@12,13",
+       "out@29,13"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "index": 31,
+  "world": "toxic",
+  "door": "DOOR 6 \u00b7 WARPS",
+  "num": "3-9",
+  "kicker": "DOOR 6 \u00b7 WARPS \u00b7 4/5",
+  "title": "LOOP",
+  "hint": "haven't we been here before?",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    14,
+    15,
+    15
+   ],
+   [
+    22,
+    23,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "portal",
+    "Kind=In",
+    31,
+    13
+   ],
+   [
+    "portal",
+    "Kind=Out",
+    3,
+    13
+   ]
+  ],
+  "pickups": [
+   [
+    14.5,
+    12
+   ],
+   [
+    22.5,
+    12
+   ],
+   [
+    31.5,
+    10.5
+   ]
+  ],
+  "player": [
+   6,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "warp_loop",
+    "name": "LOOP",
+    "desc": "walk into the warp and you're back at the start. jump over it",
+    "zone": [
+     30,
+     13,
+     3,
+     2
+    ],
+    "arrow": [
+     31,
+     12.3,
+     4.5,
+     12.3
+    ]
+   }
+  ]
+ },
+ {
+  "index": 32,
+  "world": "toxic",
+  "door": "DOOR 6 \u00b7 WARPS",
+  "num": "3-10",
+  "kicker": "DOOR 6 \u00b7 WARPS \u00b7 5/5",
+  "title": "RETURN TO SENDER",
+  "hint": "the exit. finally. right?",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "plats": [
+   [
+    12,
+    14,
+    11
+   ],
+   [
+    24,
+    26,
+    11
+   ]
+  ],
+  "spikes": [
+   [
+    18,
+    20,
+    15
+   ]
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "pickups": [
+   [
+    13,
+    9.4
+   ],
+   [
+    25,
+    9.4
+   ],
+   [
+    30,
+    13
+   ]
+  ],
+  "player": [
+   5,
+   15
+  ],
+  "traps": [
+   {
+    "type": "door_warp",
+    "name": "RETURN TO SENDER",
+    "desc": "the exit warps you back to the start. the real exit is now where you began",
+    "zone": [
+     35,
+     12,
+     3,
+     3
+    ],
+    "arrow": [
+     35.5,
+     11.5,
+     3,
+     11.5
+    ],
+    "ghostGoal": [
+     2,
+     15
+    ]
+   }
+  ]
+ },
+ {
+  "index": 33,
+  "world": "toxic",
+  "door": "hell_gate",
+  "num": "3-11",
+  "cols": 80,
+  "hell": true,
+  "camera": "horizontal",
+  "kicker": "HELL GATE \u00b7 WORLD 3",
+  "title": "ACID TEST",
+  "hint": "everything you learned. all at once.",
+  "blocks": [
+   [
+    0,
+    9,
+    16,
+    22
+   ],
+   [
+    18,
+    26,
+    12,
+    22
+   ],
+   [
+    34,
+    40,
+    16,
+    22
+   ],
+   [
+    48,
+    56,
+    10,
+    22
+   ],
+   [
+    64,
+    79,
+    16,
+    22
+   ]
+  ],
+  "pools": [
+   [
+    10,
+    17,
+    18
+   ],
+   [
+    27,
+    33,
+    18
+   ],
+   [
+    41,
+    47,
+    18
+   ],
+   [
+    57,
+    63,
+    18
+   ]
+  ],
+  "pads": [
+   [
+    8,
+    16
+   ],
+   [
+    38,
+    16
+   ]
+  ],
+  "props": [
+   [
+    "portal",
+    "Kind=In",
+    24,
+    8
+   ],
+   [
+    "portal",
+    "Kind=Out",
+    44,
+    4
+   ],
+   [
+    "mimicPad",
+    "State=Idle",
+    54,
+    9.5
+   ]
+  ],
+  "ceil": [
+   [
+    28,
+    42,
+    0,
+    2
+   ]
+  ],
+  "spikesDown": [
+   [
+    29,
+    37,
+    3
+   ]
+  ],
+  "checkpoints": [
+   [
+    35,
+    16
+   ],
+   [
+    66,
+    16
+   ]
+  ],
+  "pickups": [
+   [
+    13.5,
+    13
+   ],
+   [
+    45.5,
+    9.5
+   ],
+   [
+    60,
+    12
+   ]
+  ],
+  "player": [
+   2,
+   16
+  ],
+  "goal": [
+   75,
+   16
+  ],
+  "traps": [
+   {
+    "type": "dropping_spikes",
+    "name": "DROPPING SPIKES",
+    "desc": "bounce here and the spikes drop",
+    "zone": [
+     29,
+     3,
+     9,
+     3
+    ],
+    "arrow": [
+     33,
+     3.6,
+     33,
+     5.6
+    ]
+   },
+   {
+    "type": "warp_momentum",
+    "name": "KEEP YOUR SPEED",
+    "desc": "enter the warp running to fly onto the far block",
+    "zone": [
+     44,
+     4,
+     4,
+     4
+    ],
+    "arrow": [
+     45.5,
+     6,
+     49,
+     9
+    ]
+   },
+   {
+    "type": "mimic_pad",
+    "name": "MIMIC PAD",
+    "desc": "the pad on this block bites",
+    "zone": [
+     53,
+     8,
+     3,
+     2
+    ]
+   }
+  ]
+ },
+ {
+  "index": 34,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 7 \u00b7 CONTROLS",
+  "num": "4-1",
+  "kicker": "DOOR 7 \u00b7 CONTROLS \u00b7 1/5",
+  "title": "MIRROR",
+  "hint": "left is left. mostly.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    22,
+    23,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Mirror",
+    14,
+    7,
+    0,
+    12,
+    8
+   ]
+  ],
+  "plats": [
+   [
+    30,
+    32,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    19,
+    12
+   ],
+   [
+    31,
+    9.4
+   ],
+   [
+    8,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "mirror_zone",
+    "name": "MIRROR ZONE",
+    "desc": "inside the box left and right swap",
+    "zone": [
+     14,
+     7,
+     12,
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "index": 35,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 7 \u00b7 CONTROLS",
+  "num": "4-2",
+  "kicker": "DOOR 7 \u00b7 CONTROLS \u00b7 2/5",
+  "title": "HOPPY",
+  "hint": "your legs have a mind of their own.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    12,
+    30,
+    0,
+    7
+   ]
+  ],
+  "spikesDown": [
+   [
+    12,
+    30,
+    8
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Forced jump",
+    12,
+    9,
+    0,
+    19,
+    6
+   ]
+  ],
+  "pickups": [
+   [
+    16,
+    12
+   ],
+   [
+    24,
+    12
+   ],
+   [
+    34,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "forced_jump",
+    "name": "FORCED JUMP",
+    "desc": "you can't stop jumping. the ceiling dips at the end",
+    "zone": [
+     25,
+     8,
+     6,
+     3
+    ],
+    "arrow": [
+     27.5,
+     8.6,
+     27.5,
+     10
+    ],
+    "ghostBlocks": [
+     [
+      25,
+      30,
+      9,
+      9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 36,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 7 \u00b7 CONTROLS",
+  "num": "4-3",
+  "kicker": "DOOR 7 \u00b7 CONTROLS \u00b7 3/5",
+  "title": "FLIP FLOP",
+  "hint": "commit to the jump. then un-commit.",
+  "blocks": [
+   [
+    0,
+    15,
+    15,
+    22
+   ],
+   [
+    20,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    16,
+    19,
+    22
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Mirror",
+    11,
+    8,
+    0,
+    7,
+    7
+   ]
+  ],
+  "pickups": [
+   [
+    17.5,
+    12
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    30,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "mirror_edge",
+    "name": "HALF MIRROR",
+    "desc": "the mirror ends mid-gap. your controls flip back halfway",
+    "zone": [
+     16,
+     8,
+     4,
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "index": 37,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 7 \u00b7 CONTROLS",
+  "num": "4-4",
+  "kicker": "DOOR 7 \u00b7 CONTROLS \u00b7 4/5",
+  "title": "SLIPPERY SLOPE",
+  "hint": "ice. mirror. good luck.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    27,
+    29,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Mirror",
+    16,
+    7,
+    0,
+    14,
+    8
+   ]
+  ],
+  "plats": [
+   [
+    20,
+    22,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    21,
+    9.4
+   ],
+   [
+    10,
+    13
+   ],
+   [
+    34,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "mirror_ice",
+    "name": "SLIPPERY MIRROR",
+    "desc": "on ice, inside a mirror. tap, don't hold",
+    "zone": [
+     24,
+     12,
+     6,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "index": 38,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 7 \u00b7 CONTROLS",
+  "num": "4-5",
+  "kicker": "DOOR 7 \u00b7 CONTROLS \u00b7 5/5",
+  "title": "STATUE",
+  "hint": "stand still and think about it.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    20,
+    21,
+    15
+   ],
+   [
+    30,
+    31,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Freeze",
+    6,
+    8,
+    0,
+    28,
+    7
+   ]
+  ],
+  "plats": [
+   [
+    24,
+    27,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    25.5,
+    9.4
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    36,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   37,
+   15
+  ],
+  "traps": [
+   {
+    "type": "freeze_ice",
+    "name": "FREEZE OR SLIDE",
+    "desc": "stand still 1s and you freeze. hold a direction and you slide into spikes. hop",
+    "zone": [
+     18,
+     12,
+     15,
+     3
+    ],
+    "params": {
+     "stillSeconds": 1
+    }
+   }
+  ]
+ },
+ {
+  "index": 39,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 8 \u00b7 GRAVITY",
+  "num": "4-6",
+  "kicker": "DOOR 8 \u00b7 GRAVITY \u00b7 1/5",
+  "title": "UPSIDE",
+  "hint": "the ceiling is just a floor that gave up.",
+  "blocks": [
+   [
+    0,
+    14,
+    15,
+    22
+   ],
+   [
+    30,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    15,
+    29,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    12,
+    32,
+    0,
+    3
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    12,
+    4,
+    0,
+    3,
+    11
+   ],
+   [
+    "zone",
+    "Kind=Gravity",
+    29,
+    4,
+    0,
+    3,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    22,
+    4.6
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    35,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "gravity_zone",
+    "name": "GRAVITY ZONE",
+    "desc": "step in and you fall up. walk the ceiling over the pit",
+    "zone": [
+     12,
+     4,
+     3,
+     11
+    ],
+    "arrow": [
+     13.5,
+     13,
+     13.5,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "index": 40,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 8 \u00b7 GRAVITY",
+  "num": "4-7",
+  "kicker": "DOOR 8 \u00b7 GRAVITY \u00b7 2/5",
+  "title": "AIR FLIP",
+  "hint": "jump. then fall. upward.",
+  "blocks": [
+   [
+    0,
+    13,
+    15,
+    22
+   ],
+   [
+    28,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    14,
+    27,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    26,
+    0,
+    3
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    17,
+    7,
+    0,
+    4,
+    5
+   ],
+   [
+    "zone",
+    "Kind=Gravity",
+    25,
+    4,
+    0,
+    2,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    21,
+    4.6
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    34,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   36,
+   15
+  ],
+  "traps": [
+   {
+    "type": "gravity_midair",
+    "name": "AIR FLIP",
+    "desc": "jump into the floating zone to fall up to the ceiling",
+    "zone": [
+     17,
+     7,
+     4,
+     5
+    ],
+    "arrow": [
+     19,
+     11.5,
+     19,
+     4.6
+    ]
+   }
+  ]
+ },
+ {
+  "index": 41,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 8 \u00b7 GRAVITY",
+  "num": "4-8",
+  "kicker": "DOOR 8 \u00b7 GRAVITY \u00b7 3/5",
+  "title": "ROOF EXIT",
+  "hint": "the exit is up. like, up up.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    24,
+    30,
+    15
+   ]
+  ],
+  "ceil": [
+   [
+    18,
+    39,
+    0,
+    3
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    16,
+    4,
+    0,
+    2,
+    11
+   ]
+  ],
+  "goal": [
+   33,
+   4
+  ],
+  "goalKind": "flipped",
+  "pickups": [
+   [
+    22,
+    4.6
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    27,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "traps": [
+   {
+    "type": "ceiling_exit",
+    "name": "ROOF EXIT",
+    "desc": "the exit is on the ceiling. flip to reach it",
+    "zone": [
+     16,
+     4,
+     2,
+     11
+    ],
+    "arrow": [
+     17,
+     12,
+     17,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "index": 42,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 8 \u00b7 GRAVITY",
+  "num": "4-9",
+  "kicker": "DOOR 8 \u00b7 GRAVITY \u00b7 4/5",
+  "title": "ICICLE FLIP",
+  "hint": "which way is down again?",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    35,
+    0,
+    3
+   ]
+  ],
+  "spikes": [
+   [
+    20,
+    24,
+    15
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    12,
+    4,
+    0,
+    2,
+    11
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    20,
+    4,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    21,
+    4,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    22,
+    4,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    23,
+    4,
+    180
+   ],
+   [
+    "popSpikes",
+    "State=Idle",
+    24,
+    4,
+    180
+   ],
+   [
+    "zone",
+    "Kind=Gravity",
+    34,
+    4,
+    0,
+    2,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    17,
+    4.6
+   ],
+   [
+    28,
+    4.6
+   ],
+   [
+    8,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   37,
+   15
+  ],
+  "traps": [
+   {
+    "type": "icicle_flip",
+    "name": "UPSIDE-DOWN ICICLES",
+    "desc": "walk the ceiling to skip the floor spikes. the icicles pop into your new floor",
+    "zone": [
+     20,
+     4,
+     5,
+     2
+    ],
+    "ghosts": [
+     [
+      "popSpikes",
+      "State=Active",
+      20,
+      4,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      21,
+      4,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      22,
+      4,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      23,
+      4,
+      180
+     ],
+     [
+      "popSpikes",
+      "State=Active",
+      24,
+      4,
+      180
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": 43,
+  "world": "frost",
+  "ice": true,
+  "door": "DOOR 8 \u00b7 GRAVITY",
+  "num": "4-10",
+  "kicker": "DOOR 8 \u00b7 GRAVITY \u00b7 5/5",
+  "title": "GRAVITY CLOCK",
+  "hint": "tick. tock. flip.",
+  "blocks": [
+   [
+    0,
+    39,
+    15,
+    22
+   ]
+  ],
+  "ceil": [
+   [
+    0,
+    39,
+    0,
+    3
+   ]
+  ],
+  "spikes": [
+   [
+    10,
+    12,
+    15
+   ],
+   [
+    26,
+    28,
+    15
+   ]
+  ],
+  "spikesDown": [
+   [
+    17,
+    19,
+    4
+   ],
+   [
+    31,
+    33,
+    4
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    4,
+    4,
+    0,
+    32,
+    11
+   ]
+  ],
+  "pickups": [
+   [
+    18,
+    13
+   ],
+   [
+    11,
+    5
+   ],
+   [
+    27,
+    5
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   37,
+   15
+  ],
+  "traps": [
+   {
+    "type": "gravity_timer",
+    "name": "GRAVITY CLOCK",
+    "desc": "gravity flips by itself every 2 seconds. plan where you land",
+    "zone": [
+     4,
+     4,
+     32,
+     11
+    ],
+    "params": {
+     "interval": 2
+    }
+   }
+  ]
+ },
+ {
+  "index": 44,
+  "world": "frost",
+  "ice": true,
+  "door": "hell_gate",
+  "num": "4-11",
+  "cols": 80,
+  "hell": true,
+  "camera": "horizontal",
+  "kicker": "HELL GATE \u00b7 WORLD 4",
+  "title": "WHITEOUT",
+  "hint": "ice, mirrors, gravity. the full forecast.",
+  "blocks": [
+   [
+    0,
+    12,
+    15,
+    22
+   ],
+   [
+    20,
+    32,
+    15,
+    22
+   ],
+   [
+    46,
+    79,
+    15,
+    22
+   ]
+  ],
+  "spikes": [
+   [
+    13,
+    19,
+    22
+   ],
+   [
+    33,
+    45,
+    22
+   ],
+   [
+    58,
+    60,
+    15
+   ]
+  ],
+  "ceil": [
+   [
+    14,
+    47,
+    0,
+    3
+   ],
+   [
+    66,
+    72,
+    0,
+    3
+   ]
+  ],
+  "props": [
+   [
+    "zone",
+    "Kind=Gravity",
+    13,
+    4,
+    0,
+    2,
+    11
+   ],
+   [
+    "zone",
+    "Kind=Gravity",
+    44,
+    4,
+    0,
+    2,
+    11
+   ],
+   [
+    "zone",
+    "Kind=Mirror",
+    52,
+    7,
+    0,
+    12,
+    8
+   ],
+   [
+    "slab",
+    "State=Idle",
+    68,
+    4
+   ]
+  ],
+  "checkpoints": [
+   [
+    22,
+    15
+   ],
+   [
+    48,
+    15
+   ]
+  ],
+  "pickups": [
+   [
+    30,
+    4.6
+   ],
+   [
+    59,
+    12
+   ],
+   [
+    69.5,
+    13
+   ]
+  ],
+  "player": [
+   2,
+   15
+  ],
+  "goal": [
+   76,
+   15
+  ],
+  "traps": [
+   {
+    "type": "gravity_zone",
+    "name": "GRAVITY ZONE",
+    "desc": "fall up and walk the ceiling over both pits",
+    "zone": [
+     13,
+     4,
+     2,
+     11
+    ]
+   },
+   {
+    "type": "mirror_ice",
+    "name": "ICE MIRROR",
+    "desc": "mirror on ice over a spike strip",
+    "zone": [
+     52,
+     7,
+     12,
+     8
+    ]
+   },
+   {
+    "type": "falling_slab",
+    "name": "FALLING SLAB",
+    "desc": "last obstacle: the slab drops as you pass",
+    "zone": [
+     67,
+     5,
+     6,
+     10
+    ],
+    "arrow": [
+     69.5,
+     6.5,
+     69.5,
+     12
+    ],
+    "ghosts": [
+     [
+      "slab",
+      "State=Active",
+      68,
+      13
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "index": "?",
+  "world": "void",
+  "door": "secret",
+  "num": "?",
+  "title": "UP IS A BAD IDEA",
+  "hint": "gravity has been reversed",
+  "flipped": true,
+  "ceil": [
+   [
+    0,
+    12,
+    0,
+    6
+   ],
+   [
+    16,
+    27,
+    0,
+    5
+   ],
+   [
+    31,
+    39,
+    0,
+    7
+   ]
+  ],
+  "spikesDown": [
+   [
+    19,
+    21,
+    6
+   ]
+  ],
+  "ceilPlat": [
+   [
+    13,
+    15,
+    9
+   ],
+   [
+    28,
+    30,
+    9
+   ]
+  ],
+  "floorSpikes": true,
+  "pickups": [
+   [
+    14,
+    10.7
+   ],
+   [
+    29,
+    10.7
+   ],
+   [
+    22,
+    8
+   ]
+  ],
+  "goal": [
+   36,
+   8
+  ],
+  "player": [
+   3,
+   7
+  ],
+  "trap": {
+   "type": "gravity_flip",
+   "name": "GRAVITY FLIP",
+   "desc": "this zone flips gravity back mid-jump",
+   "zone": [
+    17,
+    7,
+    9,
+    5
+   ],
+   "arrow": [
+    21.5,
+    8,
+    21.5,
+    11.5
+   ]
+  }
  }
 ];
+

@@ -1,61 +1,65 @@
 // World map / level select — world tabs (Dusk/Ember/Toxic/Frost/Void) over a
-// winding dotted path of up to 11 level nodes, each tab drawn in its own
-// world's palette. Keys: arrows choose, SPACE plays, TAB switches world.
+// single dotted row of up to 11 level nodes, grouped under "DOOR 1 · <name>"
+// / "DOOR 2 · <name>" / "HELL GATE" labels (see the "Level select / Dusk"
+// Figma frame). Each tab is drawn in its own world's palette. Keys: arrows
+// choose, SPACE plays, TAB switches world.
 
 import { W, H } from './config.js';
-import { LEVELS, BONUS_LEVELS, levelsInWorld, worldMeta } from './levels.js';
+import { LEVELS, levelsInWorld, worldMeta } from './levels.js';
 import { getTheme } from './theme.js';
 import { meta } from './state.js';
-import { gotoLevel, gotoBonusLevel } from './world.js';
+import { gotoLevel } from './world.js';
 import {
-  isUnlocked, isCleared, shardsFor, totalShards, isVoidUnlocked, SHARDS_TO_UNLOCK_VOID,
-  isWorldCleared, isBonusCleared, bonusShardsFor, formatBest
+  isUnlocked, isCleared, shardsFor, totalShards, isVoidUnlocked, SHARDS_TO_UNLOCK_VOID, formatBest
 } from './progress.js';
 
-const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'void', 'bonus'];
+const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'void'];
 
 function worldLevels(worldId) {
-  return worldId === 'bonus' ? BONUS_LEVELS : levelsInWorld(worldId);
+  return levelsInWorld(worldId);
 }
 
-/** Tab subtitle, e.g. "LEVELS 1-11" / "132 SHARDS" / "2 STAGES" (see the
- * "Level select / Dusk" Figma frame's World tabs group). */
+/** Tab subtitle, e.g. "LEVELS 1-11" / "132 SHARDS". */
 function tabSubtitle(worldId) {
   if (worldId === 'void') return `${SHARDS_TO_UNLOCK_VOID} SHARDS`;
   const levels = worldLevels(worldId);
   if (!levels.length) return '';
-  if (worldId === 'bonus') return `${levels.length} STAGES`;
   return `LEVELS ${levels[0].i + 1}-${levels[levels.length - 1].i + 1}`;
 }
 
 function worldUnlocked(worldId) {
   if (worldId === 'void') return isVoidUnlocked();
-  if (worldId === 'bonus') return isWorldCleared('dusk');
   return true;
 }
 
-/** A few lvl.* lookups differ for bonus stages (keyed by id, not a LEVELS index). */
-function lvlUnlocked(lvl) { return lvl.bonus ? true : isUnlocked(lvl.i); }
-function lvlCleared(lvl) { return lvl.bonus ? isBonusCleared(lvl.id) : isCleared(lvl.i); }
-function lvlShards(lvl) { return lvl.bonus ? bonusShardsFor(lvl.id) : shardsFor(lvl.i); }
-function lvlKey(lvl) { return lvl.bonus ? lvl.id : lvl.i; }
+function lvlUnlocked(lvl) { return isUnlocked(lvl.i); }
+function lvlCleared(lvl) { return isCleared(lvl.i); }
+function lvlShards(lvl) { return shardsFor(lvl.i); }
 
-/** Snake path positions inside the board. */
+/** Clusters consecutive levels sharing the same `door` value into labeled
+ * groups ("DOOR 1 · THE FLOOR" / "DOOR 2 · THE DOOR" / "HELL GATE"), so the
+ * row can show a caption over each 5/5/1 cluster without hardcoding counts. */
+function doorGroups(levels) {
+  const groups = [];
+  levels.forEach((lvl, i) => {
+    const key = lvl.door || '';
+    const label = key === 'hell_gate' ? 'HELL GATE' : key;
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.end = i;
+    else groups.push({ key, label, start: i, end: i });
+  });
+  return groups.filter(g => g.label);
+}
+
+/** One row of nodes, left to right, with a gentle wave for visual interest. */
 function nodePositions(count) {
   const pts = [];
-  const cols = count <= 1 ? 1 : Math.min(7, count);
-  const rows = Math.ceil(count / cols);
-  const padX = 70;
-  const padY = 60;
+  if (count <= 1) { pts.push({ x: W / 2, y: H * 0.5, i: 0 }); return pts; }
+  const padX = 80;
   const usableW = W - padX * 2;
-  const usableH = 320;
   for (let i = 0; i < count; i++) {
-    const row = Math.floor(i / cols);
-    const colInRow = i % cols;
-    const goingRight = row % 2 === 0;
-    const col = goingRight ? colInRow : (cols - 1 - colInRow);
-    const x = count <= 1 ? W / 2 : padX + (col + 0.5) * (usableW / cols);
-    const y = padY + (row + 0.5) * (usableH / Math.max(1, rows)) + Math.sin(i * 0.7) * 8;
+    const x = padX + (i / (count - 1)) * usableW;
+    const y = H * 0.5 + Math.sin(i * 0.9) * 16;
     pts.push({ x, y, i });
   }
   return pts;
@@ -63,7 +67,7 @@ function nodePositions(count) {
 
 let worldIdx = 0;
 let selected = 0;
-let root = null, tabsEl = null, pathEl = null, glowEl = null, nodesEl = null, cursorEl = null, hintEl = null;
+let root = null, tabsEl = null, pathEl = null, glowEl = null, nodesEl = null, groupsEl = null, cursorEl = null, hintEl = null;
 let bestEl = null, shardsEl = null, nameEl = null;
 
 export function getSelected() {
@@ -91,7 +95,7 @@ function pathD(pts) {
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
     const mx = (a.x + b.x) / 2;
-    const my = (a.y + b.y) / 2 + (i % 2 ? 18 : -18);
+    const my = (a.y + b.y) / 2 + (i % 2 ? 14 : -14);
     d += ` Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   }
   return d;
@@ -113,7 +117,7 @@ function renderTabs() {
     const label = document.createElement('span');
     label.className = 'map-tab-name';
     label.textContent = id === 'void' ? (unlocked ? '? VOID' : `? ${totalShards()}/${SHARDS_TO_UNLOCK_VOID}`)
-      : id === 'bonus' ? 'BONUS' : `${i + 1} ${wm.name || id}`;
+      : `${i + 1} ${wm.name || id}`;
     btn.appendChild(label);
     const sub = document.createElement('span');
     sub.className = 'map-tab-sub';
@@ -129,10 +133,25 @@ function renderTabs() {
   });
 }
 
+function renderGroups(levels, pts) {
+  if (!groupsEl) return;
+  groupsEl.innerHTML = '';
+  doorGroups(levels).forEach(g => {
+    const a = pts[g.start], b = pts[g.end];
+    if (!a || !b) return;
+    const cx = (a.x + b.x) / 2;
+    const span = document.createElement('span');
+    span.className = 'map-group-label' + (g.key === 'hell_gate' ? ' is-hell' : '');
+    span.textContent = g.label;
+    span.style.left = ((cx / W) * 100) + '%';
+    groupsEl.appendChild(span);
+  });
+}
+
 function renderNodes() {
   const worldId = WORLD_IDS[worldIdx];
   const levels = worldLevels(worldId);
-  const th = getTheme(worldId === 'bonus' ? 'dusk' : worldId);
+  const th = getTheme(worldId);
   root.style.setProperty('--world-sky', th['bg/sky']);
   root.style.setProperty('--world-far', th['bg/far']);
   root.style.setProperty('--world-edge', th['terrain/edge']);
@@ -146,12 +165,13 @@ function renderNodes() {
   const d = pathD(pts);
   pathEl.setAttribute('d', d);
   glowEl.setAttribute('d', d);
+  renderGroups(levels, pts);
   nodesEl.innerHTML = '';
   pts.forEach(p => {
     const lvl = levels[p.i];
     const unlocked = lvlUnlocked(lvl);
     const cleared = lvlCleared(lvl);
-    const isCurrent = lvl.bonus ? meta.bonusId === lvl.id : (!meta.bonusId && lvl.i === meta.levelIndex);
+    const isCurrent = lvl.i === meta.levelIndex;
     const isBoss = !!lvl.boss;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -170,7 +190,6 @@ function renderNodes() {
     const face = document.createElement('span');
     face.className = 'map-node-face';
     if (isBoss) face.innerHTML = '<span class="map-boss-mark">!</span>';
-    else if (lvl.bonus) face.textContent = lvl.num.replace('-', '');
     else face.textContent = lvl.secret ? '?' : String(lvl.num.split('-')[1] || lvl.i + 1);
     btn.appendChild(face);
 
@@ -240,18 +259,13 @@ export function showMap(preferGlobalIndex) {
   root.setAttribute('aria-hidden', 'false');
   document.getElementById('wrap')?.classList.add('on-map');
 
-  if (preferGlobalIndex === 'bonus') {
-    worldIdx = WORLD_IDS.indexOf('bonus');
-    selected = clampSelect('bonus', 0);
-  } else {
-    const target = preferGlobalIndex != null ? preferGlobalIndex : meta.levelIndex;
-    const lvl = LEVELS[target];
-    if (lvl) {
-      worldIdx = Math.max(0, WORLD_IDS.indexOf(lvl.world));
-      const levels = worldLevels(lvl.world);
-      const pos = levels.findIndex(l => l.i === target);
-      selected = pos >= 0 ? pos : 0;
-    }
+  const target = preferGlobalIndex != null ? preferGlobalIndex : meta.levelIndex;
+  const lvl = LEVELS[target];
+  if (lvl) {
+    worldIdx = Math.max(0, WORLD_IDS.indexOf(lvl.world));
+    const levels = worldLevels(lvl.world);
+    const pos = levels.findIndex(l => l.i === target);
+    selected = pos >= 0 ? pos : 0;
   }
   renderTabs();
   renderNodes();
@@ -268,8 +282,7 @@ export function enterSelected() {
   const lvl = getSelected();
   if (!lvl || !lvlUnlocked(lvl)) return;
   hideMap();
-  if (lvl.bonus) gotoBonusLevel(lvl.id);
-  else gotoLevel(lvl.i);
+  gotoLevel(lvl.i);
 }
 
 export function moveSelect(dir) {
@@ -295,6 +308,7 @@ export function initMap() {
   pathEl = document.getElementById('map-path-line');
   glowEl = document.getElementById('map-path-glow');
   nodesEl = document.getElementById('map-nodes');
+  groupsEl = document.getElementById('map-groups');
   cursorEl = document.getElementById('map-cursor');
   hintEl = document.getElementById('map-hint');
   bestEl = document.getElementById('map-best');
@@ -302,6 +316,4 @@ export function initMap() {
   nameEl = document.getElementById('map-level-name');
 
   document.getElementById('map-to-game')?.addEventListener('click', enterSelected);
-
-  showMap(0);
 }

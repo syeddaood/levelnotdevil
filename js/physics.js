@@ -4,10 +4,10 @@
 import { W, H, G, JUMP, SPEED, PW, PH, TILE, SPIKE_H, TRAP_NEAR, TRAP_FAR_MUL, VANISH_ANIM_FRAMES, DOOR_H, PHYS_FPS } from './config.js';
 import { meta, player, world, keys, hooks } from './state.js';
 import { die } from './effects.js';
+import { rectsHit } from './tileUtil.js';
+import { watchForStuckPlayer } from './trapSafety.js';
 
-export function rectsHit(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
+export { rectsHit };
 
 export function activeSolids() {
   const list = world.solids.filter(s => s.active !== false && !s.decoy);
@@ -491,7 +491,7 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
   const wantJump = keys['ArrowUp'] || keys['w'] || keys[' '];
   player.jumpBuf = (wantJump && !player.jumpHeld) ? 7 : Math.max(0, player.jumpBuf - f);
   player.jumpHeld = wantJump;
-  if (player.jumpBuf > 0 && player.coyote > 0) {
+  if ((player.jumpBuf > 0 && player.coyote > 0) || (world.forcedJumpZone && player.onGround)) {
     player.vy = JUMP * gSign; player.onGround = false; player.coyote = 0; player.jumpBuf = 0;
     player.springArc = false;
     tryArmJumpFlee();
@@ -765,8 +765,59 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
 
   // --- liquid pools (lava/acid/water): instant death on contact ---
   for (const p of world.pools) {
-    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, p)) { die(); break; }
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, p)) { die(p); break; }
   }
+
+  // --- rule zones (ambient, from level.props): Mirror/Gravity/Forced-jump/
+  // Freeze. Several traps' whole effect IS one of these zones (no extra
+  // code needed); a few add a specific twist on top (see traps.js). ---
+  {
+    const prZone = { x: player.x, y: player.y, w: PW, h: PH };
+    let anyMirror = false, insideMirror = false;
+    let anyGravity = false, insideGravity = false;
+    let insideForced = false;
+    let anyFreeze = false, insideFreeze = false, freezeZone = null;
+    world.props.forEach(p => {
+      if (p.component !== 'zone' || p.hidden) return;
+      const inside = rectsHit(prZone, p);
+      if (p.variant === 'Kind=Mirror') { anyMirror = true; insideMirror = insideMirror || inside; }
+      else if (p.variant === 'Kind=Gravity') { anyGravity = true; insideGravity = insideGravity || inside; }
+      else if (p.variant === 'Kind=Forced jump') { if (inside) insideForced = true; }
+      else if (p.variant === 'Kind=Freeze') { anyFreeze = true; if (inside) { insideFreeze = true; freezeZone = p; } }
+    });
+    if (anyMirror) world.ctrlInvert = insideMirror;
+    if (anyGravity) {
+      // Edge-triggered, not "while inside" — so a self-toggling trap
+      // (gravity_timer) can flip repeatedly without this fighting it back
+      // every frame the player is still inside the same zone.
+      if (insideGravity && !world.insideGravityZone) world.grav = -1;
+      else if (!insideGravity && world.insideGravityZone) world.grav = 1;
+      world.insideGravityZone = insideGravity;
+    }
+    world.forcedJumpZone = insideForced;
+    if (anyFreeze) {
+      if (insideFreeze && player.onGround && Math.abs(player.vx) < 0.2) {
+        world.freezeStillT += f;
+        if (world.freezeStillT > 60) die(freezeZone);
+      } else {
+        world.freezeStillT = 0;
+      }
+    }
+  }
+
+  // --- portals (ambient, from level.props): entering an "In" teleports to
+  // its paired "Out"/"Bad out", keeping velocity (brief: shared mechanic). ---
+  world.props.forEach(p => {
+    if (p.component !== 'portal' || p.variant !== 'Kind=In' || !p.pairTo) return;
+    const inside = rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, p);
+    if (inside && !p._inside) {
+      const target = p.pairTo;
+      player.x = target.x + target.w / 2 - PW / 2;
+      player.y = target.y + target.h / 2 - PH / 2;
+      meta.shake = Math.max(meta.shake, 4);
+    }
+    p._inside = inside;
+  });
 
   // --- checkpoints: respawn at the most recently touched flag ---
   world.checkpoints.forEach(c => {
@@ -912,6 +963,8 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
       if (d.timer >= d.cooldown) { d.state = 'idle'; d.y = d.restY; d.vy = 0; }
     }
   });
+
+  watchForStuckPlayer(f);
 
   if (updateTurretsAndBullets()) return;
 }

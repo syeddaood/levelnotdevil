@@ -11,17 +11,17 @@ export const SHARDS_TO_UNLOCK_VOID = 132;
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { unlocked: 0, cleared: [], shardsByLevel: {}, bonusCleared: [], bonusShards: {} };
+    if (!raw) return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0 };
     const data = JSON.parse(raw);
     return {
       unlocked: Math.max(0, Math.min(NUM_LEVELS - 1, data.unlocked | 0)),
       cleared: Array.isArray(data.cleared) ? data.cleared.map(Number).filter(n => n >= 0) : [],
       shardsByLevel: (data.shardsByLevel && typeof data.shardsByLevel === 'object') ? data.shardsByLevel : {},
-      bonusCleared: Array.isArray(data.bonusCleared) ? data.bonusCleared : [],
-      bonusShards: (data.bonusShards && typeof data.bonusShards === 'object') ? data.bonusShards : {}
+      introSeen: !!data.introSeen,
+      totalDeaths: Math.max(0, data.totalDeaths | 0)
     };
   } catch {
-    return { unlocked: 0, cleared: [], shardsByLevel: {}, bonusCleared: [], bonusShards: {} };
+    return { unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0 };
   }
 }
 
@@ -62,7 +62,7 @@ export function unlockThrough(i) {
   }
 }
 
-/** Unlock every level (and the bonus tab) on the world map, for playtesting. */
+/** Unlock every level on the world map, for playtesting. */
 export function unlockAll() {
   progress.unlocked = NUM_LEVELS - 1;
   progress.shardsByLevel = {};
@@ -89,28 +89,60 @@ export function addShards(i, count) {
   }
 }
 
-export function isWorldCleared(worldId) {
-  return LEVELS.filter(l => l.world === worldId).every(l => isCleared(l.i));
-}
-
-export function isBonusCleared(id) {
-  return progress.bonusCleared.includes(id);
-}
-
-export function bonusShardsFor(id) {
-  return progress.bonusShards[id] | 0;
-}
-
-export function markBonusCleared(id, shardCount) {
-  if (!progress.bonusCleared.includes(id)) progress.bonusCleared.push(id);
-  const n = Math.max(0, Math.min(3, shardCount | 0));
-  if (n > bonusShardsFor(id)) progress.bonusShards[id] = n;
-  save(progress);
-}
-
 export function formatBest() {
   // Placeholder slot matching map chrome; deaths are tracked in meta.
   return '--:--';
+}
+
+/** First launch only: the intro cutscene plays once, then title screen
+ * takes over as the "returning players skip straight here" gateway. */
+export function hasSeenIntro() {
+  return progress.introSeen;
+}
+
+export function markIntroSeen() {
+  if (!progress.introSeen) {
+    progress.introSeen = true;
+    save(progress);
+  }
+}
+
+/** All-time death count across every level, for the title screen footer. */
+export function totalDeaths() {
+  return progress.totalDeaths;
+}
+
+export function recordDeath() {
+  progress.totalDeaths++;
+  save(progress);
+}
+
+/** Where the title screen's PLAY button resumes: the furthest unlocked
+ * level, same position the map would land on by default. */
+export function continueIndex() {
+  return progress.unlocked;
+}
+
+/** Title screen's Settings panel: a full wipe back to a brand-new save,
+ * including the intro (it plays again next load, same as a first visit). */
+export function resetProgress() {
+  progress.unlocked = 0;
+  progress.cleared = [];
+  progress.shardsByLevel = {};
+  progress.introSeen = false;
+  progress.totalDeaths = 0;
+  save(progress);
+}
+
+if (typeof window !== 'undefined') {
+  // Dev console helper — see window.gotoLevel / window.unlockAll for the
+  // same pattern. Replays the intro on the next load without touching any
+  // other saved progress.
+  window.replayIntro = function replayIntro() {
+    progress.introSeen = false;
+    save(progress);
+    location.reload();
+  };
 }
 
 if (typeof window !== 'undefined') {

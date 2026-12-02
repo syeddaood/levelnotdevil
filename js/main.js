@@ -5,12 +5,15 @@ import { LEVELS } from './levels.js';
 import { meta, player, world, hooks } from './state.js';
 import { resetPlayer, advanceStage } from './world.js';
 import { updatePlayer } from './physics.js';
-import { updateEffects } from './effects.js';
+import { updateEffects, die } from './effects.js';
 import { draw } from './render.js';
 import { initInput } from './input.js';
-import { el, showMsg, hideMsg, updateBonusHud } from './ui.js';
+import { el, showMsg, hideMsg, updateScrollHud } from './ui.js';
 import { rectsHit } from './physics.js';
 import { initMap, isMapOpen, showMap } from './map.js';
+import { isIntroActive, startIntro, updateIntro, drawIntro } from './intro.js';
+import { initTitleScreen, showTitleScreen, updateTitleScreen } from './titleScreen.js';
+import { hasSeenIntro } from './progress.js';
 
 // hooks used by effects.js (avoids circular imports)
 hooks.startPoint = () => meta.checkpoint || world.spawn;
@@ -29,7 +32,7 @@ function finishPortalTransit() {
   }
   meta.state = 'next'; meta.vanishT = 0;
   const lvl = LEVELS[meta.levelIndex];
-  showMsg((lvl.boss ? 'BOSS · ' : '') + 'LEVEL ' + lvl.num, 1200);
+  showMsg((lvl.boss ? 'HELL GATE · ' : '') + 'LEVEL ' + lvl.num, 1200);
 }
 
 function startDoorClose() {
@@ -68,14 +71,13 @@ function atDoorCenter(portal) {
 }
 
 function checkPortal() {
-  if (world.fakePortal) {
-    const hitFake = rectsHit(
-      { x: player.x, y: player.y, w: PW, h: PH }, world.fakePortal);
-    if (hitFake && !world.fakePortal.inside) {
-      showMsg('FAKE DOOR!', 800);
-    }
-    world.fakePortal.inside = hitFake;
-  }
+  const pr = { x: player.x, y: player.y, w: PW, h: PH };
+  (world.fakePortals || []).forEach(fp => {
+    const hit = rectsHit(pr, fp);
+    if (hit && !fp.inside) die({ x: fp.x, y: fp.y, w: fp.w, h: fp.h });
+    fp.inside = hit;
+  });
+  if (player.dead) return;
 
   if (!world.portal || world.portal.hidden || world.portal.active === false) return;
   if (world.portal.closing || world.portal.gone) return;
@@ -88,13 +90,16 @@ function checkPortal() {
     showMsg('HA! ALMOST.', 900);
     return;
   }
+  // A door that isn't the real exit yet (door_warp): consumes this touch
+  // instead of completing the level, once.
+  if (world.portal.onEnter && world.portal.onEnter()) return;
 
   startDoorClose();
 }
 
 function update(dt) {
   // World map is the gateway — pause gameplay while it's open
-  if (isMapOpen() || meta.state === 'map') return;
+  if (isMapOpen() || meta.state === 'map' || meta.state === 'title' || meta.state === 'intro') return;
 
   if (meta.msgTimer > 0) { meta.msgTimer -= 16; if (meta.msgTimer <= 0) hideMsg(); }
   if (meta.shake > 0) meta.shake *= 0.85;
@@ -121,17 +126,31 @@ function update(dt) {
   meta.playT++;
   updatePlayer(onMoverActivate, dt);
   if (meta.state === 'play' && !player.dead) checkPortal();
-  updateBonusHud();
+  updateScrollHud();
 }
 
 function fit() {
   // #wrap is always locked to a 16:9 box in CSS (see style.css), sized to
   // fill the viewport — so the canvas just needs to fill #wrap exactly,
   // at any screen size, and the layout looks identical just rescaled.
+  //
+  // In the fullscreen shell (post-PLAY/LEVELS), the goal is edge-to-edge
+  // coverage on every screen, not a letterboxed preview — so this scales to
+  // COVER (the larger of the two ratios) instead of CONTAIN, and #wrap/
+  // #map-screen/#title-screen all clip + center the overflow (see their own
+  // `overflow: hidden; margin: auto;` in style.css).
+  //
+  // Only on landscape-or-wider screens, though: this game's world is a fixed
+  // 960-wide, non-scrolling frame, so covering a tall portrait screen would
+  // crop most of that width away — centered on the middle of the level, not
+  // on the player — hiding the player/goal/hazards entirely rather than just
+  // trimming a margin. Portrait still gets the safe letterboxed fit.
   const wrap = document.getElementById('wrap');
   const aw = wrap ? wrap.clientWidth : innerWidth;
   const ah = wrap ? wrap.clientHeight : innerHeight;
-  const s = Math.min(aw / W, ah / H);
+  const isFullscreen = document.getElementById('shell')?.classList.contains('fullscreen-game');
+  const canCover = isFullscreen && aw >= ah;
+  const s = canCover ? Math.max(aw / W, ah / H) : Math.min(aw / W, ah / H);
   const w = Math.max(1, Math.floor(W * s));
   const h = Math.max(1, Math.floor(H * s));
   el.cv.style.width = w + 'px';
@@ -146,6 +165,7 @@ function fit() {
 function boot() {
   initInput();
   initMap();
+  initTitleScreen();
   addEventListener('resize', fit);
   fit();
   // Do not resetPlayer here — map is the gateway; enterSelected() starts play.
@@ -156,9 +176,27 @@ function boot() {
     lastT = now;
     if (dt < 0) dt = 0;
     if (dt > PHYS_DT_MAX) dt = PHYS_DT_MAX;
+
+    if (isIntroActive()) {
+      updateIntro(dt);
+      drawIntro();
+      requestAnimationFrame(loop);
+      return;
+    }
+    if (meta.state === 'title') {
+      updateTitleScreen(dt);
+      requestAnimationFrame(loop);
+      return;
+    }
+
     update(dt);
     if (!isMapOpen() && meta.state !== 'map') draw();
     requestAnimationFrame(loop);
   });
+
+  // First launch only: the intro plays once, then every later visit (and
+  // the end of the intro itself) lands on the title screen.
+  if (hasSeenIntro()) showTitleScreen();
+  else startIntro();
 }
 boot();

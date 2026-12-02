@@ -39,3 +39,23 @@ export function tileXY(pt) {
 export function tileOrb([x, y, sizePx]) {
   return { x: x * TILE, y: y * TILE, r: (sizePx * SCALE) / 2 };
 }
+
+/** A `props`/`ghosts` entry [component, variant, x, y, rotation?, w?, h?] (tile
+ * units) -> {x, y, w, h, rotation} in game px. w/h default to the component's
+ * own size (looked up by the caller) when the entry doesn't carry them (only
+ * resizable rule zones do). */
+export function tileProp([, , x, y, rotation, w, h]) {
+  return {
+    x: x * TILE, y: y * TILE,
+    w: w != null ? w * TILE : null,
+    h: h != null ? h * TILE : null,
+    rotation: rotation || 0
+  };
+}
+
+/** Axis-aligned overlap test shared by physics and the trap-safety helpers.
+ * Lives here (not physics.js) so modules on either side of that import can
+ * both use it without an import cycle. */
+export function rectsHit(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}

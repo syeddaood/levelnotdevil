@@ -4,8 +4,8 @@
 // (world.js builds traps via traps.js; traps.js never imports world.js).
 
 import { world } from './state.js';
-import { SPIKE_H, TRAP_NEAR } from './config.js';
-import { tileRect } from './tileUtil.js';
+import { SPIKE_H, TRAP_NEAR, DOOR_W, DOOR_H, TILE } from './config.js';
+import { tileRect, tilePoint } from './tileUtil.js';
 
 export function addSolid(x, y, w, h, extra) {
   const s = {
@@ -65,4 +65,21 @@ export function addOrb(x, y, r, extra) {
 /** A hidden/"ghost" solid block that only becomes solid once armed. */
 export function addGhostBlock(x, y, w, h, extra) {
   return addSolid(x, y, w, h, { hidden: true, active: false, ...extra });
+}
+
+/** The exit door's shape at a given tile position (goalKind: normal | flipped).
+ * Used both for the level's own `goal` and by traps that create or relocate
+ * the door at runtime (door_drop, climbing_door, runaway_door_back, ...). */
+export function makePortal(c, row, { flipped = false } = {}) {
+  const p = tilePoint(c, row);
+  const ox = Math.max(0, (TILE - DOOR_W) / 2);
+  const side = flipped ? 'bottom' : 'top';
+  return {
+    x: p.x + ox,
+    y: side === 'bottom' ? p.y : p.y - DOOR_H,
+    w: DOOR_W, h: DOOR_H, hue: 0,
+    side, needFlips: 0, hidden: false, active: true,
+    closing: false, shutter: 0, gone: false,
+    sinking: false, sinkSpeed: 0, sinkKillY: 0, ox
+  };
 }

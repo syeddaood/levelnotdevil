@@ -2,7 +2,7 @@
 
 import { meta, player, world } from './state.js';
 import { currentLevel } from './levels.js';
-import { shardsFor, bonusShardsFor } from './progress.js';
+import { shardsFor } from './progress.js';
 
 export const el = {
   cv: document.getElementById('cv'),
@@ -38,7 +38,7 @@ export function syncHud() {
   el.lvl.textContent = lvl.secret ? '?' : lvl.num;
   if (el.shards) {
     const taken = (world.shards || []).filter(s => s.taken).length;
-    const banked = meta.bonusId ? bonusShardsFor(meta.bonusId) : shardsFor(meta.levelIndex);
+    const banked = shardsFor(meta.levelIndex);
     el.shards.textContent = Math.max(taken, banked) + '/3';
   }
   if (el.hud) {
@@ -57,8 +57,8 @@ export function syncHud() {
   if (el.heightMeter) el.heightMeter.classList.toggle('is-on', world.cameraMode === 'v');
 }
 
-/** Per-frame bonus-stage HUD bits: the 4-screen progress bar and the height meter/readout. */
-export function updateBonusHud() {
+/** Per-frame HUD bits for scrolling Hell Gate stages: the 4-screen progress bar and the height meter/readout. */
+export function updateScrollHud() {
   if (world.cameraMode === 'h' && el.progressSegs.length) {
     const screenW = 960; // same screen size every level is authored at
     el.progressSegs.forEach((seg, i) => {
