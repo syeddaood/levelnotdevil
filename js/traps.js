@@ -1181,17 +1181,22 @@ registerTrap('clone_mirror', (level, def) => {
 // flicker itself uses random alpha/jitter for flavor only — never the
 // actual solid/gone state, which is a fixed schedule.
 registerTrap('glitch_tiles', (level, def) => {
+  // Same zone convention as the fakeFloor family: the zone sits one tile
+  // above the actual floor row, and carveFloor() finds/removes the ambient
+  // blocks-derived solid spanning it — so this drops into any level's
+  // existing floor without the level data needing a pre-cut gap.
   const zone = tileZone(def.zone);
+  const hole = carveFloor(zone);
   const p = def.params || {};
   const period = (p.interval || 2.0) * 60;
   const warnFrames = (p.warnSeconds != null ? p.warnSeconds : 0.2) * 60;
   const goneFrames = (p.goneSeconds != null ? p.goneSeconds : 0.4) * 60;
   const stagger = !!p.stagger;
-  const n = Math.max(1, Math.round(zone.w / TILE));
+  const n = Math.max(1, Math.round(hole.w / TILE));
   const tiles = [];
   for (let i = 0; i < n; i++) {
-    const x = zone.x + i * TILE;
-    tiles.push({ x, solid: addSolid(x, zone.y, TILE, zone.h, {}), phase: stagger ? Math.round((i * period) / n) : 0, warning: false });
+    const x = hole.x + i * TILE;
+    tiles.push({ x, solid: addSolid(x, hole.y, TILE, hole.h, {}), phase: stagger ? Math.round((i * period) / n) : 0, warning: false });
   }
   let t = 0;
   def._state = `cycling (${n} tiles)`;
@@ -1204,7 +1209,7 @@ registerTrap('glitch_tiles', (level, def) => {
         const warnStart = goneStart - warnFrames;
         const shouldBeSolid = cyc < goneStart;
         tl.warning = cyc >= warnStart && cyc < goneStart;
-        if (shouldBeSolid && !tl.solid) tl.solid = spawnSolidSafely(tl.x, zone.y, TILE, zone.h, {});
+        if (shouldBeSolid && !tl.solid) tl.solid = spawnSolidSafely(tl.x, hole.y, TILE, hole.h, {});
         if (!shouldBeSolid && tl.solid) { removeSolid(tl.solid); tl.solid = null; }
       });
       const gone = tiles.filter(tl => !tl.solid).length;
@@ -1216,7 +1221,7 @@ registerTrap('glitch_tiles', (level, def) => {
         ctx.save();
         ctx.globalAlpha = 0.3 + Math.random() * 0.4;
         ctx.fillStyle = th['actor/hazard'];
-        ctx.fillRect(tl.x + (Math.random() - 0.5) * 3, zone.y, TILE, zone.h);
+        ctx.fillRect(tl.x + (Math.random() - 0.5) * 3, hole.y, TILE, hole.h);
         ctx.restore();
       });
     }

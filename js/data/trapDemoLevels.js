@@ -127,12 +127,12 @@ export const TRAP_DEMO_LEVELS = [
     title: 'GLITCH TILES',
     hint: 'time the solid window.',
     world: 'frost',
-    blocks: [[0, 14, 18, 22], [25, 39, 18, 22]],
+    blocks: [[0, 39, 18, 22]],
     player: [2, 18],
     goal: [36, 18],
     traps: [{
       type: 'glitch_tiles',
-      zone: [15, 18, 10, 1],
+      zone: [15, 17, 10, 1],
       params: { interval: 2.0, warnSeconds: 0.2, goneSeconds: 0.4, stagger: false }
     }]
   },

@@ -315,6 +315,22 @@ export const LEVELS_DATA = [
       0
      ]
     ]
+   },
+   {
+    "type": "glitch_tiles",
+    "name": "GLITCH FLOOR",
+    "desc": "the floor flickers out on a timer. time your crossing",
+    "zone": [
+     18,
+     14,
+     6,
+     1
+    ],
+    "params": {
+     "interval": 2,
+     "warnSeconds": 0.25,
+     "goneSeconds": 0.45
+    }
    }
   ]
  },
@@ -1515,6 +1531,50 @@ export const LEVELS_DATA = [
       15
      ]
     }
+   },
+   {
+    "type": "wrong_button",
+    "name": "PICK A BUTTON",
+    "desc": "one of these is safe. the others are not",
+    "zone": [
+     16,
+     13,
+     4,
+     3
+    ],
+    "params": {
+     "buttons": [
+      [
+       17,
+       15
+      ],
+      [
+       18,
+       15
+      ],
+      [
+       19,
+       15
+      ]
+     ],
+     "correctIndex": 1
+    },
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      16,
+      15,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      20,
+      15,
+      0
+     ]
+    ]
    }
   ]
  },
@@ -3060,6 +3120,23 @@ export const LEVELS_DATA = [
       13.75
      ]
     ]
+   },
+   {
+    "type": "chasing_saw",
+    "name": "CHASING SAW",
+    "desc": "it wakes up once you are past the shard. keep moving - it is slower than you",
+    "zone": [
+     26,
+     10,
+     2,
+     5
+    ],
+    "params": {
+     "minX": 2,
+     "maxX": 36,
+     "row": 15,
+     "speed": 2
+    }
    }
   ]
  },
