@@ -1088,6 +1088,56 @@ export const LEVELS_DATA = [
     "params": {
      "stillSeconds": 1
     }
+   },
+   {
+    "type": "coin_bait",
+    "name": "COIN BAIT",
+    "desc": "coins sit in the open. grabbing the last one wakes something up under your feet",
+    "zone": [
+     7,
+     14,
+     3,
+     1
+    ],
+    "params": {
+     "coins": [
+      [
+       7,
+       14
+      ],
+      [
+       8,
+       14
+      ],
+      [
+       9,
+       14
+      ]
+     ]
+    },
+    "ghosts": [
+     [
+      "fakeFloor",
+      "State=Active",
+      7,
+      15,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      8,
+      15,
+      0
+     ],
+     [
+      "fakeFloor",
+      "State=Active",
+      9,
+      15,
+      0
+     ]
+    ]
    }
   ]
  },
@@ -1111,6 +1161,11 @@ export const LEVELS_DATA = [
    [
     20,
     21,
+    15
+   ],
+   [
+    38,
+    39,
     15
    ]
   ],
@@ -1175,6 +1230,17 @@ export const LEVELS_DATA = [
       15
      ]
     }
+   },
+   {
+    "type": "wall_wrap",
+    "name": "WALL WRAP",
+    "desc": "walk off the left edge and you wrap around - right onto something sharp on the other side",
+    "zone": [
+     0,
+     0,
+     1,
+     1
+    ]
    }
   ]
  },
@@ -1340,6 +1406,21 @@ export const LEVELS_DATA = [
      4,
      3
     ]
+   },
+   {
+    "type": "clone_mirror",
+    "name": "CLONE MIRROR",
+    "desc": "a mirror image of you walks the floor too. jump it like anything closing in on you",
+    "zone": [
+     11,
+     0,
+     1,
+     1
+    ],
+    "params": {
+     "axisX": 11,
+     "groundRow": 15
+    }
    }
   ]
  },
@@ -1967,6 +2048,26 @@ export const LEVELS_DATA = [
       0
      ]
     ]
+   },
+   {
+    "type": "homing_shot",
+    "name": "HOMING SHOT",
+    "desc": "it fires every couple seconds and curves toward you - but it is slower than you",
+    "zone": [
+     2,
+     5,
+     1,
+     1
+    ],
+    "origin": [
+     2,
+     5
+    ],
+    "params": {
+     "interval": 2.2,
+     "speed": 2.6,
+     "turnRate": 0.05
+    }
    }
   ]
  },
@@ -2071,6 +2172,30 @@ export const LEVELS_DATA = [
       0
      ]
     ]
+   },
+   {
+    "type": "size_button",
+    "name": "SIZE BUTTON",
+    "desc": "press it and the bonus platform above shrinks a moment later. the main floor never changes",
+    "zone": [
+     21,
+     14,
+     1,
+     1
+    ],
+    "params": {
+     "platform": [
+      26,
+      28,
+      11,
+      11
+     ],
+     "shrinkTo": [
+      26,
+      27
+     ],
+     "delaySeconds": 0.25
+    }
    }
   ]
  },
@@ -2873,6 +2998,12 @@ export const LEVELS_DATA = [
   "blocks": [
    [
     0,
+    25,
+    15,
+    22
+   ],
+   [
+    32,
     39,
     15,
     22
@@ -2941,6 +3072,21 @@ export const LEVELS_DATA = [
       13
      ]
     ]
+   },
+   {
+    "type": "failing_jetpack",
+    "name": "FAILING JETPACK",
+    "desc": "it lifts you across, then cuts out right on schedule. keep moving right",
+    "zone": [
+     23,
+     14,
+     1,
+     1
+    ],
+    "params": {
+     "fuelSeconds": 1.6,
+     "thrust": 0.9
+    }
    }
   ]
  },
