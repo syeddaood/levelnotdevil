@@ -18,7 +18,7 @@ import { player, world, meta } from './state.js';
 import { rectsHit } from './tileUtil.js';
 import { die } from './effects.js';
 import { showMsg } from './ui.js';
-import { tileRect, tileZone, tileXY, tileOrb } from './tileUtil.js';
+import { tileRect, tileZone, tileXY, tileOrb, tilePoint } from './tileUtil.js';
 import { addSolid, removeSolid, addSpikeRow, addOrb, makePortal } from './worldBuild.js';
 import { propAt, springProp } from './props.js';
 import { pushPlayerClearOf, spawnSolidSafely, stepSolidToward } from './trapSafety.js';
@@ -868,6 +868,389 @@ registerTrap('spiked_ceiling_drop', (level, def) => {
       hangers.forEach(sp => { sp.y += TILE * 2; });
       def._state = 'DROPPED 2 tiles';
       meta.shake = Math.max(meta.shake, 6);
+    }
+  };
+});
+
+// --------------------------------------------------- Part 3: new trap types --
+// Ten new Level-Devil-style mechanics, same architecture as everything above
+// (one idea per trap, a visible tell, always a way through, resets on every
+// rebuild since nothing here is stored outside this factory's own closure).
+// None of these appear in any of the 45 proven-solvable levels — each is
+// proven instead in its own small demo level (js/data/trapDemoLevels.js).
+
+// Door-1-style bait: coins sit in the open; taking the LAST one of the group
+// pops a hidden spike row right under where you were just standing. The tell
+// IS the coin cluster itself — after one death you know "a row of coins =
+// move the instant you grab the last one."
+registerTrap('coin_bait', (level, def) => {
+  const pts = (def.params && def.params.coins) || [];
+  const armDelay = ((def.params && def.params.armDelaySeconds) != null ? def.params.armDelaySeconds : 0.25) * 60;
+  const coins = pts.map(([c, row]) => {
+    const p = tilePoint(c, row);
+    return { x: p.x, y: p.y, taken: false, bob: Math.random() * 6.28 };
+  });
+  const { c0, c1, row, ceil } = spikesFromGhosts(def.ghosts);
+  const sp = popSpikesAt(c0, c1, row, ceil);
+  let armed = false, armT = 0;
+  def._state = `idle (0/${coins.length} taken)`;
+  return {
+    update(f) {
+      if (sp.popping) return;
+      if (armed) {
+        // Rule A4's reaction window: the spike doesn't pop the instant the
+        // last coin is grabbed — there's a short, fixed delay so whatever
+        // forward momentum you already had can carry you clear.
+        armT += f;
+        if (armT >= armDelay) { sp.popping = true; def._state = 'SPRUNG (all coins taken)'; }
+        return;
+      }
+      coins.forEach(c => {
+        if (c.taken) return;
+        c.bob += 0.09 * f;
+        const cx = c.x + TILE * 0.3, cy = c.y + Math.sin(c.bob) * 3 + TILE * 0.3;
+        const dx = (player.x + PW / 2) - cx, dy = (player.y + PH / 2) - cy;
+        if (dx * dx + dy * dy < (TILE * 0.4) * (TILE * 0.4)) c.taken = true;
+      });
+      const left = coins.filter(c => !c.taken).length;
+      if (coins.length && left === 0) { armed = true; def._state = 'ARMED (spike rising soon)'; }
+      else def._state = `idle (${coins.length - left}/${coins.length} taken)`;
+    },
+    draw(ctx, th) {
+      coins.forEach(c => {
+        if (c.taken) return;
+        ctx.fillStyle = th['actor/pickup'];
+        ctx.beginPath();
+        ctx.arc(c.x + TILE * 0.3, c.y + Math.sin(c.bob) * 3 + TILE * 0.3, TILE * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  };
+});
+
+// A parked saw blade that, once you cross its trigger zone, chases your x
+// position along a fixed track — always slower than the player's top speed,
+// so holding away from it always outruns it (rule A2). Visible at rest the
+// whole time, so there's no surprise about where it waits.
+registerTrap('chasing_saw', (level, def) => {
+  const zone = tileZone(def.zone);
+  const p = def.params || {};
+  const r = TILE * 0.42;
+  const minX = (p.minX != null ? p.minX : 0) * TILE;
+  const maxX = (p.maxX != null ? p.maxX : 39) * TILE;
+  const y = (p.row != null ? p.row : 18) * TILE - r * 2;
+  const speed = p.speed || 2.0; // px/frame — kept below SPEED (3.4) so it's always escapable
+  const saw = { x: minX, y, spin: 0 };
+  const enter = onEnter(zone);
+  let chasing = false;
+  def._state = 'idle (parked)';
+  return {
+    update(f) {
+      saw.spin += 0.25 * f;
+      if (!chasing) {
+        if (enter()) { chasing = true; def._state = 'CHASING'; }
+        return;
+      }
+      const targetX = Math.max(minX, Math.min(maxX, player.x + PW / 2 - r));
+      const dx = targetX - saw.x;
+      saw.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * f);
+      const box = { x: saw.x, y: saw.y, w: r * 2, h: r * 2 };
+      if (rectsHit(pr(), box)) die(box);
+    },
+    draw(ctx, th) {
+      ctx.save();
+      ctx.translate(saw.x + r, saw.y + r);
+      ctx.rotate(saw.spin);
+      ctx.fillStyle = th['actor/hazard'];
+      ctx.beginPath();
+      const teeth = 8;
+      for (let i = 0; i < teeth * 2; i++) {
+        const ang = (Math.PI * 2 * i) / (teeth * 2);
+        const rad = i % 2 === 0 ? r : r * 0.68;
+        ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+});
+
+// A turret that periodically fires a shot curving (capped turn rate) toward
+// wherever the player currently is. Shot speed is kept below the player's
+// top speed, so running away always beats it (rule A2); the turret body is
+// always visible as its own tell.
+registerTrap('homing_shot', (level, def) => {
+  const origin = tileXY(def.origin || [def.zone[0], def.zone[1]]);
+  const p = def.params || {};
+  const period = (p.interval || 2.2) * 60;
+  const speed = p.speed || 2.6; // px/frame — kept below SPEED (3.4)
+  const turnRate = p.turnRate || 0.05;
+  const r = TILE * 0.22;
+  let t = 0, shot = null;
+  def._state = 'idle (turret)';
+  return {
+    update(f) {
+      t += f;
+      if (!shot && t >= period) {
+        t = 0;
+        const ang = Math.atan2((player.y + PH / 2) - origin.y, (player.x + PW / 2) - origin.x);
+        shot = { x: origin.x, y: origin.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed };
+        def._state = 'FIRED';
+      }
+      if (!shot) return;
+      const ang = Math.atan2(shot.vy, shot.vx);
+      const toPlayer = Math.atan2((player.y + PH / 2) - shot.y, (player.x + PW / 2) - shot.x);
+      let diff = toPlayer - ang;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const turn = Math.max(-turnRate * f, Math.min(turnRate * f, diff));
+      const newAng = ang + turn;
+      shot.vx = Math.cos(newAng) * speed;
+      shot.vy = Math.sin(newAng) * speed;
+      shot.x += shot.vx * f;
+      shot.y += shot.vy * f;
+      const box = { x: shot.x - r, y: shot.y - r, w: r * 2, h: r * 2 };
+      if (rectsHit(pr(), box)) die(box);
+      if (shot.x < -40 || shot.x > W + 40 || shot.y < -40 || shot.y > H + 40) { shot = null; def._state = 'idle (reloading)'; }
+    },
+    draw(ctx, th) {
+      ctx.fillStyle = th['ui/muted'];
+      ctx.fillRect(origin.x - TILE * 0.3, origin.y - TILE * 0.3, TILE * 0.6, TILE * 0.6);
+      if (!shot) return;
+      ctx.fillStyle = th['actor/hazard'];
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+});
+
+// A pickup that grants automatic upward thrust for a limited, fixed window
+// (same every attempt — rule A7), used to glide across a gap. It flickers
+// for its last 0.25s before cutting out (rule A4's reaction window) so a
+// player paying attention gets a warning, not just a sudden stop.
+registerTrap('failing_jetpack', (level, def) => {
+  const zone = tileZone(def.zone);
+  const p = def.params || {};
+  const fuelFrames = (p.fuelSeconds || 1.4) * 60;
+  const thrust = p.thrust || 0.9;
+  const cx = zone.x + zone.w / 2, cy = zone.y + zone.h / 2;
+  let taken = false, active = false, fuel = 0, bob = 0;
+  def._state = 'idle (pickup waiting)';
+  return {
+    update(f) {
+      bob += 0.08 * f;
+      if (!taken) {
+        const dx = (player.x + PW / 2) - cx, dy = (player.y + PH / 2) - cy;
+        if (dx * dx + dy * dy < (TILE * 0.5) * (TILE * 0.5)) {
+          taken = true; active = true; fuel = fuelFrames;
+          def._state = 'ACTIVE (thrusting)';
+        }
+        return;
+      }
+      if (!active) return;
+      fuel -= f;
+      if (fuel <= 0) { active = false; def._state = 'FAILED (out of fuel)'; return; }
+      player.vy -= thrust * f;
+      if (player.vy < -8) player.vy = -8;
+      def._state = `thrusting (${(fuel / 60).toFixed(1)}s left)`;
+    },
+    draw(ctx, th) {
+      if (!taken) {
+        const dy = Math.sin(bob) * 3;
+        ctx.fillStyle = th['actor/goal'];
+        ctx.fillRect(cx - TILE * 0.25, cy - TILE * 0.3 + dy, TILE * 0.5, TILE * 0.6);
+        return;
+      }
+      if (!active) return;
+      const warn = fuel < 15 && Math.floor(fuel / 3) % 2 === 0;
+      ctx.fillStyle = warn ? th['ui/muted'] : th['actor/goal'];
+      ctx.fillRect(player.x + PW / 2 - 4, player.y + PH, 8, 10);
+    }
+  };
+});
+
+// A button that shrinks a separate (optional/bonus) platform a short,
+// fair delay after it's pressed — never the main path, so there's always a
+// way through even if you never find or trust the button (rule A2).
+registerTrap('size_button', (level, def) => {
+  const btnZone = tileZone(def.zone);
+  const p = def.params || {};
+  const platRect = tileRect(...p.platform); // [c0,c1,row,row] tile units
+  const survive = p.shrinkTo; // [c0,c1] tile units, the span that survives
+  let plat = world.solids.find(s =>
+    !s.ceiling && Math.abs(s.y - platRect.y) < 2 && s.x <= platRect.x + 2 && s.x + s.w >= platRect.x + platRect.w - 2);
+  const enter = onEnter(btnZone);
+  const delay = (p.delaySeconds != null ? p.delaySeconds : 0.25) * 60;
+  let armed = false, done = false, t = 0;
+  def._state = 'idle (button waiting)';
+  return {
+    update(f) {
+      if (done) return;
+      if (!armed) {
+        if (enter()) { armed = true; t = 0; def._state = 'ARMED (platform shrinking soon)'; meta.shake = Math.max(meta.shake, 2); }
+        return;
+      }
+      t += f;
+      if (t < delay) { def._state = `shrinking in ${((delay - t) / 60).toFixed(2)}s`; return; }
+      done = true;
+      if (plat) {
+        removeSolid(plat);
+        const nx0 = survive[0] * TILE, nx1 = survive[1] * TILE;
+        if (nx1 > nx0) spawnSolidSafely(nx0, platRect.y, nx1 - nx0, platRect.h, {});
+      }
+      def._state = 'SHRUNK';
+      meta.shake = Math.max(meta.shake, 5);
+    },
+    draw(ctx, th) {
+      ctx.fillStyle = armed ? th['actor/hazard'] : th['actor/pickup'];
+      ctx.fillRect(btnZone.x + TILE * 0.15, btnZone.y + btnZone.h - TILE * 0.3, btnZone.w - TILE * 0.3, TILE * 0.25);
+    }
+  };
+});
+
+// Several buttons; only one is correct (always the same one — rule A7).
+// Pressing a wrong one pops a hidden spike row; the correct one does
+// nothing (it's simply safe). Rule A2 holds trivially: the correct button
+// always exists and is always the same.
+registerTrap('wrong_button', (level, def) => {
+  const p = def.params || {};
+  const buttons = (p.buttons || []).map(([c, row], i) => ({ x: c * TILE, y: row * TILE, i, pressed: false }));
+  const correctIndex = p.correctIndex || 0;
+  const { c0, c1, row, ceil } = spikesFromGhosts(def.ghosts);
+  const sp = popSpikesAt(c0, c1, row, ceil);
+  let resolved = false;
+  def._state = `idle (${buttons.length} buttons)`;
+  return {
+    update() {
+      if (resolved) return;
+      buttons.forEach(b => {
+        if (b.pressed) return;
+        const hit = rectsHit(pr(), { x: b.x, y: b.y - TILE * 0.3, w: TILE, h: TILE * 0.5 });
+        if (!hit) return;
+        b.pressed = true;
+        resolved = true;
+        if (b.i === correctIndex) def._state = `button ${b.i} pressed (correct)`;
+        else { sp.popping = true; def._state = `button ${b.i} pressed (WRONG — sprung)`; }
+      });
+    },
+    draw(ctx, th) {
+      buttons.forEach(b => {
+        ctx.fillStyle = b.pressed ? th['ui/muted'] : th['actor/pickup'];
+        ctx.fillRect(b.x + TILE * 0.2, b.y - TILE * 0.25, TILE * 0.6, TILE * 0.25);
+      });
+    }
+  };
+});
+
+// A translucent mirrored "reflection" of the player, always visible, always
+// grounded, walking the mirror image of your own x position across a fixed
+// axis. Touching it kills you — jump it the way you'd jump any grounded
+// hazard closing in on you (same dodge as popup_chase).
+registerTrap('clone_mirror', (level, def) => {
+  const p = def.params || {};
+  const axisX = (p.axisX != null ? p.axisX : world.bounds.w / TILE / 2) * TILE;
+  const groundY = p.groundRow != null ? p.groundRow * TILE - PH : null;
+  let box = null;
+  def._state = 'ambient (mirrored clone active)';
+  return {
+    update() {
+      const cx = axisX * 2 - (player.x + PW);
+      const cy = groundY != null ? groundY : player.y;
+      box = { x: cx, y: cy, w: PW, h: PH };
+      if (rectsHit(pr(), box)) die(box);
+    },
+    draw(ctx, th) {
+      if (!box) return;
+      ctx.save();
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = th['actor/hazard'];
+      ctx.lineWidth = 2;
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = th['actor/hazard'];
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.restore();
+    }
+  };
+});
+
+// A run of floor tiles that deterministically cycle solid -> flickering
+// (warning) -> gone -> solid, same timeline every attempt (rule A7). The
+// flicker itself uses random alpha/jitter for flavor only — never the
+// actual solid/gone state, which is a fixed schedule.
+registerTrap('glitch_tiles', (level, def) => {
+  const zone = tileZone(def.zone);
+  const p = def.params || {};
+  const period = (p.interval || 2.0) * 60;
+  const warnFrames = (p.warnSeconds != null ? p.warnSeconds : 0.2) * 60;
+  const goneFrames = (p.goneSeconds != null ? p.goneSeconds : 0.4) * 60;
+  const stagger = !!p.stagger;
+  const n = Math.max(1, Math.round(zone.w / TILE));
+  const tiles = [];
+  for (let i = 0; i < n; i++) {
+    const x = zone.x + i * TILE;
+    tiles.push({ x, solid: addSolid(x, zone.y, TILE, zone.h, {}), phase: stagger ? Math.round((i * period) / n) : 0, warning: false });
+  }
+  let t = 0;
+  def._state = `cycling (${n} tiles)`;
+  return {
+    update(f) {
+      t += f;
+      tiles.forEach(tl => {
+        const cyc = (t + tl.phase) % period;
+        const goneStart = period - goneFrames;
+        const warnStart = goneStart - warnFrames;
+        const shouldBeSolid = cyc < goneStart;
+        tl.warning = cyc >= warnStart && cyc < goneStart;
+        if (shouldBeSolid && !tl.solid) tl.solid = spawnSolidSafely(tl.x, zone.y, TILE, zone.h, {});
+        if (!shouldBeSolid && tl.solid) { removeSolid(tl.solid); tl.solid = null; }
+      });
+      const gone = tiles.filter(tl => !tl.solid).length;
+      def._state = gone ? `${gone}/${n} tiles gone` : `cycling (${n} tiles)`;
+    },
+    draw(ctx, th) {
+      tiles.forEach(tl => {
+        if (!tl.warning) return;
+        ctx.save();
+        ctx.globalAlpha = 0.3 + Math.random() * 0.4;
+        ctx.fillStyle = th['actor/hazard'];
+        ctx.fillRect(tl.x + (Math.random() - 0.5) * 3, zone.y, TILE, zone.h);
+        ctx.restore();
+      });
+    }
+  };
+});
+
+// Walking off either side of the screen wraps to the other side (the engine
+// already has this as an ambient world.wrapX flag — physics.js — this trap
+// just turns it on). The payoff hazard is ordinary, always-visible level
+// geometry waiting at the wrap-around spot, same as every other ambient
+// zone trap in this file (mirror_zone, gravity_zone, etc.).
+registerTrap('wall_wrap', (level, def) => {
+  world.wrapX = true;
+  def._state = 'ambient (edges wrap to the opposite side)';
+  return null;
+});
+
+// A button that flips gravity once per press — same flip math as
+// gravity_timer, just triggered by a zone touch instead of a clock.
+registerTrap('gravity_button', (level, def) => {
+  const btnZone = tileZone(def.zone);
+  const enter = onEnter(btnZone);
+  def._state = `grav=${world.grav > 0 ? '+1' : '-1'} (button waiting)`;
+  return {
+    update() {
+      if (!enter()) return;
+      world.grav *= -1;
+      player.vy = -player.vy;
+      meta.shake = Math.max(meta.shake, 5);
+      def._state = `grav=${world.grav > 0 ? '+1' : '-1'} (flipped by button)`;
+    },
+    draw(ctx, th) {
+      ctx.fillStyle = th['actor/pickup'];
+      ctx.fillRect(btnZone.x + TILE * 0.15, btnZone.y + btnZone.h - TILE * 0.3, btnZone.w - TILE * 0.3, TILE * 0.25);
     }
   };
 });

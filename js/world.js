@@ -277,6 +277,28 @@ if (typeof window !== 'undefined') {
   window.gotoLevel = gotoLevel;
 }
 
+/** Dev-only: loads an arbitrary one-off level object that isn't part of
+ * LEVELS (js/data/trapDemoLevels.js's Part 3 trap demos) — same reset as
+ * resetPlayer(), minus the real-level bookkeeping (checkpoints, stageStats,
+ * personal bests) that doesn't apply to a level with no save-file slot. */
+export function loadDemoLevel(level) {
+  meta.checkpoint = null;
+  buildLevel(level);
+  player.x = world.spawn.x; player.y = world.spawn.y;
+  player.vx = 0; player.vy = 0;
+  player.dead = false; player.particles = []; player.animT = 0;
+  player.coyote = 0; player.jumpBuf = 0;
+  player.springArc = false; player.springJumpWas = false;
+  player.locked = false; player.hidden = false;
+  meta.state = 'play'; world.chunks = []; meta.hintShown = false;
+  meta.playT = 0;
+  meta.titleT = 0;
+}
+
+if (typeof window !== 'undefined') {
+  window.loadDemoLevel = loadDemoLevel;
+}
+
 export function advanceStage() {
   const i = meta.levelIndex;
   const shardsHere = (world.shards || []).filter(s => s.taken).length;
