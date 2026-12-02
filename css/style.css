@@ -173,7 +173,16 @@ canvas {
 }
 .title-stat-deaths { color: var(--world-hazard, var(--map-coral)); }
 .title-stat-shards { color: var(--world-pickup, var(--map-acid)); }
+.title-stat-badge { color: var(--world-goal, var(--map-acid)); }
+.title-stat-badge[hidden] { display: none !important; }
 .title-hint { color: var(--world-muted, var(--map-foam)); opacity: 0.8; }
+
+.title-panel-toggle {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--map-foam);
+  cursor: pointer;
+}
 
 .title-panel {
   position: absolute; z-index: 4; inset: 0;
@@ -352,6 +361,12 @@ canvas {
   background: var(--world-goal, var(--map-acid));
   color: var(--map-ink);
   opacity: 1;
+}
+.map-node.is-skipped .map-node-face {
+  background: transparent;
+  color: var(--world-text, var(--map-node));
+  opacity: 1;
+  box-shadow: inset 0 0 0 3px var(--world-muted, var(--map-foam));
 }
 .map-node.is-selected .map-node-face,
 .map-node.is-open:hover .map-node-face {

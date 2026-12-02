@@ -173,10 +173,15 @@
         <footer class="title-footer">
           <span id="title-deaths" class="title-stat title-stat-deaths">TOTAL DEATHS 0</span>
           <span id="title-shards" class="title-stat title-stat-shards">SHARDS 0 / 132</span>
+          <span id="title-no-hints" class="title-stat title-stat-badge" hidden>NO HINTS USED</span>
           <span class="title-hint">ARROWS MOVE &middot; SPACE SELECT</span>
         </footer>
         <div id="title-settings" class="title-panel" hidden>
           <p class="title-panel-text">Reset progress, or head back.</p>
+          <label class="title-panel-toggle">
+            <input type="checkbox" id="title-settings-hints">
+            PURE MODE (no hints, ever)
+          </label>
           <button type="button" id="title-settings-reset" class="title-panel-btn">RESET PROGRESS</button>
           <button type="button" id="title-settings-back" class="title-panel-btn">BACK</button>
         </div>

@@ -13,12 +13,15 @@ import { drawBackground, drawTerrainBlock } from './render.js';
 import { drawLogo, drawDoorGlyph, LOGO_SMALL } from './logo.js';
 import { gotoLevel } from './world.js';
 import { showMap } from './map.js';
-import { continueIndex, totalDeaths, totalShards, resetProgress, SHARDS_TO_UNLOCK_VOID } from './progress.js';
+import {
+  continueIndex, totalDeaths, totalShards, resetProgress, SHARDS_TO_UNLOCK_VOID,
+  areHintsEnabled, setHintsEnabled, noHintsAchievement
+} from './progress.js';
 import { ctx } from './ui.js';
 
 const ITEMS = ['play', 'levels', 'settings'];
 
-let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl;
+let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl;
 let selected = 0;
 let open = false;
 let sceneT = 0;
@@ -39,10 +42,12 @@ function syncSelection() {
 function refreshFooter() {
   if (deathsEl) deathsEl.textContent = `TOTAL DEATHS ${totalDeaths()}`;
   if (shardsEl) shardsEl.textContent = `SHARDS ${totalShards()} / ${SHARDS_TO_UNLOCK_VOID}`;
+  if (noHintsEl) noHintsEl.hidden = !noHintsAchievement();
 }
 
 function openSettings() {
   if (settingsPanel) settingsPanel.hidden = false;
+  if (hintsToggleEl) hintsToggleEl.checked = !areHintsEnabled(); // checkbox = "pure mode ON" = hints OFF
 }
 
 function closeSettings() {
@@ -176,6 +181,8 @@ export function initTitleScreen() {
   shardsEl = document.getElementById('title-shards');
   settingsPanel = document.getElementById('title-settings');
   toastEl = document.getElementById('title-toast');
+  noHintsEl = document.getElementById('title-no-hints');
+  hintsToggleEl = document.getElementById('title-settings-hints');
 
   menuEl?.querySelectorAll('.title-item').forEach((btn, i) => {
     btn.addEventListener('click', () => { selected = i; syncSelection(); activateSelected(); });
@@ -183,4 +190,5 @@ export function initTitleScreen() {
   });
   document.getElementById('title-settings-reset')?.addEventListener('click', doResetProgress);
   document.getElementById('title-settings-back')?.addEventListener('click', closeSettings);
+  hintsToggleEl?.addEventListener('change', () => setHintsEnabled(!hintsToggleEl.checked));
 }

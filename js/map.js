@@ -10,7 +10,7 @@ import { getTheme } from './theme.js';
 import { meta } from './state.js';
 import { gotoLevel } from './world.js';
 import {
-  isUnlocked, isCleared, shardsFor, totalShards, isVoidUnlocked, SHARDS_TO_UNLOCK_VOID, formatBest
+  isUnlocked, isCleared, isSkipped, shardsFor, totalShards, isVoidUnlocked, SHARDS_TO_UNLOCK_VOID, formatBest
 } from './progress.js';
 import { noteLeavingLevel } from './stageStats.js';
 
@@ -35,6 +35,7 @@ function worldUnlocked(worldId) {
 
 function lvlUnlocked(lvl) { return isUnlocked(lvl.i); }
 function lvlCleared(lvl) { return isCleared(lvl.i); }
+function lvlSkipped(lvl) { return isSkipped(lvl.i); }
 function lvlShards(lvl) { return shardsFor(lvl.i); }
 
 /** Clusters consecutive levels sharing the same `door` value into labeled
@@ -172,6 +173,7 @@ function renderNodes() {
     const lvl = levels[p.i];
     const unlocked = lvlUnlocked(lvl);
     const cleared = lvlCleared(lvl);
+    const skipped = lvlSkipped(lvl);
     const isCurrent = lvl.i === meta.levelIndex;
     const isBoss = !!lvl.boss;
     const btn = document.createElement('button');
@@ -179,6 +181,7 @@ function renderNodes() {
     btn.className = 'map-node'
       + (unlocked ? ' is-open' : ' is-locked')
       + (cleared ? ' is-cleared' : '')
+      + (skipped ? ' is-skipped' : '')
       + (p.i === selected ? ' is-selected' : '')
       + (isCurrent ? ' is-current' : '')
       + (isBoss ? ' is-boss' : '');
