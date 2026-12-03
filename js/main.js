@@ -68,13 +68,17 @@ function startDoorClose() {
   if (world.portal) {
     world.portal.closing = true;
     world.portal.shutter = 0;
+    world.portal.enterT = 0;   // retro stages: the player first steps into the middle of the gate
   }
   meta.state = 'door_close';
 }
 
+const GATE_ENTER_FRAMES = 12;  // ~0.2s at 60fps: slide to the centre of the doorway, then the shutters close
+
 function updateDoorClose() {
   const p = world.portal;
   if (!p || p.gone) return;
+  if (world.retro && (p.enterT ?? GATE_ENTER_FRAMES) < GATE_ENTER_FRAMES) { p.enterT++; return; }
   p.shutter = Math.min(1, p.shutter + 1 / DOOR_SHUTTER_FRAMES);
   if (p.shutter >= 1) {
     // Same moment: hide player and remove door

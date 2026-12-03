@@ -295,8 +295,17 @@ export function drawRetro() {
 
   // the player (or the "Show me" ghost)
   if (ghost) drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p), 0.55);
-  else if (((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') && !S.dead || meta.state === 'impact') && !player.hidden)
-    drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p));
+  else if (((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') && !S.dead || meta.state === 'impact') && !player.hidden) {
+    let p = S.p, face = S.p.face;
+    if (meta.state === 'door_close' && portal) {
+      // step into the middle of the gate (and onto its floor), then stand still while the shutters close
+      const k = Math.min(1, (portal.enterT ?? 12) / 12), e = k * k * (3 - 2 * k);
+      const tx = S.door.x - S.p.w / 2, ty = S.door.ceil ? S.door.y : S.door.y - S.p.h;
+      if (Math.abs(tx - S.p.x) > 0.5) face = tx > S.p.x ? 1 : -1;
+      p = { ...S.p, x: S.p.x + (tx - S.p.x) * e, y: S.p.y + (ty - S.p.y) * e, grounded: true, vx: k < 1 ? 60 : 0 };
+    }
+    drawSpriteAt(spriteGeom(p, S.g), face, pickFrame(p));
+  }
 
   if (closing) drawDoorShutters(portal, th);
 
