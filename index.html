@@ -145,54 +145,38 @@
           <div class="gy-trees gy-trees-r" aria-hidden="true"></div>
           <div class="gy-hills" aria-hidden="true"></div>
           <div class="gy-fence" aria-hidden="true"></div>
-          <div class="gy-back-terrace" aria-hidden="true"></div>
           <div class="gy-fog gy-fog-far" aria-hidden="true"></div>
-
-          <button type="button" class="gy-menu-btn" id="gy-menu-btn" aria-label="Back to the main menu">&#9664; MENU</button>
-          <header class="gy-header">
-            <h1 class="gy-world-name" id="gy-world-name">DUSK</h1>
-            <p class="gy-world-sub" id="gy-world-sub"></p>
-          </header>
-          <button type="button" class="gy-edge gy-edge-prev" id="gy-edge-prev"></button>
-          <button type="button" class="gy-edge gy-edge-next" id="gy-edge-next"></button>
-
-          <div class="gy-crypt" id="gy-crypt">
-            <div class="gy-crypt-roof"></div>
-            <div class="gy-crypt-body">
-              <span class="gy-crypt-label">HELL GATE</span>
-              <div class="gy-crypt-door"></div>
-            </div>
-          </div>
-
-          <p class="gy-row-label gy-row-label-back" id="gy-row-label-back"></p>
-          <div class="gy-row gy-row-back" id="gy-row-back"></div>
-
-          <div class="gy-fog gy-fog-near" aria-hidden="true"></div>
-
           <div class="gy-ground-tiles" aria-hidden="true"></div>
-          <div class="gy-front-terrace" aria-hidden="true"></div>
           <div class="gy-fog gy-fog-ground" aria-hidden="true"></div>
-
-          <p class="gy-row-label gy-row-label-front" id="gy-row-label-front"></p>
-          <div class="gy-row gy-row-front" id="gy-row-front"></div>
-
           <div id="gy-particles" aria-hidden="true"></div>
 
-          <div class="gy-void" id="gy-void" hidden>
-            <div class="gy-void-glow"></div>
-            <div class="gy-obelisk"><span class="gy-obelisk-q">?</span></div>
-            <p class="gy-void-epitaph">here lies nothing. yet.</p>
+          <!-- The level select itself (js/map.js renders the tabs, yard and card) -->
+          <div class="gy-ui">
+            <header class="gy-top">
+              <button type="button" class="gy-menu-btn" id="gy-menu-btn" aria-label="Back to the main menu">&#9664; MENU</button>
+              <div class="gy-title">
+                <h1 class="gy-world-name" id="gy-world-name">DUSK</h1>
+                <p class="gy-world-sub" id="gy-world-sub"></p>
+              </div>
+              <p class="gy-totals" id="gy-totals"></p>
+            </header>
+            <nav class="gy-tabs" aria-label="Graveyards">
+              <button type="button" class="gy-tab-step" id="gy-edge-prev" aria-label="Previous graveyard">&#9664;</button>
+              <div class="gy-tab-list" id="gy-tab-list"></div>
+              <button type="button" class="gy-tab-step" id="gy-edge-next" aria-label="Next graveyard">&#9654;</button>
+            </nav>
+            <main class="gy-yard" id="gy-yard" aria-label="Stages"></main>
+            <footer class="gy-card" id="gy-card" aria-live="polite">
+              <div class="gy-card-main">
+                <p class="gy-card-kicker" id="gy-card-kicker"></p>
+                <h2 class="gy-card-title" id="gy-card-title"></h2>
+                <p class="gy-card-line" id="gy-card-line"></p>
+              </div>
+              <dl class="gy-card-stats" id="gy-card-stats"></dl>
+              <button type="button" class="gy-play" id="gy-play">&#9654; PLAY</button>
+            </footer>
+            <p class="gy-controls-hint">&larr;&rarr;&uarr;&darr; choose &middot; SPACE play &middot; TAB graveyard &middot; ESC menu</p>
           </div>
-
-          <div class="gy-player" id="gy-player" hidden></div>
-
-          <div class="gy-epitaph" id="gy-epitaph" hidden>
-            <p class="gy-epitaph-title" id="gy-epitaph-title"></p>
-            <p class="gy-epitaph-line" id="gy-epitaph-line"></p>
-            <p class="gy-epitaph-stats" id="gy-epitaph-stats"></p>
-          </div>
-
-          <p class="gy-controls-hint">&larr;&rarr; choose a grave &middot; &uarr;&darr; change row &middot; TAB or &#9664; &#9654; switch graveyard &middot; SPACE rise &middot; ESC menu</p>
         </div>
       </div>
       <div id="title-screen" hidden aria-hidden="true">
