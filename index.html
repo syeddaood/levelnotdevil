@@ -148,6 +148,7 @@
           <div class="gy-back-terrace" aria-hidden="true"></div>
           <div class="gy-fog gy-fog-far" aria-hidden="true"></div>
 
+          <button type="button" class="gy-menu-btn" id="gy-menu-btn" aria-label="Back to the main menu">&#9664; MENU</button>
           <header class="gy-header">
             <h1 class="gy-world-name" id="gy-world-name">DUSK</h1>
             <p class="gy-world-sub" id="gy-world-sub"></p>
@@ -191,7 +192,7 @@
             <p class="gy-epitaph-stats" id="gy-epitaph-stats"></p>
           </div>
 
-          <p class="gy-controls-hint">&larr;&rarr; choose a grave &middot; &uarr;&darr; change row &middot; TAB or &#9664; &#9654; switch graveyard &middot; SPACE rise</p>
+          <p class="gy-controls-hint">&larr;&rarr; choose a grave &middot; &uarr;&darr; change row &middot; TAB or &#9664; &#9654; switch graveyard &middot; SPACE rise &middot; ESC menu</p>
         </div>
       </div>
       <div id="title-screen" hidden aria-hidden="true">
@@ -249,7 +250,7 @@
         <span class="hud-row hud-deaths">DEATHS: <span id="deaths">0</span></span>
         <span class="hud-row hud-shards">SHARDS <span id="shards">0/3</span></span>
         <span class="hud-row hud-height" id="hud-height-row">HEIGHT <span id="height-readout">0%</span></span>
-        <button type="button" id="map-back" class="map-back-btn" title="World map">MAP</button>
+        <button type="button" id="map-back" class="map-back-btn" title="Pause menu (Esc)" aria-label="Pause menu">&#10074;&#10074; MENU</button>
       </div>
       <div id="hud-progress" aria-hidden="true">
         <span class="hud-progress-seg"></span>
@@ -259,6 +260,13 @@
       </div>
       <div id="height-meter" aria-hidden="true"><div id="height-meter-fill"></div></div>
       <div id="msg"></div>
+      <div id="pause-screen" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="pause-panel">
+          <h2 class="pause-title" id="pause-title">PAUSED</h2>
+          <nav class="pause-list" aria-label="Pause menu"></nav>
+          <p class="pause-hint">ESC resume &middot; &uarr;&darr; choose &middot; ENTER select</p>
+        </div>
+      </div>
       <div id="death-screen" hidden aria-hidden="true">
         <button type="button" id="death-skip" class="title-panel-btn" hidden>SKIP STAGE</button>
         <button type="button" id="death-showme" class="title-panel-btn" hidden>SHOW ME</button>

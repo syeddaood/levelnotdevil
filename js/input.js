@@ -7,12 +7,14 @@ import { gotoLevel, resetPlayer } from './world.js';
 import { LEVELS } from './levels.js';
 import { isIntroActive, skipIntro } from './intro.js';
 import { isTitleOpen, moveTitleSelect, activateSelected, titleBack } from './titleScreen.js';
-import { isBuilderOpen, builderKey, leaveCustomStage } from './retro/builder.js';
+import { isBuilderOpen, builderKey } from './retro/builder.js';
+import { isPaused, pauseKey, openPause, canPause, exitToTitle } from './pause.js';
 
 export function initInput() {
   addEventListener('keydown', e => {
     if (isIntroActive()) { e.preventDefault(); skipIntro(); return; }
     if (isBuilderOpen()) { builderKey(e); return; }
+    if (isPaused()) { pauseKey(e); return; }
 
     if (isTitleOpen()) {
       if (e.key === 'Escape') { e.preventDefault(); titleBack(); return; }
@@ -53,14 +55,19 @@ export function initInput() {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault(); enterSelected(); return;
       }
+      if (e.key === 'Escape') { e.preventDefault(); exitToTitle(); return; }
       return;
     }
 
     keys[e.key] = true;
     if (e.key === ' ') e.preventDefault();
-    if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') {
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      e.preventDefault(); keys[e.key] = false;
+      if (canPause()) openPause();
+      return;
+    }
+    if ((e.key === 'm' || e.key === 'M') && !meta.custom && canPause()) {
       e.preventDefault();
-      if (meta.custom) { leaveCustomStage(); return; }
       showMap(meta.levelIndex);
       return;
     }
@@ -80,7 +87,7 @@ export function initInput() {
 
   document.getElementById('map-back')?.addEventListener('click', e => {
     e.preventDefault();
-    if (meta.custom) { leaveCustomStage(); return; }
-    showMap(meta.levelIndex);
+    openPause();
   });
+  document.getElementById('gy-menu-btn')?.addEventListener('click', e => { e.preventDefault(); exitToTitle(); });
 }
