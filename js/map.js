@@ -255,10 +255,11 @@ function renderGraveyard() {
 
   const wm = worldMeta(worldId) || {};
   nameEl.textContent = worldId === 'void' ? '?' : (wm.name || worldId).toUpperCase();
-  const prevId = WORLD_IDS[(worldIdx - 1 + WORLD_IDS.length) % WORLD_IDS.length];
-  const nextId = WORLD_IDS[(worldIdx + 1) % WORLD_IDS.length];
+  const prevId = neighbourWorld(-1), nextId = neighbourWorld(1);
   edgePrevEl.textContent = '◀ ' + WORLD_LABELS[prevId];
   edgeNextEl.textContent = WORLD_LABELS[nextId] + ' ▶';
+  edgePrevEl.setAttribute('aria-label', 'Go to the ' + WORLD_LABELS[prevId] + ' graveyard');
+  edgeNextEl.setAttribute('aria-label', 'Go to the ' + WORLD_LABELS[nextId] + ' graveyard');
 
   if (worldId === 'void') {
     subEl.textContent = `NOTHING IS BURIED HERE YET · ${SHARDS_TO_UNLOCK_VOID} SHARDS TO RISE`;
@@ -316,6 +317,16 @@ function renderGraveyard() {
     playerEl.hidden = true;
     epitaphEl.hidden = true;
   }
+}
+
+/** The nearest world in direction `dir` (+1 / -1) that can be opened (skips a locked Void). */
+function neighbourWorld(dir) {
+  let i = worldIdx;
+  for (let tries = 0; tries < WORLD_IDS.length; tries++) {
+    i = (i + dir + WORLD_IDS.length) % WORLD_IDS.length;
+    if (worldUnlocked(WORLD_IDS[i])) return WORLD_IDS[i];
+  }
+  return WORLD_IDS[worldIdx];
 }
 
 function selectWorld(i) {
@@ -412,6 +423,9 @@ export function initMap() {
   subEl = document.getElementById('gy-world-sub');
   edgePrevEl = document.getElementById('gy-edge-prev');
   edgeNextEl = document.getElementById('gy-edge-next');
+  // click / tap the world names at the top corners to switch graveyard (Tab still works too)
+  edgePrevEl?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); switchWorld(-1); });
+  edgeNextEl?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); switchWorld(1); });
   cryptEl = document.getElementById('gy-crypt');
   rowLabelBackEl = document.getElementById('gy-row-label-back');
   rowLabelFrontEl = document.getElementById('gy-row-label-front');
