@@ -12,6 +12,7 @@ import { drawProps } from './props.js';
 import { drawHints } from './hints.js';
 import { activeFragmentColor, activeDoorGlowId } from './cosmetics.js';
 import { drawDebugWorld, drawDebugHud } from './debug.js';
+import { drawRetro } from './retro/draw.js';
 
 const GATE_R_TOP = 8, GATE_R_BOT = 2, GATE_BACK_LAG = 10;
 
@@ -226,7 +227,7 @@ export function drawDoor(p, th, opts = {}) {
   ctx.restore();
 }
 
-function drawDoorShutters(p, th) {
+export function drawDoorShutters(p, th) {
   if (!p || p.gone || !p.closing) return;
   const x = p.x, y = p.y, w = p.w, h = p.h;
   const flip = p.side === 'bottom';
@@ -618,6 +619,9 @@ function updateAndDrawFx(th) {
 // ------------------------------------------------------------------ main --
 
 export function draw() {
+  // Retro stages (all 45 main stages) have their own renderer; the code below
+  // stays for the dev trap demos (gate-demo.html / loadDemoLevel).
+  if (world.retro) { drawRetro(); return; }
   const th = theme();
   const t = performance.now() / 1000;
   updateCamera();
@@ -812,7 +816,7 @@ function drawDeathFlash(th) {
   ctx.restore();
 }
 
-function drawTitleCard(th) {
+export function drawTitleCard(th) {
   if (meta.titleT <= 0) return;
   const lvl = currentLevel(meta);
   if (!lvl) return;
@@ -832,5 +836,10 @@ function drawTitleCard(th) {
   ctx.fillStyle = th['ui/text'];
   ctx.font = 'bold 20px "Silkscreen", "Courier New", monospace';
   ctx.fillText(lvl.title, x, y);
+  if (world.retro && lvl.hint) {
+    ctx.font = '13px "Pixelify Sans", "Courier New", monospace';
+    ctx.fillStyle = th['ui/muted'];
+    ctx.fillText(lvl.hint, x, y + 22);
+  }
   ctx.restore();
 }

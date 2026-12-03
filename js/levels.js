@@ -10,6 +10,17 @@
 // several traps at once (`traps` is an array there instead of one `trap`).
 
 import { WORLDS, LEVELS_DATA } from './data/levelsData.js';
+import { RETRO_LEVELS } from './retro/levels.js';
+
+// The retro redesign (js/retro/) replaces every stage's layout and traps; the
+// map, title card and stats read the stage name, door and hint from it.
+function retroMeta(raw) {
+  const r = RETRO_LEVELS.find(s => s.id === String(raw.num === '?' || raw.index === '?' ? '?' : raw.num));
+  if (!r) return {};
+  const k = r.id === '?' ? 0 : +r.id.split('-')[1];
+  const kicker = r.id === '?' ? 'SECRET' : k === 11 ? 'HELL GATE' : `${r.door} · ${k <= 5 ? k : k - 5}/5`;
+  return { title: r.title, kicker, hint: r.hint };
+}
 
 export const SECRET_INDEX = 44;
 
@@ -18,6 +29,7 @@ export const LEVELS = LEVELS_DATA
   .sort((a, b) => (a.index === '?' ? Infinity : a.index) - (b.index === '?' ? Infinity : b.index))
   .map(raw => ({
     ...raw,
+    ...retroMeta(raw),
     i: raw.index === '?' ? SECRET_INDEX : raw.index - 1,
     boss: !!raw.hell,       // "Hell Gate" stage — map node + hazard-colored kicker
     secret: raw.index === '?'

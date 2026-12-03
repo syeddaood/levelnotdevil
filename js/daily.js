@@ -13,6 +13,7 @@ import { mulberry32 } from './config.js';
 import { meta, world } from './state.js';
 import { gotoLevel } from './world.js';
 import { recordDailyResult, getDailyStreak, getLastDailyDate } from './progress.js';
+import { retroTwistOk } from './retro/play.js';
 
 export const TWISTS = [
   { id: 'mirrored', label: 'MIRRORED CONTROLS', apply: () => { world.ctrlInvert = !world.ctrlInvert; } },
@@ -39,8 +40,11 @@ function candidateIndices() {
 export function dailyPick(dateKey = todayKey()) {
   const rng = mulberry32(hashStr(dateKey));
   const candidates = candidateIndices();
-  const levelIndex = candidates[Math.floor(rng() * candidates.length)];
+  let pick = Math.floor(rng() * candidates.length);
   const twist = TWISTS[Math.floor(rng() * TWISTS.length)];
+  // retro stages: skip ahead (deterministically) to one that is proven winnable with this twist
+  for (let k = 0; k < candidates.length && !retroTwistOk(candidates[pick], twist.id); k++) pick = (pick + 1) % candidates.length;
+  const levelIndex = candidates[pick];
   return { dateKey, levelIndex, twist };
 }
 

@@ -1,11 +1,17 @@
 # The Impossible Levels
 
-A Level Devil-style troll platformer. **15 levels × 3 stages** (45 maps).
-Chunky orange floors, yellow playfield, grey door exits, static spikes, and
-floating orbs / saws. Trap combinations shift after each death.
+A Level Devil-style troll platformer: **4 worlds × 11 stages + 1 secret** (45 stages).
+Every stage looks like an easy walk to the door and hides 2–4 traps that stay
+invisible until they fire (6–9 in each world's Hell Gate).
 
-Levels 11–15 are pit puzzles: mid-drop floaters, sink floors onto spikes,
-staggered double-drops, crumbling far ledges, and bait platforms that look deadly.
+**Retro redesign:** all stages run on the retro engine (`js/retro/`) and are designed in
+LDtk (`design/retro/impossible-levels.ldtk`). See `design/retro/README.md` to edit stages
+and `docs/retro/` for how it works, the trap catalog and the list of stages.
+
+```bash
+npm run retro-levels   # LDtk -> js/retro/levels.js
+npm run retro-check    # every stage winnable, every careless run dies, fair jump windows
+```
 
 ## Run it
 
@@ -44,13 +50,10 @@ Portal (door) → next stage → next level → vanish on 10-3. HUD shows `L-S`.
 
 ## Traps
 
-- **Floor spikes** — visible by default; jump over them
-- **Movable spikes** — `move: { axis, min, max, speed }` to patrol
-- **Proximity stealth** — `invisible: true` reveals when near (`radius`), re-hides when far (`phase`)
-- **Floating orbs / moving saws** — patrol gaps; same stealth rules
-- **Brown fake floors** — collapse fast; warning dots intensify before vanish
-
-No hanging crushers. Exits auto-align flush on `exitPlat`.
+See `docs/retro/LEVEL_DEVIL_TRAP_CATALOG.md`: falling, sliding and rising floors,
+collapsing runs, pop-up spikes and flames, falling slabs, hidden blocks and saws,
+runaway / climbing / fake doors, springs, warps, and invisible rule zones (mirror,
+ice, forced jump, freeze, gravity).
 
 ## Ads (all four sides)
 
