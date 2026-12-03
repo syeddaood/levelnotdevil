@@ -65,10 +65,12 @@ export function die(cause) {
   player.dead = true;
   meta.deaths++;
   meta.deathsThisAttempt = (meta.deathsThisAttempt || 0) + 1;
-  recordDeath();
-  const levelNum = LEVELS[meta.levelIndex]?.num;
-  recordStageDeath(levelNum);
-  meta.sessionDeathsThisStage = recordSessionDeath(levelNum);
+  if (!meta.custom) {   // builder stages don't count towards the story stats
+    recordDeath();
+    const levelNum = LEVELS[meta.levelIndex]?.num;
+    recordStageDeath(levelNum);
+    meta.sessionDeathsThisStage = recordSessionDeath(levelNum);
+  }
   document.getElementById('deaths').textContent = meta.deaths;
   meta.shake = 12;
   meta.hintShown = false;

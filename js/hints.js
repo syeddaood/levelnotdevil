@@ -48,10 +48,12 @@ export function sessionDeathsThisStage() {
 }
 
 export function canSkipStage() {
+  if (meta.custom) return false;
   return areHintsEnabled() && sessionDeathsThisStage() >= SKIP_STAGE_AT;
 }
 
 export function canShowMe() {
+  if (meta.custom) return false;
   return areHintsEnabled() && sessionDeathsThisStage() >= SHOW_ME_AT;
 }
 

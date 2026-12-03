@@ -40,6 +40,7 @@ export function getLevel(i) {
 }
 
 export function currentLevel(meta) {
+  if (meta.custom) return meta.custom.lvl;   // a stage from the stage builder
   return LEVELS[meta.levelIndex];
 }
 
