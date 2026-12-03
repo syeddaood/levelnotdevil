@@ -38,6 +38,7 @@ export const DOOR_H = 56;
 export const SPIKE_H = TILE * 0.5;   // floor spike height — half a tile, per design doc
 export const COIN_R = 9;             // unused legacy bait-coin radius (kept for legacy/ reference)
 export const SHARD_R = TILE * 0.22;  // pickup shard radius
+export const SAW_R = 30 * SCALE;     // always-visible saw hazards: 60px design-diameter disc
 export const PAD_BOOST = -12.3;      // bounce pad launch impulse — tuned for a ~6 tile rise
 export const CRATE_SIZE = 40;        // unused legacy crate size (kept for legacy/ reference)
 

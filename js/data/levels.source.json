@@ -82,7 +82,8 @@
    "pickups": "[x,y] shard top-left, 3 per level.",
    "player": "[c,row] spawn standing on row.",
    "goal": "[c,row] exit door standing on row. goalKind: normal | runaway (exit uses Trap/Runaway door and moves to trap params.to) | flipped (hangs under a ceiling, used with gravity) | none (door arrives later via the trap).",
-   "traps": "One or more traps: type (implementation id), name, desc, zone [c,r,w,h] trigger area, arrow [x1,y1,x2,y2] motion, ghosts (the ACTIVE state and where it ends up, same format as props), ghostSpikes/ghostBlocks/ghostGoal, params (starting values to tune)."
+   "traps": "One or more traps: type (implementation id), name, desc, zone [c,r,w,h] trigger area, arrow [x1,y1,x2,y2] motion, ghosts (the ACTIVE state and where it ends up, same format as props), ghostSpikes/ghostBlocks/ghostGoal, params (starting values to tune).",
+   "saws": "Optional list of always-visible saw hazards (not hidden traps). Fixed spinner: {kind:'fixedSpinner',col,row,mount:'ceiling'|'wallLeft'|'wallRight'} where (col,row) is the tile the disc centre sits in. Ground runner: {kind:'groundRunner',row,track:{from,to},start,speedTilesPerSec:3,pauseSec:0.3} where row is the floor surface the disc is half buried in."
   }
  },
  "levels": [

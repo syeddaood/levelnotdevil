@@ -29,7 +29,7 @@ export const player = {
 };
 
 export const world = {
-  solids: [], movers: [], spikes: [], orbs: [], saws: [], coins: [], crates: [],
+  solids: [], movers: [], spikes: [], orbs: [], saws: [], sawSpinners: [], sawRunners: [], coins: [], crates: [],
   turrets: [], bullets: [], switches: [], crushers: [],
   pendulums: [], drops: [],
   gravTriggers: [],

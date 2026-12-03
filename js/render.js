@@ -383,6 +383,31 @@ function drawPendulumSaw(x, y, r, angle, color) {
   ctx.restore();
 }
 
+/** Short arm from a saw's mount (ceiling/wallLeft/wallRight) to its disc. */
+function drawSawMount(sw, th) {
+  const r = sw.r, reach = r + TILE * 2;
+  ctx.strokeStyle = th['ui/muted'];
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  if (sw.mount === 'wallLeft') { ctx.moveTo(sw.x - reach, sw.y); ctx.lineTo(sw.x - r, sw.y); }
+  else if (sw.mount === 'wallRight') { ctx.moveTo(sw.x + r, sw.y); ctx.lineTo(sw.x + reach, sw.y); }
+  else { ctx.moveTo(sw.x, sw.y - reach); ctx.lineTo(sw.x, sw.y - r); }
+  ctx.stroke();
+}
+
+/** A few short sparks trailing a moving saw runner, opposite its direction. */
+function drawSawSparks(sw, th) {
+  ctx.save();
+  ctx.fillStyle = th['terrain/edge'];
+  for (let i = 1; i <= 3; i++) {
+    ctx.globalAlpha = 0.5 - i * 0.12;
+    ctx.beginPath();
+    ctx.arc(sw.x - sw.dir * (sw.r + i * 5), sw.y - sw.r * 0.3 + Math.sin(sw.angle + i) * 3, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // ------------------------------------------------------------- background --
 
 /** Follows the player on the scrolling axis, clamped to the level edges. */
@@ -662,6 +687,37 @@ export function draw() {
     ctx.fillStyle = th['ui/muted'];
     ctx.fill();
     drawPendulumSaw(p.bx, p.by, p.r, p.angle, th['actor/hazard']);
+  });
+
+  world.sawSpinners.forEach(sw => {
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = th['actor/hazard'];
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r * 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    drawSawMount(sw, th);
+    drawPendulumSaw(sw.x, sw.y, sw.r, sw.angle, th['actor/hazard']);
+  });
+
+  world.sawRunners.forEach(sw => {
+    const slotX0 = sw.loX - sw.r, slotX1 = sw.hiX + sw.r;
+    ctx.fillStyle = th['ui/panel'];
+    ctx.fillRect(slotX0, sw.y - 3, slotX1 - slotX0, 6);
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = th['actor/hazard'];
+    ctx.lineWidth = 1;
+    ctx.strokeRect(slotX0, sw.y - 3, slotX1 - slotX0, 6);
+    ctx.restore();
+    if (sw.pauseT <= 0) drawSawSparks(sw, th);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(sw.x - sw.r - 2, sw.y - sw.r - 2, sw.r * 2 + 4, sw.r + 2);
+    ctx.clip();
+    drawPendulumSaw(sw.x, sw.y, sw.r, sw.angle, th['actor/hazard']);
+    ctx.restore();
   });
 
   world.drops.forEach(d => {

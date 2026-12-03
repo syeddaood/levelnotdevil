@@ -940,6 +940,34 @@ export function updatePlayer(onMoverActivate, dt = 1 / PHYS_FPS) {
     if (dx * dx + dy * dy < (sw.r + 6) * (sw.r + 6)) die();
   });
 
+  // --- saw spinners: always-visible, fixed position, spins forever; deadly
+  // on contact with the disc (circle, 80% of the drawn radius, same "hazard
+  // death box is smaller than its art" convention as HAZARD_SHRINK). ---
+  world.sawSpinners.forEach(sw => {
+    sw.angle += 0.35 * f;
+    const hitR = sw.r * 0.8;
+    const dx = cx - sw.x, dy = cy - sw.y;
+    if (dx * dx + dy * dy < hitR * hitR) die();
+  });
+
+  // --- saw runners: always-visible, slides between two end stops on one
+  // row at a steady speed, pausing at each end, then reversing; only the
+  // top half (above the floor it's half-buried in) is deadly — the slot
+  // itself is safe to walk on when the saw isn't there. ---
+  world.sawRunners.forEach(sw => {
+    sw.angle += 0.35 * f;
+    if (sw.pauseT > 0) {
+      sw.pauseT = Math.max(0, sw.pauseT - dt);
+    } else {
+      sw.x += sw.dir * sw.speed * dt;
+      if (sw.x <= sw.loX) { sw.x = sw.loX; sw.dir = 1; sw.pauseT = sw.pauseSec; }
+      else if (sw.x >= sw.hiX) { sw.x = sw.hiX; sw.dir = -1; sw.pauseT = sw.pauseSec; }
+    }
+    const hitR = sw.r * 0.8;
+    const box = { x: sw.x - hitR, y: sw.y - hitR, w: hitR * 2, h: hitR };
+    if (rectsHit({ x: player.x, y: player.y, w: PW, h: PH }, box)) die();
+  });
+
   // --- pendulum blades: swing from a fixed anchor; always visible (no stealth) ---
   world.pendulums.forEach(p => {
     p.t += p.speed * f;

@@ -2,7 +2,7 @@
 // movers/crumble/checkpoints/shards/props/goal/player) plus that level's
 // trap(s). Also owns level reset / goto / advance.
 
-import { TILE, PH, DOOR_W, DOOR_H, PAD_BOOST, mulberry32 } from './config.js';
+import { TILE, PH, DOOR_W, DOOR_H, PAD_BOOST, SAW_R, mulberry32 } from './config.js';
 import { tileRect, tilePoint, tileOrb } from './tileUtil.js';
 import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
 import { meta, player, world, hooks } from './state.js';
@@ -114,6 +114,37 @@ function buildCheckpoints(level) {
   });
 }
 
+/** Always-visible saw hazards (not hidden traps) — `level.saws`, see
+ * grid.fields.saws. A fixed spinner never moves; a ground runner slides
+ * between its two end stops, pausing at each end, and is only deadly above
+ * the floor surface it's half-buried in (handled in physics.js). */
+function buildSaws(level) {
+  world.sawSpinners = [];
+  world.sawRunners = [];
+  (level.saws || []).forEach(s => {
+    if (s.kind === 'fixedSpinner') {
+      const p = tilePoint(s.col, s.row);
+      world.sawSpinners.push({
+        x: p.x + TILE / 2, y: p.y + TILE / 2, r: SAW_R,
+        mount: s.mount || 'ceiling', angle: 0
+      });
+    } else if (s.kind === 'groundRunner') {
+      const c0 = Math.min(s.track.from, s.track.to);
+      const c1 = Math.max(s.track.from, s.track.to);
+      const loX = c0 * TILE, hiX = c1 * TILE;
+      const startC = s.start != null ? s.start : s.track.from;
+      const startX = startC * TILE;
+      world.sawRunners.push({
+        x: startX, y: s.row * TILE, loX, hiX, r: SAW_R,
+        dir: startX <= (loX + hiX) / 2 ? 1 : -1,
+        speed: (s.speedTilesPerSec || 3) * TILE, // px/sec
+        pauseSec: s.pauseSec != null ? s.pauseSec : 0.3,
+        pauseT: 0, angle: 0
+      });
+    }
+  });
+}
+
 function buildOrbs(level) {
   world.orbs = (level.orbs || []).map(o => {
     const po = tileOrb(o);
@@ -179,6 +210,8 @@ export function buildLevel(level) {
   world.spikes = [];
   world.orbs = [];
   world.saws = [];
+  world.sawSpinners = [];
+  world.sawRunners = [];
   world.coins = [];
   world.crates = [];
   world.turrets = [];
@@ -212,6 +245,7 @@ export function buildLevel(level) {
   buildMovers(level);
   buildCheckpoints(level);
   buildOrbs(level);
+  buildSaws(level);
   buildProps(level);
   buildFakeDoors(level);
   buildShards(level);
