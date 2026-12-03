@@ -44,10 +44,10 @@ export function initInput() {
         e.preventDefault(); moveSelect(1); return;
       }
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-        e.preventDefault(); moveRow(1); return;
+        e.preventDefault(); moveRow(-1); return;
       }
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
-        e.preventDefault(); moveRow(-1); return;
+        e.preventDefault(); moveRow(1); return;
       }
       if (e.key === 'Tab') {
         e.preventDefault(); switchWorld(e.shiftKey ? -1 : 1); return;

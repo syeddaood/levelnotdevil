@@ -220,6 +220,9 @@ function fit() {
     const o = document.getElementById(id);
     if (o) { o.style.width = w + 'px'; o.style.height = h + 'px'; }
   }
+  // The level map has its own stacked layout for portrait screens and fills the
+  // whole viewport there instead of the letterboxed 16:9 strip (css #map-screen.is-portrait).
+  document.getElementById('map-screen')?.classList.toggle('is-portrait', innerWidth < innerHeight);
 }
 
 function boot() {
