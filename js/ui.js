@@ -38,7 +38,7 @@ export function syncHud() {
   el.lvl.textContent = lvl.secret ? '?' : lvl.num;
   if (el.shards) {
     const taken = (world.shards || []).filter(s => s.taken).length;
-    const banked = shardsFor(meta.levelIndex);
+    const banked = meta.custom ? 0 : shardsFor(meta.levelIndex);
     el.shards.textContent = Math.max(taken, banked) + '/3';
   }
   if (el.hud) {

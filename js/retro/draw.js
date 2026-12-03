@@ -178,22 +178,27 @@ function drawBlock(S, box, cells, springing, set) {
 
 // ---- the level, into the offscreen surface ------------------------------------
 
+// Where the level is drawn on the canvas: the game uses the whole canvas at 1:1;
+// the stage builder draws a smaller view between its toolbars.
+const VIEW = { s: 1, x: 0, y: 0, w: ART_W, h: ART_H };
+
 function drawArt(S, camX, camY) {
   g = ctx;
-  g.save(); g.setTransform(SC, 0, 0, SC, 0, 0);
+  g.save(); g.setTransform(SC * VIEW.s, 0, 0, SC * VIEW.s, VIEW.x, VIEW.y);
+  if (VIEW.s !== 1) { g.beginPath(); g.rect(0, 0, VIEW.w, VIEW.h); g.clip(); }
   const shx = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0, shy = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0;
   g.translate(-camX + shx, -camY + shy);
-  const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(S.cols - 1, Math.ceil((camX + ART_W) / T) + 1);
-  const r0 = Math.max(0, Math.floor(camY / T) - 1), r1 = Math.min(S.rows - 1, Math.ceil((camY + ART_H) / T) + 1);
+  const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(S.cols - 1, Math.ceil((camX + VIEW.w) / T) + 1);
+  const r0 = Math.max(0, Math.floor(camY / T) - 1), r1 = Math.min(S.rows - 1, Math.ceil((camY + VIEW.h) / T) + 1);
 
   // sky, stars and a far ridge of tombstones
-  g.fillStyle = pal.sky; g.fillRect(camX - 8, camY - 8, ART_W + 16, ART_H + 16);
+  g.fillStyle = pal.sky; g.fillRect(camX - 8, camY - 8, VIEW.w + 16, VIEW.h + 16);
   g.fillStyle = pal.far;
   for (let c = c0; c <= c1; c++) {
     const h = hash(c, 7);
     for (let rr = r0; rr <= r1; rr += 10) { const hh = hash(c, rr); if (hh % 9 === 0) g.fillRect(c * T + (hh >>> 4) % 16, rr * T + (hh >>> 9) % 160, 1, 1); }
-    const ridge = camY + 205 + Math.round(Math.sin(c * 0.35) * 6 + Math.sin(c * 0.11) * 10);
-    g.fillRect(c * T, ridge, T, ART_H - (ridge - camY) + 8);
+    const ridge = camY + VIEW.h - 155 + Math.round(Math.sin(c * 0.35) * 6 + Math.sin(c * 0.11) * 10);
+    g.fillRect(c * T, ridge, T, VIEW.h - (ridge - camY) + 8);
     if (h % 7 === 0) { g.fillRect(c * T + 5, ridge - 7, 6, 7); g.fillRect(c * T + 6, ridge - 8, 4, 1); }
     if (h % 11 === 0) { g.fillRect(c * T + 7, ridge - 10, 2, 10); g.fillRect(c * T + 4, ridge - 7, 8, 2); }
   }
@@ -202,9 +207,9 @@ function drawArt(S, camX, camY) {
   // static ground (and idle traps disguised as ground) from the cache
   terrain(S);
   const set = cache.set;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.save(); g.setTransform(VIEW.s, 0, 0, VIEW.s, VIEW.x, VIEW.y);
   const sx = Math.round((camX - shx) * SC), sy = Math.round((camY - shy) * SC);
-  const sw = Math.min(Math.round(ART_W * SC), cache.canvas.width - Math.max(0, sx)), sh = Math.min(Math.round(ART_H * SC), cache.canvas.height - Math.max(0, sy));
+  const sw = Math.min(Math.round(VIEW.w * SC), cache.canvas.width - Math.max(0, sx)), sh = Math.min(Math.round(VIEW.h * SC), cache.canvas.height - Math.max(0, sy));
   if (sw > 0 && sh > 0) g.drawImage(cache.canvas, Math.max(0, sx), Math.max(0, sy), sw, sh, Math.max(0, -sx), Math.max(0, -sy), sw, sh);   // 1:1 copy
   g.restore();
 
@@ -242,8 +247,8 @@ function drawArt(S, camX, camY) {
     g.fillStyle = got ? pal.goal : pal.muted; g.fillRect(x + 1, y - 18, 7, 5);
   }
   for (const t of S.traps) if (t.kind === 'lava' && t.y < S.rows * T) {
-    const y = Math.round(t.y); g.fillStyle = pal.hazard; g.fillRect(camX - 8, y + 2, ART_W + 16, S.rows * T - y + 16);
-    g.fillStyle = pal.text; for (let x = Math.floor(camX / 4) * 4; x < camX + ART_W; x += 4) g.fillRect(x, y + ((Math.floor(x / 4 + S.time * 6) % 2) ? 0 : 1), 3, 1);
+    const y = Math.round(t.y); g.fillStyle = pal.hazard; g.fillRect(camX - 8, y + 2, VIEW.w + 16, S.rows * T - y + 16);
+    g.fillStyle = pal.text; for (let x = Math.floor(camX / 4) * 4; x < camX + VIEW.w; x += 4) g.fillRect(x, y + ((Math.floor(x / 4 + S.time * 6) % 2) ? 0 : 1), 3, 1);
   }
   g.restore();
 }
@@ -344,4 +349,23 @@ export function drawRetro() {
     ctx.fillText('SHOW ME · WATCH THE GHOST', W / 2, H - 24); ctx.restore();
   }
   drawTitleCard(th);
+}
+
+// ---- stage builder preview ------------------------------------------------------
+
+/** Draws stage S as the player will see it before anything fires (hidden traps look
+ * like plain ground), scaled by `view.s` and placed at (view.x, view.y) on the canvas,
+ * showing view.w x view.h art px from (camX, camY). Leaves ctx in that view's
+ * coordinates (game px from the stage origin) for the builder's overlays. */
+export function drawStagePreview(S, camX, camY, view) {
+  pal = palette(world.theme);
+  Object.assign(VIEW, view);
+  drawArt(S, camX, camY);
+  Object.assign(VIEW, { s: 1, x: 0, y: 0, w: ART_W, h: ART_H });
+  ctx.setTransform(view.s, 0, 0, view.s, view.x, view.y);
+  ctx.beginPath(); ctx.rect(0, 0, view.w * K, view.h * K); ctx.clip();
+  ctx.translate(-camX * K, -camY * K);
+  for (const tr of S.traps) if (tr.kind === 'fakeDoor') drawDoor(doorPortal((tr.at[0] + 0.5) * T, (tr.at[1] + 1) * T, false), world.theme);
+  drawDoor(doorPortal(S.door.x, S.door.y, false), world.theme, { cosmetic: true, t: performance.now() / 1000 });
+  drawSpriteAt(spriteGeom(S.p, 1), 1, FRAME_B);
 }

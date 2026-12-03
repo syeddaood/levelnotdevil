@@ -18,6 +18,7 @@ import { tickHints, tickGhostReplay } from './hints.js';
 import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
 import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js';
 import { syncHud } from './ui.js';
+import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink } from './retro/builder.js';
 import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
@@ -40,6 +41,7 @@ const retroCallbacks = {
 function onMoverActivate() { showMsg('IT MOVES?!', 800); }
 
 function finishPortalTransit() {
+  if (meta.custom) { customCleared(); return; }   // a stage from the stage builder
   if (isDailyActive()) {
     const { streak, alreadyDoneToday } = finishDailyChallenge();
     meta.state = 'daily_done'; meta.vanishT = 0;
@@ -153,6 +155,12 @@ function update(dt) {
     return;
   }
 
+  if (meta.state === 'custom_done') {
+    meta.vanishT++;
+    if (meta.vanishT > 110) customDoneNext();
+    return;
+  }
+
   if (meta.state === 'daily_done') {
     meta.vanishT++;
     if (meta.vanishT > 150) { hideMsg(); showTitleScreen(); }
@@ -207,10 +215,9 @@ function fit() {
   const h = Math.max(1, Math.floor(H * s));
   el.cv.style.width = w + 'px';
   el.cv.style.height = h + 'px';
-  const map = document.getElementById('map-screen');
-  if (map) {
-    map.style.width = w + 'px';
-    map.style.height = h + 'px';
+  for (const id of ['map-screen', 'builder-screen']) {
+    const o = document.getElementById(id);
+    if (o) { o.style.width = w + 'px'; o.style.height = h + 'px'; }
   }
 }
 
@@ -236,6 +243,11 @@ function boot() {
       requestAnimationFrame(loop);
       return;
     }
+    if (meta.state === 'build') {
+      if (isBuilderOpen()) tickBuilder(dt);
+      requestAnimationFrame(loop);
+      return;
+    }
     if (meta.state === 'title') {
       updateTitleScreen(dt);
       requestAnimationFrame(loop);
@@ -249,7 +261,9 @@ function boot() {
 
   // First launch only: the intro plays once, then every later visit (and
   // the end of the intro itself) lands on the title screen.
-  if (hasSeenIntro()) showTitleScreen();
+  // A shared stage link (#play=<code>) goes straight into that stage.
+  if (hasSharedLink()) { showTitleScreen(); openSharedLink(); }
+  else if (hasSeenIntro()) showTitleScreen();
   else startIntro();
 }
 boot();

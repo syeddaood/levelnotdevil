@@ -65,6 +65,9 @@ canvas {
 #wrap.on-map #hud,
 #wrap.on-map #controls { visibility: hidden; pointer-events: none; }
 
+#wrap.on-build #hud,
+#wrap.on-build #controls,
+#wrap.on-build #msg,
 #wrap.on-title #hud,
 #wrap.on-title #controls,
 #wrap.on-title #msg { visibility: hidden; pointer-events: none; }
@@ -748,4 +751,76 @@ canvas {
 @media (max-width: 900px) {
   #wrap { width: min(1600px, 94vw, calc((100dvh - 64px) * 16 / 9)); }
   .gy-epitaph { min-width: 160px; }
+}
+
+/* ---- Stage builder (js/retro/builder.js) ----------------------------------
+ * Sits over the canvas at the canvas's exact size (fit() in main.js). The
+ * stage itself is drawn on the canvas between the top bar and the tool tray;
+ * these bars are 46/540 and 124/540 of the height (TOP / BOTTOM in builder.js).
+ * Sizes use container units so the UI scales with the canvas. */
+#builder-screen {
+  position: absolute; inset: 0; z-index: 6; margin: auto;
+  container-type: size;
+  font-family: "Silkscreen", "Courier New", monospace;
+  color: var(--b-text, #fff);
+  pointer-events: none;
+}
+#builder-screen[hidden] { display: none !important; }
+#builder-screen > * { pointer-events: auto; }
+.bld-top {
+  position: absolute; left: 0; right: 0; top: 0; height: 8.52cqh;
+  display: flex; align-items: center; gap: 0.6cqw; padding: 0 0.8cqw; box-sizing: border-box;
+  background: var(--b-far, #1F1747); border-bottom: 2px solid var(--b-edge, #888);
+}
+.bld-view { position: absolute; left: 0; right: 0; top: 8.52cqh; bottom: 22.96cqh; cursor: crosshair; touch-action: none; pointer-events: auto; }
+.bld-tray {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 22.96cqh;
+  display: flex; flex-direction: column; gap: 0.8cqh; padding: 0.8cqh 0.8cqw; box-sizing: border-box;
+  background: var(--b-far, #1F1747); border-top: 2px solid var(--b-edge, #888);
+}
+.bld-tray-row { display: flex; gap: 0.6cqw; align-items: center; }
+.bld-tabs, .bld-tools { display: flex; flex-wrap: wrap; gap: 0.5cqw; }
+.bld-tabs { flex: 1; }
+.bld-scroll { display: flex; gap: 0.4cqw; }
+.bld-btn, .bld-tab, .bld-tool, .bld-select, .bld-name, .bld-num, .bld-code {
+  font: inherit; font-size: 1.95cqh; color: var(--b-text, #fff);
+  background: var(--b-sky, #120E2B); border: 2px solid var(--b-edge, #888); border-radius: 3px;
+  padding: 0.5cqh 0.7cqw; cursor: pointer; line-height: 1.2;
+}
+.bld-top .bld-btn, .bld-top .bld-select, .bld-top .bld-name { font-size: 1.75cqh; white-space: nowrap; padding: 0.5cqh 0.55cqw; }
+.bld-btn:hover, .bld-tab:hover, .bld-tool:hover { border-color: var(--b-text, #fff); }
+.bld-btn:focus-visible, .bld-tab:focus-visible, .bld-tool:focus-visible { outline: 2px solid var(--b-goal, #ff0); outline-offset: 1px; }
+.bld-tab { opacity: 0.7; }
+.bld-tab.is-on { opacity: 1; background: var(--b-edge, #888); color: var(--b-sky, #000); }
+.bld-tool { font-size: 1.85cqh; padding: 0.9cqh 0.8cqw; }
+.bld-tool.is-hidden { border-style: dashed; border-color: var(--b-hazard, #f44); }
+.bld-tool.is-on { background: var(--b-text, #fff); color: var(--b-sky, #000); }
+.bld-tip { font-size: 1.8cqh; color: var(--b-muted, #aaa); font-family: "Pixelify Sans", "Courier New", monospace; }
+.bld-name { width: 15cqw; cursor: text; text-transform: uppercase; }
+.bld-list { max-width: 14cqw; }
+.bld-sep { width: 2px; align-self: stretch; margin: 1.6cqh 0.2cqw; background: var(--b-edge, #888); opacity: 0.5; }
+.bld-grow { flex: 1; }
+.bld-badge { font-size: 1.7cqh; color: var(--b-muted, #aaa); white-space: nowrap; }
+.bld-badge.is-ok { color: var(--b-goal, #ff0); }
+.bld-play { background: var(--b-goal, #ff0); color: var(--b-sky, #000); border-color: var(--b-goal, #ff0); }
+.bld-danger { border-color: var(--b-hazard, #f44); color: var(--b-hazard, #f44); }
+.bld-panel, .bld-share-panel {
+  position: absolute; right: 1cqw; top: 10cqh; width: 27cqw; max-height: 62cqh; overflow: auto;
+  display: flex; flex-direction: column; gap: 0.9cqh; padding: 1.2cqh 1cqw; box-sizing: border-box;
+  background: var(--b-far, #1F1747); border: 2px solid var(--b-edge, #888); border-radius: 4px;
+  font-size: 1.8cqh;
+}
+.bld-panel[hidden], .bld-share-panel[hidden], .bld-toast[hidden] { display: none; }
+.bld-share-panel { left: 50%; right: auto; transform: translateX(-50%); width: 46cqw; }
+.bld-share-panel p { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; color: var(--b-muted, #aaa); }
+.bld-panel-title { font-size: 2.1cqh; color: var(--b-goal, #ff0); }
+.bld-field { display: flex; flex-direction: column; gap: 0.4cqh; }
+.bld-field span { color: var(--b-muted, #aaa); font-size: 1.6cqh; }
+.bld-panel .bld-select { width: 100%; font-size: 1.6cqh; }
+.bld-num { width: 100%; box-sizing: border-box; cursor: text; }
+.bld-code { width: 100%; box-sizing: border-box; font-size: 1.6cqh; cursor: text; }
+.bld-toast {
+  position: absolute; left: 50%; top: 11cqh; transform: translateX(-50%);
+  padding: 0.8cqh 1.2cqw; font-size: 2cqh; pointer-events: none;
+  background: var(--b-sky, #000); border: 2px solid var(--b-goal, #ff0); color: var(--b-text, #fff); border-radius: 3px;
 }

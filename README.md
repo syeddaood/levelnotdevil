@@ -55,6 +55,19 @@ collapsing runs, pop-up spikes and flames, falling slabs, hidden blocks and saws
 runaway / climbing / fake doors, springs, warps, and invisible rule zones (mirror,
 ice, forced jump, freeze, gravity).
 
+## Stage builder
+
+Title screen → BUILD (`js/retro/builder.js`). Paint ground and spikes, place the
+start, door, shards and checkpoints, and drop in any of the 25 traps (hidden ones
+are marked with dashed outlines only in the builder). Select a trap to change when
+it fires, its trigger area and its settings. Stages are saved in this browser
+(`localStorage` key `til-builder-v1`) and use the same JSON as the story stages.
+
+▶ TEST plays the stage; clearing it unlocks SHARE, which gives a link
+(`#play=TIL1.…`, the stage JSON deflated and base64url-encoded) and a code for
+PLAY A CODE. Opening the link drops straight into the stage with the traps hidden.
+Builder stages never touch story progress or stats.
+
 ## Ads (all four sides)
 
 Slots surround the canvas: `#ad-top`, `#ad-bottom`, `#ad-left`, `#ad-right`.

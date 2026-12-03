@@ -35,7 +35,7 @@ export function retroTwistOk(i, twistId) {
   if (twistId !== 'faster') return true;
   return E.runScript(JSON.parse(JSON.stringify(d)), sol.solution, 40, false, { speed: 1.25 }).won;
 }
-export function hasRetroSolution(i) { const d = RETRO_LEVELS[i]; return !!(d && SOLUTIONS[d.id]); }
+export function hasRetroSolution(i) { if (meta.custom) return false; const d = RETRO_LEVELS[i]; return !!(d && SOLUTIONS[d.id]); }
 
 function dailyOpts() {
   const id = meta.daily && meta.daily.twistId;
@@ -44,11 +44,12 @@ function dailyOpts() {
 
 /** Build the stage at meta.levelIndex (respawning at meta.checkpoint if set). */
 export function retroLoad() {
-  const base = RETRO_LEVELS[meta.levelIndex];
+  // meta.custom: a stage from the stage builder (js/retro/builder.js) instead of a story stage
+  const base = meta.custom ? meta.custom.def : RETRO_LEVELS[meta.levelIndex];
   const cp = meta.checkpoint && meta.checkpoint.cell ? meta.checkpoint.cell : null;
   // deep copy so the engine's runtime fields never leak into the shared level data
   const def = JSON.parse(JSON.stringify(base)); def._spawn = cp;
-  const opts = dailyOpts();
+  const opts = meta.custom ? {} : dailyOpts();
   if (opts.shardsBite) moveShardsOffRoute(def);
   R.def = def; R.S = E.build(def, opts); R.acc = 0; R.ghost = null; R.flash = 0; R.autoplay = null;
 
@@ -202,6 +203,7 @@ function causeRect(S) {
 // ---- "Show me": replays the recorded winning run as a ghost -------------------
 
 export function retroStartShowMe() {
+  if (meta.custom) return false;
   const base = RETRO_LEVELS[meta.levelIndex]; const sol = SOLUTIONS[base.id];
   if (!sol) return false;
   const def = JSON.parse(JSON.stringify(base));
@@ -232,6 +234,9 @@ export function stopShowMe() {
   R.ghost = null; player.hidden = false; player.locked = false;
   if (R.S) { R.camX = camTargetX(); R.camY = camTargetY(); syncShell(); }
 }
+
+/** For tests: drive the live stage with any input script (see engine scriptPlayer). */
+export function retroAutoplayScript(script) { if (!R.S) return false; R.autoplay = E.scriptPlayer(R.S, script); return true; }
 
 /** For tests / Playwright: drive the live stage with its recorded winning run. */
 export function retroAutoplay() {

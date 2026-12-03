@@ -20,8 +20,9 @@ import {
 import { cosmeticRowState, cycleCosmetic } from './cosmetics.js';
 import { startDailyChallenge, hasPlayedToday, dailyStreak } from './daily.js';
 import { ctx } from './ui.js';
+import { openBuilder } from './retro/builder.js';
 
-const ITEMS = ['play', 'levels', 'settings', 'daily'];
+const ITEMS = ['play', 'levels', 'settings', 'daily', 'build'];
 const COSMETIC_CATEGORIES = ['fragment', 'doorGlow', 'trail'];
 
 let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl, cosmeticRows, dailyBtn, dailyStreakEl;
@@ -117,6 +118,7 @@ export function activateSelected() {
   else if (action === 'levels') { enterFullscreenShell(); hideTitleScreen(); showMap(continueIndex()); }
   else if (action === 'settings') { openSettings(); }
   else if (action === 'daily') { enterFullscreenShell(); hideTitleScreen(); startDailyChallenge(); }
+  else if (action === 'build') { hideTitleScreen(); openBuilder(); }
 }
 
 export function moveTitleSelect(dir) {

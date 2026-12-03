@@ -7,10 +7,12 @@ import { gotoLevel, resetPlayer } from './world.js';
 import { LEVELS } from './levels.js';
 import { isIntroActive, skipIntro } from './intro.js';
 import { isTitleOpen, moveTitleSelect, activateSelected, titleBack } from './titleScreen.js';
+import { isBuilderOpen, builderKey, leaveCustomStage } from './retro/builder.js';
 
 export function initInput() {
   addEventListener('keydown', e => {
     if (isIntroActive()) { e.preventDefault(); skipIntro(); return; }
+    if (isBuilderOpen()) { builderKey(e); return; }
 
     if (isTitleOpen()) {
       if (e.key === 'Escape') { e.preventDefault(); titleBack(); return; }
@@ -58,6 +60,7 @@ export function initInput() {
     if (e.key === ' ') e.preventDefault();
     if (e.key === 'Escape' || e.key === 'm' || e.key === 'M') {
       e.preventDefault();
+      if (meta.custom) { leaveCustomStage(); return; }
       showMap(meta.levelIndex);
       return;
     }
@@ -77,6 +80,7 @@ export function initInput() {
 
   document.getElementById('map-back')?.addEventListener('click', e => {
     e.preventDefault();
+    if (meta.custom) { leaveCustomStage(); return; }
     showMap(meta.levelIndex);
   });
 }
