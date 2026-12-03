@@ -14,6 +14,7 @@ import { addSolid, addSpikeRow, makePortal } from './worldBuild.js';
 import { buildProps } from './props.js';
 import { recordAttempt, recordClear } from './stageStats.js';
 import { onStageRestart } from './hints.js';
+import { retroLoad } from './retro/play.js';
 
 function buildBlocks(level) {
   (level.blocks || []).forEach(([c0, c1, r0, r1]) => {
@@ -193,6 +194,7 @@ function placePlayerSpawn(level) {
 }
 
 export function buildLevel(level) {
+  world.retro = false;   // legacy builder: only the dev trap demos use it now
   const wm = worldMeta(level.world) || {};
   const cols = level.cols || 40, rows = level.rows || 22.5;
 
@@ -271,10 +273,6 @@ export function buildLevel(level) {
 }
 
 export function resetPlayer() {
-  const level = currentLevel(meta);
-  buildLevel(level);
-  const spawn = meta.checkpoint || world.spawn;
-  player.x = spawn.x; player.y = spawn.y;
   player.vx = 0; player.vy = 0;
   player.dead = false; player.particles = []; player.animT = 0;
   player.coyote = 0; player.jumpBuf = 0;
@@ -283,6 +281,8 @@ export function resetPlayer() {
   meta.state = 'play'; world.chunks = []; meta.hintShown = false;
   meta.playT = 0;
   meta.titleT = 1;
+  retroLoad();          // all 45 stages run on the retro engine (js/retro/)
+  syncHud();
   onStageRestart();
 }
 

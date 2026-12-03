@@ -31,17 +31,24 @@ const TAUNTS = [
 
 const IMPACT_FRAMES = 18; // ~0.3s @60fps — brief rule A6: freeze + flash the cause before the shatter
 
+// Where the sprite is drawn: retro stages draw a smaller sprite (see js/retro/play.js).
+function spriteGeom() {
+  return (hooks.spriteGeom && hooks.spriteGeom()) || { x: player.x - 8, y: player.y, cell: SPX };
+}
+const camX = () => (world.camera ? world.camera.x : 0), camY = () => (world.camera ? world.camera.y : 0);
+
 export function buildShatterChunks() {
   world.chunks = [];
+  const geo = spriteGeom();
   for (let by = 0; by < 4; by++) for (let bx = 0; bx < 4; bx++) {
     const cells = [];
     for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++)
       if (FRAME_A[by * 4 + cy][bx * 4 + cx] === 'X') cells.push([cx, cy]);
     if (cells.length) world.chunks.push({
-      bx, by, cells,
-      x: player.x - 8 + bx * 4 * SPX, y: player.y + by * 4 * SPX,
+      bx, by, cells, cell: geo.cell,
+      x: geo.x + bx * 4 * geo.cell, y: geo.y + by * 4 * geo.cell,
       vx: (Math.random() - .5) * 7, vy: -Math.random() * 5 - 2,
-      tx: 40 + Math.random() * (W - 120), ty: 40 + Math.random() * (H - 140),
+      tx: camX() + 40 + Math.random() * (W - 120), ty: camY() + 40 + Math.random() * (H - 140),
       phase: Math.random() * 6.28 });
   }
 }
@@ -113,9 +120,10 @@ export function emitTrailParticles() {
 
 function beginReassemble() {
   const st = hooks.startPoint();
+  const geo = (hooks.spawnSpriteGeom && hooks.spawnSpriteGeom()) || { x: st.x - 8, y: st.y - PH, cell: SPX };
   world.chunks.forEach(c => {
-    c.hx = st.x - 8 + c.bx * 4 * SPX;
-    c.hy = (st.y - PH) + c.by * 4 * SPX;
+    c.hx = geo.x + c.bx * 4 * geo.cell;
+    c.hy = geo.y + c.by * 4 * geo.cell;
   });
   meta.state = 'reassemble';
   hooks.hideMsg();
@@ -141,10 +149,11 @@ export function updateEffects() {
     meta.vanishT++;
     if (world.portal) world.portal.hue += 4;
     if (meta.vanishT === 1) {
+      const geo = spriteGeom();
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
         if (FRAME_A[y][x] === 'X') player.particles.push({
-          x: player.x + x * SPX, y: player.y + y * SPX,
-          vx: (Math.random() - .5) * 3, vy: -Math.random() * 4 - 1, s: SP, a: 1.4 });
+          x: geo.x + x * geo.cell, y: geo.y + y * geo.cell,
+          vx: (Math.random() - .5) * 3, vy: -Math.random() * 4 - 1, s: Math.max(1.5, geo.cell), a: 1.4 });
     }
     if (meta.vanishT === 120) showMsg('YOU... VANISHED', 4000);
     if (meta.vanishT === 280 && hooks.showMap) {
@@ -163,8 +172,8 @@ export function updateEffects() {
       if (spd > 0.8 && meta.floatT > 40) { c.vx *= 0.8 / spd; c.vy *= 0.8 / spd; }
       c.x += c.vx; c.y += c.vy;
       if (Math.abs(c.tx - c.x) < 24 && Math.abs(c.ty - c.y) < 24) {
-        c.tx = 40 + Math.random() * (W - 120);
-        c.ty = 40 + Math.random() * (H - 140);
+        c.tx = camX() + 40 + Math.random() * (W - 120);
+        c.ty = camY() + 40 + Math.random() * (H - 140);
       }
       c.y += Math.sin(meta.floatT / 25 + c.phase) * 0.35;
     });

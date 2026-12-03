@@ -17,6 +17,8 @@ import { hasSeenIntro } from './progress.js';
 import { tickHints, tickGhostReplay } from './hints.js';
 import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
 import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js';
+import { syncHud } from './ui.js';
+import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
 hooks.startPoint = () => meta.checkpoint || world.spawn;
@@ -25,6 +27,15 @@ hooks.showMsg = showMsg;
 hooks.resetPlayer = resetPlayer;
 hooks.showMap = showMap;
 hooks.applyDailyTwist = applyDailyTwist;
+// retro stages draw a smaller sprite; the shatter / reassemble use its real geometry
+hooks.spriteGeom = () => (world.retro && retroState.S ? retroSpriteGeom() : null);
+hooks.spawnSpriteGeom = () => (world.retro && retroState.S ? retroSpawnGeom() : null);
+const retroCallbacks = {
+  die: cause => die(cause),
+  win: () => startDoorClose(),
+  msg: (text, ms) => showMsg(text, ms),
+  shard: () => syncHud()
+};
 
 function onMoverActivate() { showMsg('IT MOVES?!', 800); }
 
@@ -145,6 +156,7 @@ function update(dt) {
   }
 
   if (meta.state === 'showme') {
+    if (world.retro) { if (!retroTickShowMe(dt)) resetPlayer(); return; }
     if (!tickGhostReplay()) meta.state = 'play';
     updateScrollHud();
     return;
@@ -153,6 +165,12 @@ function update(dt) {
   if (meta.state !== 'play' || player.dead) return;
 
   meta.playT++;
+  if (world.retro) {
+    retroUpdate(dt, retroCallbacks);
+    if (meta.state === 'play' && !player.dead) emitTrailParticles();
+    updateScrollHud();
+    return;
+  }
   updatePlayer(onMoverActivate, dt);
   emitTrailParticles();
   if (meta.state === 'play' && !player.dead) checkPortal();

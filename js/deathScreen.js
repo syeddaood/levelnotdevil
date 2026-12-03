@@ -11,11 +11,14 @@ import { canSkipStage, canShowMe, startGhostReplay } from './hints.js';
 import { noteHintUsed } from './progress.js';
 import { hideMsg } from './ui.js';
 import { showMap } from './map.js';
+import { world } from './state.js';
+import { hasRetroSolution, retroStartShowMe } from './retro/play.js';
 
 let root, skipBtn, showMeBtn;
 const solutionExists = {}; // num -> true/false, cached for the session
 
 async function hasSolution(num) {
+  if (world.retro) return hasRetroSolution(meta.levelIndex);
   if (num in solutionExists) return solutionExists[num];
   try {
     const res = await fetch(`/solutions/${num}.json`, { method: 'HEAD' });
@@ -29,6 +32,15 @@ async function hasSolution(num) {
 async function onShowMe() {
   const lvl = LEVELS[meta.levelIndex];
   if (!lvl) return;
+  if (world.retro) {
+    if (!retroStartShowMe()) return;
+    noteHintUsed();
+    world.chunks = [];
+    meta.state = 'showme';
+    hideMsg();
+    updateDeathScreenUI();
+    return;
+  }
   const res = await fetch(`/solutions/${lvl.num}.json`).catch(() => null);
   if (!res || !res.ok) return;
   const data = await res.json().catch(() => null);

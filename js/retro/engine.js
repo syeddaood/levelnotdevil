@@ -1,0 +1,522 @@
+// The Impossible Levels — retro gameplay core (all 45 stages).
+// Pure simulation, no DOM: physics, collision, every trap type, gravity, rule zones.
+// Units: 16px art tiles (the game draws them at 24px). Fixed step 1/120 s.
+// Used by js/retro/play.js in the game, and headless by scripts/retro-check.mjs.
+
+const T = 16;
+const PHYS = {
+  run: 150,        // px/s   (~9.4 tiles/s)
+  accG: 1900, decG: 2600, accA: 1300,
+  grav: 1500, jumpV: 410, cut: 0.42, maxFall: 540,
+  coyote: 0.1, buffer: 0.12
+};
+const PW = 10, PH = 14;          // player hitbox (the game sprite is drawn 16x16 over it, bottom-centred)
+const SPRING = 0.12;             // trap "spring moment": shake + click, then it moves
+const DT = 1 / 120;
+
+const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const R = (x, y, w, h) => ({ x, y, w, h });
+const tr = (c, r, w, h) => R(c * T, r * T, w * T, h * T);
+
+function build(def, opts) {
+  const cols = def.cols, rows = def.rows;
+  const grid = new Uint8Array(cols * rows);
+  const set = (c0, r0, c1, r1, v) => {
+    for (let r = Math.max(0, r0); r <= Math.min(rows - 1, r1); r++)
+      for (let c = Math.max(0, c0); c <= Math.min(cols - 1, c1); c++) grid[r * cols + c] = v;
+  };
+  def.solids.forEach(s => set(s[0], s[1], s[2], s[3], 1));
+  (def.holes || []).forEach(h => set(h[0], h[1], h[2], h[3], 0));
+
+  const traps = [];
+  for (const d of def.traps) {
+      if (!d.trig) d.trig = { when: ['shard', 'pad', 'portal', 'doorWarp', 'sawPath'].includes(d.kind) ? 'touch' : 'now' };
+    const t = { def: d, id: d.id, kind: d.kind, state: 'idle', timer: 0, armed: !d.trig.after, stopT: 0 };
+    if (d.kind === 'mover') {
+      const [c, r, w, h] = d.rect;
+      set(c, r, c + w - 1, r + h - 1, 0); // movers replace the ground they sit in
+      t.home = tr(c, r, w, h); t.box = { ...t.home }; t.vy = 0; t.cells = { c, r, w, h };
+      if (d.move) { t.target = { x: t.home.x + d.move[0] * T, y: t.home.y + d.move[1] * T }; }
+      t.dx = 0; t.dy = 0;
+    } else if (d.kind === 'collapse') {
+      const [c, r, w, h] = d.rect;
+      set(c, r, c + w - 1, r + h - 1, 0);
+      t.cols = [];
+      for (let i = 0; i < w; i++) t.cols.push({ box: tr(c + i, r, 1, h), home: tr(c + i, r, 1, h), vy: 0, at: i / d.rate, falling: false, c: c + i, r, h, dx: 0, dy: 0 });
+    } else if (d.kind === 'popup') {
+      const [c, r, w, h] = d.rect; t.rect = tr(c, r, w, h); t.cells = { c, r, w, h }; t.rise = d.reverse ? 1 : 0;
+    } else if (d.kind === 'hblock') {
+      const [c, r, w, h] = d.rect; t.box = tr(c, r, w, h); t.cells = { c, r, w, h }; t.revealed = false;
+    } else if (d.kind === 'saw') {
+      t.home = { x: (d.at[0] + 0.5) * T, y: (d.at[1] + 0.5) * T }; t.pos = { ...t.home }; t.rad = 7; t.vy = 0; t.on = false; t.emerge = 0;
+    } else if (d.kind === 'fakeDoor') {
+      t.at = d.at; t.bite = 0;
+    } else if (d.kind === 'sawPath') {          // always-visible saw on a ping-pong path
+      t.pts = d.path.map(p => ({ x: (p[0] + 0.5) * T, y: (p[1] + (d.half ? 1 : 0.5)) * T })); t.pos = { ...t.pts[0] }; t.seg = 1; t.sdir = 1; t.rad = d.big ? 11 : 7; t.emerge = 1;
+      t.state = 'active'; t.armed = true;
+    } else if (d.kind === 'lava') {
+      t.y = d.row * T; t.home = t.y;
+    } else if (d.kind === 'pad') {
+      t.pos = { x: (d.at[0] + 0.5) * T, y: (d.at[1] + 1) * T }; t.home = { ...t.pos }; t.pathI = 0; t.bite = 0;
+    } else if (d.kind === 'portal') {
+      t.a = { x: (d.a[0] + 0.5) * T, y: (d.a[1] + 1) * T }; t.b = { x: (d.b[0] + 0.5) * T, y: (d.b[1] + 1) * T }; t.cool = 0;
+    } else if (d.kind === 'rule') {
+      const [c, r, w, h] = d.rect; t.rect = tr(c, r, w, h); t.inside = false; t.stillT = 0;
+    } else if (d.kind === 'gclock') {
+      t.clock = 0;
+    } else if (d.kind === 'shard') {
+      t.box = R(d.at[0] * T + 4, d.at[1] * T + 3, 8, 10);
+    } else if (d.kind === 'doorWarp') {
+      t.left = d.times || 1;
+    }
+    traps.push(t);
+  }
+
+  // spikes standing on a trap floor ride along with it
+  const spikes = def.spikes.map(s => {
+    const o = { c: s[0], r: s[1], dir: s[2], ox: 0, oy: 0, carrier: null };
+    const sc = s[0], sr = s[2] === 'up' ? s[1] + 1 : s[2] === 'down' ? s[1] - 1 : s[1];
+    for (const t of traps) {
+      if (t.kind === 'mover') { const { c, r, w, h } = t.cells; if (sc >= c && sc < c + w && sr >= r && sr < r + h) o.carrier = t; }
+      if (t.kind === 'collapse') for (const k of t.cols) if (k.c === sc && sr >= k.r && sr < k.r + k.h) o.carrier = k;
+    }
+    return o;
+  });
+  for (const t of traps) if (t.kind === 'popup') {
+    const { c, r, w, h } = t.cells; const sr = t.def.dir === 'up' ? r + h : r - 1;
+    for (const m of traps) if (m.kind === 'mover') { const k = m.cells; if (c >= k.c && c < k.c + k.w && sr >= k.r && sr < k.r + k.h) t.carrier = m; }
+    t.ox = 0; t.oy = 0;
+  }
+  const door = { x: (def.goal[0] + 0.5) * T, y: (def.goal[1] + 1) * T, ceil: !!def.goalCeil }; // bottom-center (top-center when it hangs from the ceiling)
+  if (door.ceil) door.y = def.goal[1] * T;
+  const spawn = def._spawn || def.player;
+  const p = { x: spawn[0] * T + (T - PW) / 2, y: (spawn[1] + 1) * T - PH, w: PW, h: PH, vx: 0, vy: 0,
+    grounded: false, coyote: 0, buffer: 0, jumpHeld: false, cutDone: true, groundRef: null, face: 1, lock: 0 };
+
+  return { def, cols, rows, grid, traps, spikes, door, doorPathI: 0, p, time: 0, dead: false, won: false, killer: null,
+    deadT: 0, events: [], lastJump: false, checkpoint: def._spawn ? def._spawn : null, gflip: false, g: 1, fx: {}, opts: opts || {} };
+}
+
+const solidAt = (S, c, r) => (c < 0 || c >= S.cols) ? 1 : (r < 0 ? 1 : (r >= S.rows ? 0 : S.grid[r * S.cols + c]));
+
+function solidPoint(S, x, y) {
+  if (solidAt(S, Math.floor(x / T), Math.floor(y / T))) return true;
+  const pt = R(x, y, 0.01, 0.01);
+  for (const t of S.traps) {
+    if (t.kind === 'mover' && !t.gone && ov(pt, t.box)) return true;
+    if (t.kind === 'collapse') for (const k of t.cols) if (!k.gone && ov(pt, k.box)) return true;
+  }
+  return false;
+}
+
+// all solid boxes near a rect (tiles + moving solids)
+function solidsNear(S, rect) {
+  const out = [];
+  const c0 = Math.floor(rect.x / T) - 1, c1 = Math.floor((rect.x + rect.w) / T) + 1;
+  const r0 = Math.floor(rect.y / T) - 1, r1 = Math.floor((rect.y + rect.h) / T) + 1;
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (solidAt(S, c, r)) out.push({ ...tr(c, r, 1, 1), ref: null });
+  for (const t of S.traps) {
+    if (t.kind === 'mover' && !t.gone) out.push({ ...t.box, ref: t });
+    if (t.kind === 'collapse') for (const k of t.cols) if (!k.gone) out.push({ ...k.box, ref: k });
+    if (t.kind === 'hblock' && t.revealed) out.push({ ...t.box, ref: t });
+  }
+  return out;
+}
+
+function fire(S, t) {
+  if (t.state !== 'idle') return;
+  t.state = t.def.trig.delay ? 'wait' : 'spring';
+  t.timer = t.def.trig.delay || SPRING;
+  if (t.state === 'spring') S.events.push({ type: 'spring', id: t.id });
+}
+
+function onActive(S, t) {
+  S.events.push({ type: 'active', id: t.id });
+  for (const o of S.traps) if (o.def.trig.after === t.id) o.armed = true;
+}
+
+function playerOn(S, ref) { return S.p.grounded && S.p.groundRef === ref; }
+
+function rules(S) {
+  // invisible rule zones: compute effects for this step
+  const p = S.p, fx = { mirror: false, ice: false, autojump: false, speed: 1, gravity: false };
+  for (const t of S.traps) {
+    if (t.kind !== 'rule') continue;
+    const inside = ov(p, t.rect), live = t.state === 'active' || (t.def.trig.when === 'now' && t.armed);
+    if (!live) { t.inside = inside; continue; }
+    const eff = t.def.effect;
+    if (inside && !t.inside) { S.events.push({ type: 'rule', id: t.id, effect: eff }); if (eff === 'flip') { S.gflip = !S.gflip; S.events.push({ type: 'flip' }); } if (eff === 'mirrorFlip') S.mirrorFlip = !S.mirrorFlip; }
+    if (inside) {
+      if (eff === 'mirror') fx.mirror = true;
+      if (eff === 'ice') fx.ice = true;
+      if (eff === 'autojump') fx.autojump = true;
+      if (eff === 'speed') fx.speed = t.def.value;
+      if (eff === 'gravity') fx.gravity = true;
+      if (eff === 'freeze') { if (p.grounded && Math.abs(p.vx) < 5) { t.stillT += DT; if (t.stillT >= (t.def.value || 1)) kill(S, 'freeze', t.id); } else t.stillT = 0; }
+    } else t.stillT = 0;
+    t.inside = inside;
+  }
+  if (S.mirrorFlip) fx.mirror = !fx.mirror;
+  if (S.opts.mirror) fx.mirror = !fx.mirror;
+  if (S.opts.speed) fx.speed *= S.opts.speed;
+  S.fx = fx; S.g = ((S.gflip ? -1 : 1) * (fx.gravity ? -1 : 1));
+}
+
+function checkTriggers(S, input) {
+  const p = S.p;
+  for (const t of S.traps) {
+    if (t.state !== 'idle' || !t.armed) continue;
+    const g = t.def.trig;
+    const inZone = g.zone ? ov(p, tr(...g.zone)) : false;
+    switch (g.when) {
+      case 'now': if (t.kind !== 'rule') fire(S, t); else if (t.armed) { t.state = 'active'; } break;
+      case 'enter': if (inZone) fire(S, t); break;
+      case 'land': if (playerOn(S, t)) fire(S, t); break;
+      case 'jump': if (inZone && S.justJumped) fire(S, t); break;
+      case 'stop':
+        if (inZone && p.grounded && Math.abs(p.vx) < 5) { t.stopT += DT; if (t.stopT >= g.stop) fire(S, t); }
+        else t.stopT = 0;
+        break;
+      // 'bump' (hidden block) and 'touch' (fake door) are handled in collision code
+    }
+  }
+}
+
+function updateTraps(S) {
+  for (const t of S.traps) {
+    if (t.state === 'wait') { t.timer -= DT; if (t.timer <= 0) { t.state = 'spring'; t.timer = SPRING; S.events.push({ type: 'spring', id: t.id }); } }
+    else if (t.state === 'spring') { t.timer -= DT; if (t.timer <= 0) { t.state = 'active'; onActive(S, t); } }
+
+    if (t.kind === 'mover') {
+      t.dx = 0; t.dy = 0;
+      if (t.state !== 'active' || t.gone) continue;
+      const d = t.def, b = t.box;
+      if (d.fall || t.dropping) {
+        t.vy = Math.min(t.vy + 2600 * DT, 900); t.dy = t.vy * DT; b.y += t.dy;
+        if (b.y > S.rows * T + 40) t.gone = true;
+      } else if (t.target) {
+        const ddx = t.target.x - b.x, ddy = t.target.y - b.y;
+        const dist = Math.hypot(ddx, ddy);
+        if (t.wait > 0) { t.wait -= DT; if (t.wait <= 0) S.events.push({ type: 'spring', id: t.id }); continue; }
+        if (t.hold > 0) { t.hold -= DT; if (t.hold <= 0) { t.target = { x: t.home.x, y: t.home.y }; t.returning = true; } continue; }
+        if (dist < 0.01) continue;
+        const spd = (t.returning ? (d.backSpeed || d.speed) : d.speed) * T * DT;
+        if (dist <= spd) { t.dx = ddx; t.dy = ddy; b.x = t.target.x; b.y = t.target.y; } else { t.dx = ddx / dist * spd; t.dy = ddy / dist * spd; b.x += t.dx; b.y += t.dy; }
+        if (Math.hypot(t.target.x - b.x, t.target.y - b.y) < 0.01) {
+          if (d.thenFall && !t.dropping) { t.dropAt = (t.dropAt ?? d.thenFall); t.dropAt -= DT; if (t.dropAt <= 0) { t.dropping = true; S.events.push({ type: 'spring', id: t.id }); } }
+          else if (d.back && !t.returning) t.hold = d.back;
+          else if (t.returning && d.cycle) { t.returning = false; t.target = { x: t.home.x + d.move[0] * T, y: t.home.y + d.move[1] * T }; t.hold = 0; t.wait = d.cycle; }
+        }
+      }
+    } else if (t.kind === 'collapse') {
+      if (t.state !== 'active') continue;
+      t.timer += DT;
+      for (const k of t.cols) {
+        k.dx = 0; k.dy = 0;
+        if (k.gone) continue;
+        if (!k.falling && t.timer >= k.at) { k.falling = true; k.shake = SPRING; }
+        if (k.falling) {
+          if (k.shake > 0) { k.shake -= DT; continue; }
+          k.vy = Math.min(k.vy + 2600 * DT, 900); k.dy = k.vy * DT; k.box.y += k.dy;
+          if (k.box.y > S.rows * T + 40) k.gone = true;
+        }
+      }
+    } else if (t.kind === 'popup') {
+      if (t.def.reverse) {
+        if (t.state === 'active') { t.downT = (t.downT || 0) + DT; const up = t.def.back && t.downT > t.def.back; t.rise = up ? Math.min(1, t.rise + DT / 0.1) : Math.max(0, t.rise - DT / 0.1); }
+        else t.rise = 1;
+      } else if (t.def.burst) {
+        if (t.state === 'active') { t.on = (t.on || 0) + DT; t.rise = t.on < t.def.burst ? Math.min(1, t.on / 0.06) : 0; }
+      } else if (t.state === 'active' && !t.def.period) t.rise = Math.min(1, t.rise + DT / 0.06);
+    } else if (t.kind === 'saw') {
+      if (t.state !== 'active' || t.gone) continue;
+      if (t.def.drop && !t.landed) {   // dropping spike ball: falls first, then rolls (dir) or rests
+        t.emerge = 1; t.vy = Math.min(t.vy + 2200 * DT, 700); t.pos.y += t.vy * DT;
+        if (solidPoint(S, t.pos.x, t.pos.y + t.rad + 1)) { t.landed = true; t.pos.y = Math.floor((t.pos.y + t.rad + 1) / T) * T - t.rad - 1; t.vy = 0; t.home.x = t.pos.x + 9999; }
+        if (t.pos.y > S.rows * T + 20) t.gone = true;
+        continue;
+      }
+      if (!t.def.dir) continue;
+      if (t.emerge < 1) { t.emerge = Math.min(1, t.emerge + DT / 0.15); continue; }
+      t.pos.x += t.def.dir * t.def.speed * T * DT;
+      // roll along the floor, fall into holes
+      const below = solidPoint(S, t.pos.x, t.pos.y + t.rad + 1);
+      if (!below) { t.vy = Math.min(t.vy + 1500 * DT, 600); t.pos.y += t.vy * DT; } else { t.vy = 0; }
+      const ahead = solidPoint(S, t.pos.x + t.def.dir * t.rad, t.pos.y);
+      if ((ahead && t.emerge >= 1 && Math.abs(t.pos.x - t.home.x) > T) || t.pos.y > S.rows * T + 20) t.gone = true;
+    } else if (t.kind === 'doorRun') {
+      if (t.state !== 'active' || t.done) continue;
+      const path = t.def.path; const tgt = { x: (path[S.doorPathI][0] + 0.5) * T, y: (path[S.doorPathI][1] + 1) * T };
+      const sp = t.def.speed * T * DT; const dx = tgt.x - S.door.x, dy = tgt.y - S.door.y; const dist = Math.hypot(dx, dy);
+      if (dist <= sp) { S.door.x = tgt.x; S.door.y = tgt.y; S.doorPathI++; if (S.doorPathI >= path.length) t.done = true; }
+      else { S.door.x += dx / dist * sp; S.door.y += dy / dist * sp; }
+    } else if (t.kind === 'fakeDoor') {
+      if (t.state === 'active') t.bite = Math.min(1, t.bite + DT / 0.08);
+    } else if (t.kind === 'sawPath') {
+      const tgt = t.pts[t.seg], sp = t.def.speed * T * DT, dx = tgt.x - t.pos.x, dy = tgt.y - t.pos.y, dist = Math.hypot(dx, dy);
+      if (t.pause > 0) { t.pause -= DT; continue; }
+      if (dist <= sp) { t.pos.x = tgt.x; t.pos.y = tgt.y; if (t.seg + t.sdir < 0 || t.seg + t.sdir >= t.pts.length) { t.sdir *= -1; t.pause = t.def.pause || 0.3; } t.seg += t.sdir; }
+      else { t.pos.x += dx / dist * sp; t.pos.y += dy / dist * sp; }
+    } else if (t.kind === 'lava') {
+      if (t.state === 'active') t.y = Math.max(t.def.stop * T, t.y - t.def.speed * T * DT);
+    } else if (t.kind === 'pad') {
+      if (t.state === 'active' && t.def.path && !t.done) {
+        const p = t.def.path[t.pathI], tgt = { x: (p[0] + 0.5) * T, y: (p[1] + 1) * T }, sp = t.def.speed * T * DT;
+        const dx = tgt.x - t.pos.x, dy = tgt.y - t.pos.y, dist = Math.hypot(dx, dy);
+        if (dist <= sp) { t.pos = tgt; t.pathI++; if (t.pathI >= t.def.path.length) t.done = true; } else { t.pos.x += dx / dist * sp; t.pos.y += dy / dist * sp; }
+      }
+    } else if (t.kind === 'gclock') {
+      if (t.state === 'active') { t.clock += DT; if (t.clock >= t.def.period) { t.clock -= t.def.period; S.gflip = !S.gflip; S.events.push({ type: 'flip' }); } }
+    } else if (t.kind === 'popup' && t.def.period) {
+      // flame jet / timed spikes: cycles on/off once active
+    }
+    if (t.kind === 'popup' && t.def.period && t.state === 'active') {
+      const [on, off] = t.def.period, ph = ((S.time - (t.t0 ??= S.time) + (t.def.phase || 0)) % (on + off));
+      const live = ph < on;
+      t.rise = live ? Math.min(1, ph / 0.08) : 0; t.warn = !live && (on + off - ph) < 0.35;
+    }
+  }
+}
+
+// carry the player with the solid they stand on; crush if squeezed
+function carryAndCrush(S) {
+  const p = S.p;
+  const ref = p.grounded ? p.groundRef : null;
+  if (ref && (ref.dx || ref.dy)) {
+    p.x += ref.dx;
+    if (ref.dy < 0) p.y += ref.dy;               // lifted up
+    else if (ref.dy > 0 && ref.dy < 6) p.y += ref.dy; // gentle drop: stay attached
+  }
+  // pushed by a moving solid
+  for (const s of solidsNear(S, p)) {
+    if (!s.ref || !ov(p, s)) continue;
+    const mx = s.ref.dx || 0, my = s.ref.dy || 0;
+    if (Math.abs(mx) >= Math.abs(my) && mx !== 0) p.x = mx > 0 ? s.x + s.w : s.x - p.w;
+    else if (my < 0) { p.y = s.y - p.h; p.vy = Math.min(p.vy, 0); }
+    else if (my > 0) { p.y = s.y + s.h; }
+    for (const o of solidsNear(S, p)) if (o !== s && ov(p, o)) { return kill(S, 'crush', s.ref ? (s.ref.id || 'collapse') : 'wall'); }
+  }
+}
+
+function moveAxis(S, axis, amount) {
+  const p = S.p;
+  if (axis === 'x') {
+    p.x += amount;
+    for (const s of solidsNear(S, p)) if (ov(p, s)) {
+      const lip = S.g > 0 ? (p.y + p.h) - s.y : (s.y + s.h) - p.y;     // tiny ledge (float error): step onto it
+      if (lip > 0 && lip <= 1.0) { if (S.g > 0) p.y = s.y - p.h; else p.y = s.y + s.h; continue; }
+      if (amount > 0) p.x = s.x - p.w; else if (amount < 0) p.x = s.x + s.w; p.vx = 0;
+    }
+  } else {
+    p.y += amount;
+    let landed = null;
+    for (const s of solidsNear(S, p)) if (ov(p, s)) {
+      if (amount > 0) { p.y = s.y - p.h; p.vy = 0; }
+      else if (amount < 0) { p.y = s.y + s.h; p.vy = 0; }
+      if (amount * S.g > 0) landed = s.ref || 'tile';
+    }
+    // hidden blocks: solid only when hit from below
+    if (amount < 0) for (const t of S.traps) if (t.kind === 'hblock' && !t.revealed && ov(p, t.box)) {
+      t.revealed = true; t.state = "active"; p.y = t.box.y + t.box.h; p.vy = 40; p.vx *= 0.15; S.events.push({ type: 'bonk', id: t.id });
+    }
+    return landed;
+  }
+}
+
+function hazards(S) {
+  const p = S.p;
+  const hit = (r) => ov(p, r);
+  const spikeBox = (c, r, dir, rise = 1) => {
+    const x = c * T, y = r * T, depth = 7 * rise;
+    if (dir === 'up') return R(x + 3, y + T - depth, T - 6, depth);
+    if (dir === 'down') return R(x + 3, y, T - 6, depth);
+    if (dir === 'left') return R(x + T - depth, y + 3, depth, T - 6);
+    return R(x, y + 3, depth, T - 6);
+  };
+  for (const s of S.spikes) { const b = spikeBox(s.c, s.r, s.dir); b.x += s.ox; b.y += s.oy; if (hit(b)) return kill(S, 'spike', 'spikes'); }
+  for (const t of S.traps) {
+    if (t.kind === 'popup' && t.rise > 0.3 && t.def.style === 'flame') {
+      const { c, r, w, h } = t.cells; const b = tr(c, r, w, h); const inset = 3;
+      if (hit(R(b.x + inset, b.y + inset, b.w - inset * 2, b.h - inset * 2))) return kill(S, 'fire', t.id);
+      continue;
+    }
+    if (t.kind === 'popup' && t.rise > 0.3) {
+      const { c, r, w, h } = t.cells;
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const b = spikeBox(c + i, r + j, t.def.dir, t.rise); b.x += t.ox || 0; b.y += t.oy || 0; if (hit(b)) return kill(S, 'spike', t.id); }
+    }
+    if (t.kind === 'saw' && t.state === 'active' && !t.gone && t.emerge > 0.5) {
+      const cx = Math.max(p.x, Math.min(t.pos.x, p.x + p.w)), cy = Math.max(p.y, Math.min(t.pos.y, p.y + p.h));
+      if ((cx - t.pos.x) ** 2 + (cy - t.pos.y) ** 2 < (t.rad - 1) ** 2) return kill(S, 'saw', t.id);
+    }
+    if (t.kind === 'fakeDoor') {
+      const r = R((t.at[0] + 0.5) * T - 4, (t.at[1] + 1) * T - 18, 8, 16);
+      if (hit(r)) { fire(S, t); if (t.state === 'idle' || true) return kill(S, 'bite', t.id); }
+    }
+  }
+  if (p.y > S.rows * T + 8 || p.y < -T * 2) return kill(S, 'fall', 'pit');
+  for (const t of S.traps) {
+    if (t.kind === 'sawPath') {
+      const cx = Math.max(p.x, Math.min(t.pos.x, p.x + p.w)), cy = Math.max(p.y, Math.min(t.pos.y, p.y + p.h));
+      if ((cx - t.pos.x) ** 2 + (cy - t.pos.y) ** 2 < (t.rad - 1) ** 2) return kill(S, 'saw', t.id);
+    }
+    if (t.kind === 'lava' && p.y + p.h > t.y + 3) return kill(S, 'lava', t.id);
+    if (t.kind === 'pad' && t.def.mimic && t.state !== 'idle' && hit(R(t.pos.x - 7, t.pos.y - 6, 14, 6))) return kill(S, 'bite', t.id);
+  }
+}
+
+function interact(S) {
+  const p = S.p;
+  for (const t of S.traps) {
+    if (t.kind === 'shard' && !t.got && ov(p, t.box) && S.opts.shardsBite) { kill(S, 'bite', t.id); return; }
+    if (t.kind === 'shard' && !t.got && ov(p, t.box)) { t.got = true; S.shards = (S.shards || 0) + 1; S.events.push({ type: 'shard', id: t.id }); t.state = 'active'; onActive(S, t); }
+    if (t.kind === 'pad') {
+      const pr = R(t.pos.x - 7, t.pos.y - 5, 14, 5);
+      if (!ov(p, pr) || p.vy < -1) continue;
+      if (t.def.mimic) { fire(S, t); t.state = 'active'; continue; }
+      const g = PHYS.grav, v = Math.sqrt(2 * g * (t.def.power || 7) * T);
+      if (t.def.dir === 'left' || t.def.dir === 'right') { const sg = t.def.dir === 'right' ? 1 : -1; p.vx = sg * PHYS.run * 2.1; p.vy = -v * 0.55; p.lock = 0.45; }
+      else p.vy = -v;
+      p.grounded = false; p.coyote = 0; p.cutDone = true; p.y = pr.y - p.h - 0.5;
+      S.events.push({ type: 'bounce', id: t.id });
+      if (t.state === 'idle' && t.def.trig.when === 'touch') fire(S, t);
+      if (!t.used) { t.used = true; for (const o of S.traps) if (o.def.trig.after === t.id) o.armed = true; S.events.push({ type: 'active', id: t.id }); }
+    }
+    if (t.kind === 'portal') {
+      if (t.cool > 0) { t.cool -= DT; continue; }
+      const ar = R(t.a.x - 6, t.a.y - 26, 12, 26);
+      if (ov(p, ar)) {
+        t.uses = (t.uses || 0) + 1;
+        const dst = (t.def.loops && t.uses <= t.def.loops) ? { x: (t.def.loopTo[0] + 0.5) * T, y: (t.def.loopTo[1] + 1) * T } : t.b;
+        p.x = dst.x - p.w / 2; p.y = dst.y - p.h - 1; t.cool = 0.35;
+        if (t.def.exitVx !== undefined) p.vx = t.def.exitVx * T;
+        S.events.push({ type: 'warp', id: t.id });
+        if (!t.used) { t.used = true; for (const o of S.traps) if (o.def.trig.after === t.id) o.armed = true; S.events.push({ type: 'active', id: t.id }); }
+      }
+    }
+  }
+}
+
+function kill(S, how, by) {
+  if (S.dead || S.won) return true;
+  S.dead = true; S.killer = { how, by }; S.events.push({ type: 'death', how, by });
+  return true;
+}
+
+// input: { l, r, j } booleans (j = jump held)
+function step(S, input) {
+  if (S.dead || S.won) { S.time += DT; S.deadT += DT; return; }
+  S.time += DT; S.events.length = 0;
+  const p = S.p;
+
+  updateTraps(S);
+  for (const t of S.traps) if (t.kind === 'popup' && t.carrier) { t.ox = t.carrier.box.x - t.carrier.home.x; t.oy = t.carrier.box.y - t.carrier.home.y; }
+  for (const s of S.spikes) if (s.carrier) { s.ox = s.carrier.box.x - (s.carrier.home ? s.carrier.home.x : s.carrier.box.x); s.oy = s.carrier.box.y - (s.carrier.home ? s.carrier.home.y : s.carrier.box.y); }
+  carryAndCrush(S);
+  if (S.dead) return;
+
+  rules(S);
+  if (S.dead) return;
+  const s = S.g, fx = S.fx;
+  // horizontal
+  let dir = (input.r ? 1 : 0) - (input.l ? 1 : 0);
+  if (fx.mirror) dir = -dir;
+  if (dir) p.face = dir;
+  if (p.lock > 0) { p.lock -= DT; dir = Math.sign(p.vx); }
+  const ice = fx.ice && p.grounded;
+  const acc = p.grounded ? (dir ? (ice ? 420 : PHYS.accG) : (ice ? 140 : PHYS.decG)) : PHYS.accA;
+  const target = dir * PHYS.run * fx.speed;
+  if (p.lock <= 0) { if (p.vx < target) p.vx = Math.min(target, p.vx + acc * DT); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * DT); }
+
+  // jump
+  const jumpIn = input.j || (fx.autojump && p.grounded);
+  const pressed = jumpIn && !S.lastJump; S.lastJump = input.j || false;
+  if (pressed || (fx.autojump && p.grounded)) p.buffer = PHYS.buffer; else p.buffer = Math.max(0, p.buffer - DT);
+  p.coyote = p.grounded ? PHYS.coyote : Math.max(0, p.coyote - DT);
+  S.justJumped = false;
+  if (p.buffer > 0 && p.coyote > 0) {
+    p.vy = -s * PHYS.jumpV; p.buffer = 0; p.coyote = 0; p.grounded = false; p.cutDone = !!fx.autojump; S.justJumped = true;
+    S.events.push({ type: 'jump' });
+  }
+  if (!input.j && !p.cutDone && p.vy * s < 0) { p.vy *= PHYS.cut; p.cutDone = true; }
+  if (p.vy * s >= 0) p.cutDone = true;
+
+  p.vy += s * PHYS.grav * DT;
+  p.vy = s > 0 ? Math.min(PHYS.maxFall, p.vy) : Math.max(-PHYS.maxFall, p.vy);
+  moveAxis(S, 'x', p.vx * DT);
+  moveAxis(S, 'y', p.vy * DT);
+  // ground probe (1px toward gravity)
+  p.y += s; let ground = null;
+  for (const b of solidsNear(S, p)) if (ov(p, b) && (s > 0 ? b.y >= p.y + p.h - 2 : b.y + b.h <= p.y + 2)) { ground = b.ref || 'tile'; break; }
+  p.y -= s;
+  p.grounded = !!ground && p.vy * s >= 0; p.groundRef = ground;
+
+  checkTriggers(S, input);
+  interact(S);
+  if (hazards(S)) return;
+
+  // goal
+  const dr = S.door.ceil ? R(S.door.x - 4, S.door.y + 2, 8, 16) : R(S.door.x - 4, S.door.y - 18, 8, 16);
+  if (ov(p, dr)) {
+    const w = S.traps.find(t => t.kind === 'doorWarp' && t.left > 0 && t.armed);
+    if (w) { w.left--; p.x = w.def.to[0] * T + (T - p.w) / 2; p.y = (w.def.to[1] + 1) * T - p.h; p.vx = 0; p.vy = 0; S.events.push({ type: 'warp', id: w.id }); if (w.state === 'idle') { w.state = 'active'; onActive(S, w); } }
+    else { S.won = true; S.events.push({ type: 'win' }); }
+  }
+  // checkpoints
+  for (const cp of (S.def.checkpoints || [])) {
+    const reached = S.def.vertical ? (p.y <= (cp[1] + 1) * T && Math.abs(p.x / T - cp[0]) < 3) : p.x >= cp[0] * T;
+    const newer = !S.checkpoint || (S.def.vertical ? S.checkpoint[1] > cp[1] : S.checkpoint[0] < cp[0]);
+    if (reached && newer) { S.checkpoint = cp; S.events.push({ type: 'checkpoint' }); }
+  }
+}
+
+// ---- headless run with a step script. Each step: [condition, keys]
+// condition: number = absolute time; '+0.3' = 0.3s after previous step; 'x>=10.5' / 'x<=5' (tiles, player left edge);
+// 'ground' = grounded; 'active:id' = trap id became active; keys: any of 'L','R','J'
+function scriptPlayer(S, script) {
+  let i = 0, keys = '', lastT = 0; const seen = new Set();
+  const ok = (c) => {
+    if (typeof c === 'number') return S.time >= c - 1e-9;
+    if (c[0] === '+') return S.time >= lastT + parseFloat(c.slice(1)) - 1e-9;
+    if (c.startsWith('x>=')) return S.p.x / T >= parseFloat(c.slice(3));
+    if (c.startsWith('x<=')) return S.p.x / T <= parseFloat(c.slice(3));
+    if (c === 'ground') return S.p.grounded;
+    if (c.startsWith('y>=')) return S.p.y / T >= parseFloat(c.slice(3));
+    if (c.startsWith('y<=')) return S.p.y / T <= parseFloat(c.slice(3));
+    if (c.startsWith('calm:')) { const t = S.traps.find(t => t.id === c.slice(5)); return (t.rise || 0) === 0 && !t.warn && (!t.def.period || (((S.time - (t.t0 ?? 0) + (t.def.phase || 0)) % (t.def.period[0] + t.def.period[1])) - t.def.period[0]) > 0.05); }
+    if (c.startsWith('lit:')) { const t = S.traps.find(t => t.id === c.slice(4)); return (t.rise || 0) > 0.5; }
+    if (c === 'mirrored') return !!(S.fx && S.fx.mirror);
+    if (c === 'unmirrored') return !(S.fx && S.fx.mirror);
+    if (c === 'falling') return S.p.vy * S.g > 0 && !S.p.grounded;
+    if (c === 'flipped') return S.g < 0;
+    if (c === 'normal') return S.g > 0;
+    if (c.startsWith('active:')) return seen.has(c.slice(7));
+    const m = c.match(/^(\w+)\.([xy])(<=|>=)([\d.]+)$/);
+    if (m) { const t = S.traps.find(t => t.id === m[1]); const pos = t.pos || t.box; const v = (m[2] === 'x' ? pos.x : pos.y) / T; return (t.state === 'active') && (m[3] === '<=' ? v <= +m[4] : v >= +m[4]); }
+    throw new Error('bad cond ' + c);
+  };
+  return {
+    // call once per engine step, BEFORE step(); returns the input to use
+    next() { while (i < script.length && ok(script[i][0])) { keys = script[i][1]; lastT = S.time; i++; } return { l: keys.includes('L'), r: keys.includes('R'), j: keys.includes('J') }; },
+    // call once per engine step, AFTER step()
+    observe() { for (const e of S.events) if (e.type === 'active') seen.add(e.id); },
+    get index() { return i; }
+  };
+}
+
+// ---- headless run with a step script. Each step: [condition, keys]
+function runScript(def, script, maxT = 25, keepDead, opts) {
+  const S = build(def, opts);
+  const sp = scriptPlayer(S, script);
+  const trail = [];
+  while (S.time < maxT && ((!S.dead && !S.won) || (keepDead && S.time < maxT))) {
+    if (S.dead || S.won) { step(S, {}); continue; }
+    step(S, sp.next()); sp.observe();
+    trail.push([S.p.x, S.p.y, S.p.grounded ? 1 : 0]);
+  }
+  return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
+}
+
+const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov };
+
+export const Engine = API;
+export default API;

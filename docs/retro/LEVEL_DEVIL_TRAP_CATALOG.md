@@ -1,0 +1,67 @@
+# Trap catalog: every Level Devil trap + our extras
+
+All of these are working in `prototype/engine.js` and are LDtk entities in `ldtk/impossible-levels.ldtk`. `STAGE_LIST.md` says which stage uses what.
+
+## The pieces (LDtk entities)
+| Entity | What it is | Looks like before it fires |
+|---|---|---|
+| `Mover` | Ground that falls, slides, rises, returns (`Back`), repeats (`Cycle`) or lifts then drops (`ThenFall`) | Ground or ceiling |
+| `Collapse` | Ground that falls column by column | Ground |
+| `Popup` | Spikes or flames shooting out. Variants: timed (`PeriodOn/Off`), one-shot (`Burst`), retracting (`Reverse`) | Nothing (timed jets show a nozzle; retracting spikes are visible) |
+| `HiddenBlock` | Solid block that appears when your head hits it | Nothing |
+| `Saw` | Hidden saw that rolls from a wall/floor, or a spike ball that drops (`Drop`) | Nothing |
+| `SawPath` | Always-visible saw on a path (spinner, half-buried ground runner) | Visible |
+| `Pad` | Spring. Variants: sideways (`Dir`), mimic (`Mimic`), runaway (`Path`) | A spring |
+| `Portal` | Warp, keeps your speed. Variants: bad exit, loop (`Loops`) | A warp ring |
+| `Shard` | Pickup; traps can fire `After` it (shard bait) | A shard |
+| `Rule` | Invisible rule zone: `Mirror`, `MirrorFlip`, `Ice`, `AutoJump`, `Freeze`, `Gravity`, `Flip`, `Speed` | Nothing |
+| `GravityClock` | Flips gravity every `Period` seconds | Nothing |
+| `Lava` | Rising lava | Below the screen |
+| `Door` | Exit, with options: run along a `Path`, hang from the ceiling (`OnCeiling`), warp you back (`WarpTo`/`WarpTimes`) | The original door |
+| `FakeDoor` | Bites | The original door |
+| `Zone` | Invisible trigger area that traps point at | Nothing |
+
+Every trap has the same trigger fields: `When` (Enter / Land / Jump / Stop / Now / Touch), `Zone`, `After` (another trap must fire first), `Delay`, `Stop`. Every trap has a 0.12 s spring moment before it moves.
+
+## Level Devil traps → how they're built
+| Trap | Build | Used in |
+|---|---|---|
+| Fake floor | Mover `Fall` | 1-1, 1-6, 1-7, 1-8, 1-9, 2-11, Hell Gates |
+| Floor slides away | Mover `MoveX` | 1-2, 1-11 |
+| Rising floor into spikes | Mover `MoveY` − | 1-3, 2-10, 1-11 |
+| Rising step | Mover `MoveY` − small | 1-4, 1-11 |
+| Collapsing run | Collapse | 1-4, 1-11 |
+| Stop and drop | Mover `Fall`, When=Stop | 1-5 |
+| Falling ceiling / slab | Mover `Disguise`=Ceiling | 2-6, 2-7, 2-11, 4-11 |
+| Pop-up spikes (floor/ceiling/wall) | Popup | 1-1, 2-1 … 2-5, 3-x, 4-6, 4-8 |
+| Spike wave | Popups with stepped `Delay` | 2-4 |
+| Runaway / climbing / homesick door | Door `Path` | 1-6, 1-7, 1-9, 1-11 |
+| Door comes to you | Door `Path`, When=Stop | 1-10 |
+| Fake door | FakeDoor | 1-8 |
+| Hidden block | HiddenBlock | 1-2 |
+| Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8 |
+| Gravity flip, upside-down zones | Rule `Gravity` / `Flip`, GravityClock | 4-6 … 4-11 |
+| Reversed controls | Rule `Mirror` / `MirrorFlip` | 4-1, 4-3, 4-4, 4-11 |
+| Forced jumping | Rule `AutoJump` | 3-5, 4-2 |
+
+## Our extras
+| Trap | Build | Used in |
+|---|---|---|
+| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5 |
+| Retracting spike field | Popup `Reverse` | 2-5 |
+| Shard bait | Shard + `After` | 2-8 |
+| Rising lava | Lava | 2-11 |
+| Free-fall elevator | Mover `ThenFall` | 2-11 |
+| Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11 |
+| Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11 |
+| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
+| Floor rises when you wait | Mover When=Stop | Secret |
+| Visible saws (spinner / half-buried runner) | SawPath | Available for new stages |
+
+## Placement rules (what makes a trap "make sense")
+1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.
+2. **Each death teaches one thing.** At most one trap per ~5 tiles of route.
+3. **There's always an answer you can see after one death:** jump earlier or later, hop smaller, wait, go slowly, take the other spring or warp, hold the other direction.
+4. **Timing comes from the zone, not luck.** The recorded naive run must die and the solution must win (`node test.js`).
+5. **Margins:** every scripted jump has a take-off window of at least 0.65 tiles, most of them more than 1.5 (`node margin.js`).
+6. **Camouflage:** idle hidden traps are pixel-identical to the plain level (`index.html?camo=1` → 0 for every stage).

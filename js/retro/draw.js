@@ -1,0 +1,332 @@
+// Draws a retro stage: minimal 2-color pixel art for the level, then the
+// game's own door (drawDoor), player sprite, death shatter, particles and
+// title card on top.
+//
+// The level is drawn into an offscreen canvas at 2 px per art pixel
+// (1280x720) and composited onto the 960x540 game canvas, which keeps the
+// pixel art crisp at the game's 24px tile size.
+//
+// Camouflage rule: idle traps are drawn exactly like plain ground (or not at
+// all) until they fire. scripts/retro-check.mjs proves every stage is winnable;
+// design/retro/prototype.html?camo=1 proves the camouflage pixel-for-pixel.
+
+import { W, H, SPRITE } from '../config.js';
+import { meta, player, world } from '../state.js';
+import { ctx } from '../ui.js';
+import { FRAME_A, FRAME_B } from '../sprite.js';
+import { drawDoor, drawDoorShutters, drawTitleCard } from '../render.js';
+import { activeFragmentColor } from '../cosmetics.js';
+import { R, K, ART_W, ART_H, spriteGeom, doorPortal } from './play.js';
+import { Engine as E } from './engine.js';
+
+const T = E.T;
+const SC = 2;                                     // offscreen px per art px
+let off = null, g = null;
+function surface() {
+  if (!off) {
+    off = document.createElement('canvas'); off.width = ART_W * SC; off.height = ART_H * SC;
+    g = off.getContext('2d'); g.imageSmoothingEnabled = false;
+  }
+  return g;
+}
+
+let pal = null;
+function palette(th) {
+  return {
+    sky: th['bg/sky'], far: th['bg/far'], fill: th['terrain/fill'], shade: th['terrain/shade'], edge: th['terrain/edge'],
+    hazard: th['actor/hazard'], goal: th['actor/goal'], pickup: th['actor/pickup'], text: th['ui/text'], muted: th['ui/muted']
+  };
+}
+
+const hash = (c, r) => { let h = (c * 374761393 + r * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
+
+// ---- art primitives (art px; the surface is pre-scaled) ---------------------
+
+function tile(x, y, c, r, open) {
+  g.fillStyle = pal.fill; g.fillRect(x, y, T, T);
+  g.fillStyle = pal.shade;
+  const h = hash(c, r);
+  if (h % 3 === 0) g.fillRect(x + 2 + (h >>> 3) % 11, y + 4 + (h >>> 7) % 9, 1, 1);
+  if (h % 5 === 0) g.fillRect(x + 2 + (h >>> 11) % 11, y + 4 + (h >>> 15) % 9, 2, 1);
+  g.fillStyle = pal.edge;
+  if (open.t) {
+    g.fillRect(x, y, T, 2);
+    g.fillStyle = pal.shade; for (let i = (c & 1); i < T; i += 2) g.fillRect(x + i, y + 2, 1, 1);
+    g.fillStyle = pal.edge;
+  }
+  if (open.l) g.fillRect(x, y, 1, T);
+  if (open.r) g.fillRect(x + T - 1, y, 1, T);
+  if (open.b) g.fillRect(x, y + T - 1, T, 1);
+}
+
+function spike(x, y, dir, rise = 1) {
+  g.fillStyle = pal.hazard;
+  const d = Math.round(7 * rise);
+  for (let k = 0; k < 2; k++) for (let i = 0; i < d; i++) {
+    const w = i + 1, off2 = k * 8 + Math.floor((8 - w) / 2);
+    if (dir === 'up') g.fillRect(x + off2, y + T - d + i, w, 1);
+    else if (dir === 'down') g.fillRect(x + off2, y + d - 1 - i, w, 1);
+    else if (dir === 'left') g.fillRect(x + T - d + i, y + off2, 1, w);
+    else g.fillRect(x + d - 1 - i, y + off2, 1, w);
+  }
+  if (rise >= 1) { if (dir === 'up') g.fillRect(x, y + T - 1, T, 1); else if (dir === 'down') g.fillRect(x, y, T, 1); }
+}
+
+function saw(cx, cy, rad, ang) {
+  g.fillStyle = pal.hazard;
+  for (let yy = -rad - 2; yy <= rad + 2; yy++) for (let xx = -rad - 2; xx <= rad + 2; xx++) {
+    const d = Math.hypot(xx + 0.5, yy + 0.5), a = Math.atan2(yy, xx) + ang;
+    const tooth = (Math.cos(a * 8) > 0.2) ? 2 : 0;
+    if (d <= rad + tooth && d > 2.2) g.fillRect(Math.round(cx) + xx, Math.round(cy) + yy, 1, 1);
+  }
+}
+
+function flame(S, t) {
+  const { c, r, w, h } = t.cells, d = t.def.dir, x0 = c * T, y0 = r * T, Wd = w * T, Hd = h * T;
+  if (t.def.nozzle) {
+    g.fillStyle = pal.edge;
+    if (d === 'up') g.fillRect(x0 + 3, y0 + Hd - 3, 10, 3); else if (d === 'down') g.fillRect(x0 + 3, y0, 10, 3);
+    else if (d === 'right') g.fillRect(x0, y0 + 3, 3, 10); else g.fillRect(x0 + Wd - 3, y0 + 3, 3, 10);
+    if (t.warn && Math.floor(S.time * 20) % 2) {
+      g.fillStyle = pal.hazard;
+      const sx = d === 'up' ? x0 + 6 : d === 'right' ? x0 + 4 : d === 'left' ? x0 + Wd - 6 : x0 + 6, sy = d === 'up' ? y0 + Hd - 6 : y0 + 6;
+      g.fillRect(sx, sy, 2, 2);
+    }
+  }
+  const k = t.rise || 0; if (k <= 0) return;
+  const len = (d === 'up' || d === 'down') ? Hd : Wd;
+  for (let i = 0; i < len * k; i += 2) {
+    const wob = ((hash(i, Math.floor(S.time * 24)) % 5) - 2), wide = 8 - Math.floor(i / len * 5) + (hash(i, 3) % 2);
+    g.fillStyle = i % 6 < 2 ? pal.text : pal.hazard;
+    if (d === 'up') g.fillRect(x0 + 8 - wide / 2 + wob, y0 + Hd - 3 - i, wide, 2);
+    else if (d === 'down') g.fillRect(x0 + 8 - wide / 2 + wob, y0 + 3 + i, wide, 2);
+    else if (d === 'right') g.fillRect(x0 + 3 + i, y0 + 8 - wide / 2 + wob, 2, wide);
+    else g.fillRect(x0 + Wd - 3 - i, y0 + 8 - wide / 2 + wob, 2, wide);
+  }
+}
+
+function shard(S, cx, cy) {
+  g.fillStyle = pal.pickup; const b = Math.floor(S.time * 3) % 2;
+  for (let i = 0; i < 5; i++) g.fillRect(cx - i, cy - 5 + i + b, i * 2 + 1, 1);
+  for (let i = 0; i < 4; i++) g.fillRect(cx - 3 + i, cy + i + b, 7 - i * 2, 1);
+  g.fillStyle = pal.text; g.fillRect(cx - 1, cy - 2 + b, 1, 1);
+}
+
+function pad(t) {
+  const x = Math.round(t.pos.x) - 7, y = Math.round(t.pos.y);
+  g.fillStyle = pal.edge; g.fillRect(x + 2, y - 2, 10, 2); g.fillRect(x + 4, y - 4, 6, 1); g.fillRect(x + 2, y - 3, 1, 1); g.fillRect(x + 11, y - 3, 1, 1);
+  g.fillStyle = pal.text; g.fillRect(x, y - 6, 14, 2);
+  if (t.def.mimic && t.state !== 'idle') { g.fillStyle = pal.hazard; for (let i = 0; i < 4; i++) g.fillRect(x + 1 + i * 4, y - 10, 2, 4); }
+}
+
+function portalRing(S, p, exit) {
+  const cx = Math.round(p.x), by = Math.round(p.y);
+  g.fillStyle = exit ? pal.muted : pal.edge;
+  for (let a = 0; a < 40; a++) { const an = a / 40 * Math.PI * 2; g.fillRect(cx + Math.round(Math.cos(an) * 6), by - 12 + Math.round(Math.sin(an) * 11), 1, 1); }
+  g.fillStyle = exit ? pal.far : pal.goal; const k = Math.floor(S.time * 8) % 3; g.fillRect(cx - 1, by - 14 + k * 2, 2, 2);
+}
+
+function solidSetIdle(S) {
+  const set = new Uint8Array(S.grid);
+  for (const t of S.traps) {
+    if (t.kind === 'mover' && t.state !== 'active') { const { c, r, w, h } = t.cells; for (let j = Math.max(0, r); j < Math.min(S.rows, r + h); j++) for (let i = c; i < c + w; i++) set[j * S.cols + i] = 1; }
+    if (t.kind === 'collapse') for (const k of t.cols) if (!k.falling) for (let j = k.r; j < Math.min(S.rows, k.r + k.h); j++) set[j * S.cols + k.c] = 1;
+  }
+  return set;
+}
+
+function drawBlock(S, box, cells, springing, set) {
+  const { c, r, w, h } = cells; const ox = box.x - c * T, oy = box.y - r * T;
+  const inSet = (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : (rr >= S.rows ? 1 : set[rr * S.cols + cc]);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    if (r + j >= S.rows + 2) continue;
+    const open = springing
+      ? { t: j === 0 && !inSet(c + i, r + j - 1), b: j === h - 1 && !inSet(c + i, r + j + 1), l: i === 0 && !inSet(c + i - 1, r + j), r: i === w - 1 && !inSet(c + i + 1, r + j) }
+      : { t: j === 0, b: j === h - 1, l: i === 0, r: i === w - 1 };
+    tile(Math.round((c + i) * T + ox), Math.round((r + j) * T + oy), c + i, r + j, open);
+  }
+}
+
+/** Trap reveal (hint ladder): outlines every trap; with `full`, also trigger zones. */
+function overlay(S, full, alpha) {
+  g.save(); g.globalAlpha = alpha; g.setLineDash([2, 2]); g.lineWidth = 1;
+  for (const t of S.traps) {
+    const d = t.def; if (d.kind === 'shard') continue;
+    let b = null;
+    if (d.rect) b = E.tr(...d.rect); else if (d.at) b = E.tr(d.at[0], d.at[1], 1, 1); else if (d.a) b = E.tr(d.a[0], d.a[1] - 1, 1, 2);
+    if (d.kind === 'doorRun') { const q = d.path[d.path.length - 1]; b = E.tr(q[0], q[1] - 1, 1, 2); }
+    if (d.kind === 'lava' || d.kind === 'gclock' || d.kind === 'doorWarp' || d.kind === 'pad' || d.kind === 'portal') b = null;
+    if (b) { g.strokeStyle = d.kind === 'rule' ? pal.edge : pal.hazard; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); }
+    if (full && d.trig && d.trig.zone) { const z = E.tr(...d.trig.zone); g.strokeStyle = pal.goal; g.strokeRect(z.x + 0.5, z.y + 0.5, z.w - 1, z.h - 1); }
+  }
+  g.restore();
+}
+
+// ---- the level, into the offscreen surface ------------------------------------
+
+function drawArt(S, camX, camY) {
+  surface();
+  g.save(); g.setTransform(SC, 0, 0, SC, 0, 0);
+  const shx = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0, shy = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0;
+  g.translate(-camX + shx, -camY + shy);
+  const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(S.cols - 1, Math.ceil((camX + ART_W) / T) + 1);
+  const r0 = Math.max(0, Math.floor(camY / T) - 1), r1 = Math.min(S.rows - 1, Math.ceil((camY + ART_H) / T) + 1);
+
+  // sky, stars and a far ridge of tombstones
+  g.fillStyle = pal.sky; g.fillRect(camX - 8, camY - 8, ART_W + 16, ART_H + 16);
+  g.fillStyle = pal.far;
+  for (let c = c0; c <= c1; c++) {
+    const h = hash(c, 7);
+    for (let rr = r0; rr <= r1; rr += 10) { const hh = hash(c, rr); if (hh % 9 === 0) g.fillRect(c * T + (hh >>> 4) % 16, rr * T + (hh >>> 9) % 160, 1, 1); }
+    const ridge = camY + 205 + Math.round(Math.sin(c * 0.35) * 6 + Math.sin(c * 0.11) * 10);
+    g.fillRect(c * T, ridge, T, ART_H - (ridge - camY) + 8);
+    if (h % 7 === 0) { g.fillRect(c * T + 5, ridge - 7, 6, 7); g.fillRect(c * T + 6, ridge - 8, 4, 1); }
+    if (h % 11 === 0) { g.fillRect(c * T + 7, ridge - 10, 2, 10); g.fillRect(c * T + 4, ridge - 7, 8, 2); }
+  }
+
+  const set = solidSetIdle(S);
+  const at = (c, r) => (c < 0 || c >= S.cols || r < 0) ? 1 : (r >= S.rows ? 1 : set[r * S.cols + c]);
+  for (const t of S.traps) if (t.kind === 'sawPath' && t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
+  // the canvas is half a tile taller than a 22-row stage: extend the bottom row
+  const rEnd = Math.min(S.rows, Math.ceil((camY + ART_H) / T) + 1);
+  for (let r = r0; r < rEnd; r++) for (let c = c0; c <= c1; c++) {
+    const rr = Math.min(r, S.rows - 1);
+    if (!set[rr * S.cols + c]) continue;
+    tile(c * T, r * T, c, r, { t: !at(c, r - 1), b: r < S.rows - 1 && !at(c, r + 1), l: !at(c - 1, rr), r: !at(c + 1, rr) });
+  }
+  if (S.rows * T < camY + ART_H) for (let c = c0; c <= c1; c++) if (set[(S.rows - 1) * S.cols + c]) tile(c * T, S.rows * T, c, S.rows, { t: false, b: false, l: !at(c - 1, S.rows - 1), r: !at(c + 1, S.rows - 1) });
+
+  for (const t of S.traps) {
+    if (t.kind === 'mover' && t.state === 'active' && !t.gone) drawBlock(S, t.box, t.cells, 0);
+    if (t.kind === 'collapse') for (const k of t.cols) if (k.falling && !k.gone && k.shake <= 0) drawBlock(S, k.box, { c: k.c, r: k.r, w: 1, h: k.h }, 0);
+    if (t.kind === 'hblock' && t.revealed) drawBlock(S, t.box, t.cells, 0);
+  }
+  for (const t of S.traps) {   // the spring moment: ground shakes in place before it moves
+    const o = (Math.floor(S.time * 60) % 2) ? 1 : -1;
+    if (t.kind === 'mover' && t.state === 'spring') drawBlock(S, { x: t.box.x + o, y: t.box.y, w: t.box.w, h: t.box.h }, t.cells, 1, set);
+    if (t.kind === 'collapse') for (const k of t.cols) if (k.falling && k.shake > 0) drawBlock(S, { x: k.box.x + o, y: k.box.y, w: T, h: k.box.h }, { c: k.c, r: k.r, w: 1, h: k.h }, 1, set);
+  }
+
+  for (const s of S.spikes) spike(Math.round(s.c * T + s.ox), Math.round(s.r * T + s.oy), s.dir);
+  for (const t of S.traps) {
+    if (t.kind === 'popup' && t.def.style !== 'flame') {
+      const rise = t.def.reverse ? t.rise : (t.state === 'spring' ? 0.3 : (t.state === 'active' ? t.rise : 0));
+      if (rise > 0) { const { c, r, w, h } = t.cells; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) spike(Math.round((c + i) * T + (t.ox || 0)), Math.round((r + j) * T + (t.oy || 0)), t.def.dir, rise); }
+    }
+    if (t.kind === 'saw') {
+      if (t.state === 'spring') { g.fillStyle = pal.hazard; g.fillRect(Math.round(t.home.x) - 4, Math.round(t.home.y) + 6, 8, 1); }
+      if (t.state === 'active' && !t.gone) saw(t.pos.x, t.pos.y, Math.max(1, Math.round(t.rad * t.emerge)), t.def.drop && !t.landed ? 0 : -S.time * 14 * (t.def.dir || 0));
+    }
+    if (t.kind === 'sawPath' && !t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
+    if (t.kind === 'popup' && t.def.style === 'flame') flame(S, t);
+    if (t.kind === 'shard' && !t.got) shard(S, t.box.x + 4, t.box.y + 5);
+    if (t.kind === 'pad') pad(t);
+    if (t.kind === 'portal') { portalRing(S, t.a, false); portalRing(S, t.b, true); }
+  }
+  for (const cp of (S.def.checkpoints || [])) {
+    const x = cp[0] * T + 6, y = (cp[1] + 1) * T;
+    const got = S.checkpoint && (S.def.vertical ? S.checkpoint[1] <= cp[1] : S.checkpoint[0] >= cp[0]);
+    g.fillStyle = pal.muted; g.fillRect(x, y - 18, 1, 18);
+    g.fillStyle = got ? pal.goal : pal.muted; g.fillRect(x + 1, y - 18, 7, 5);
+  }
+  for (const t of S.traps) if (t.kind === 'lava' && t.y < S.rows * T) {
+    const y = Math.round(t.y); g.fillStyle = pal.hazard; g.fillRect(camX - 8, y + 2, ART_W + 16, S.rows * T - y + 16);
+    g.fillStyle = pal.text; for (let x = Math.floor(camX / 4) * 4; x < camX + ART_W; x += 4) g.fillRect(x, y + ((Math.floor(x / 4 + S.time * 6) % 2) ? 0 : 1), 3, 1);
+  }
+  const hint = Math.max(world.tellGlowT || 0, world.ghostHintT || 0);
+  if (hint > 0) overlay(S, (world.ghostHintT || 0) > 0, Math.min(1, hint / 15));
+  g.restore();
+}
+
+// ---- sprite (the game's own character, 16x16 cells, 1 tile tall) ------------
+
+function drawSpriteAt(geo, face, frame, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = SPRITE;
+  const s = geo.cell;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const fx = face < 0 ? 15 - x : x, fy = geo.flipV ? 15 - y : y;
+    if (frame[fy][fx] === 'X') ctx.fillRect(Math.round(geo.x + x * s), Math.round(geo.y + y * s), Math.ceil(s), Math.ceil(s));
+  }
+  ctx.restore();
+}
+function pickFrame(p) {
+  if (!p.grounded) return FRAME_A;
+  if (Math.abs(p.vx) > 20) return (Math.floor(player.animT / 14) % 2 === 0) ? FRAME_A : FRAME_B;
+  return FRAME_B;
+}
+
+// ---- main entry ---------------------------------------------------------------
+
+export function drawRetro() {
+  const ghost = R.ghost; const S = ghost ? ghost.S : R.S; if (!S) return;
+  const th = world.theme; pal = palette(th);
+  const camX = R.camX, camY = R.camY;
+
+  drawArt(S, camX, camY);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(off, 0, 0, off.width, off.height, 0, 0, W, H);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(-camX * K, -camY * K);
+  const t = performance.now() / 1000;
+
+  // fake doors: the same door art; when one bites, teeth snap over it
+  for (const tr of S.traps) if (tr.kind === 'fakeDoor') {
+    const fp = doorPortal((tr.at[0] + 0.5) * T, (tr.at[1] + 1) * T, false);
+    drawDoor(fp, th);
+    if (tr.state !== 'idle') {
+      ctx.fillStyle = th['actor/hazard'];
+      for (let i = 0; i < 6; i++) { ctx.fillRect(fp.x + 5 + i * 6, fp.y + 6, 3, 10); ctx.fillRect(fp.x + 5 + i * 6, fp.y + fp.h - 16, 3, 10); }
+    }
+  }
+  const portal = ghost ? doorPortal(S.door.x, S.door.y, S.door.ceil) : world.portal;
+  const closing = !ghost && portal && portal.closing && !portal.gone;
+  if (portal && !portal.gone) drawDoor(portal, th, { skipPanels: closing, cosmetic: true, t });
+
+  // the player (or the "Show me" ghost)
+  if (ghost) drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p), 0.55);
+  else if (((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') && !S.dead || meta.state === 'impact') && !player.hidden)
+    drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p));
+
+  if (closing) drawDoorShutters(portal, th);
+
+  // death shatter chunks (effects.js) and particles
+  ctx.fillStyle = activeFragmentColor() || th['actor/player'];
+  world.chunks.forEach(c => {
+    const s = c.cell || 1.5;
+    c.cells.forEach(cell => ctx.fillRect(Math.round(c.x + cell[0] * s), Math.round(c.y + cell[1] * s), Math.ceil(s), Math.ceil(s)));
+  });
+  player.particles.forEach(p => {
+    ctx.globalAlpha = Math.min(p.a, 1);
+    ctx.fillStyle = p.color || activeFragmentColor() || th['actor/player'];
+    ctx.fillRect(p.x, p.y, p.s, p.s);
+  });
+  ctx.globalAlpha = 1;
+
+  // rule 6 (cause of death): flash what killed you during the impact freeze
+  if (meta.state === 'impact' && meta.deathCause) {
+    const c = meta.deathCause, a = Math.max(0, 1 - meta.impactT / 18);
+    ctx.save(); ctx.globalAlpha = 0.5 * a; ctx.fillStyle = th['actor/hazard'];
+    if (c.r != null) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.4, 0, Math.PI * 2); ctx.fill(); }
+    else ctx.fillRect(c.x - 4, c.y - 4, c.w + 8, c.h + 8);
+    ctx.globalAlpha = a; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+    if (c.r == null) ctx.strokeRect(c.x - 3, c.y - 3, c.w + 6, c.h + 6);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // entering an invisible rule zone (mirror, gravity, ...) flashes the frame: the spring moment for rules
+  if (R.flash > 0) {
+    ctx.fillStyle = th['terrain/edge'];
+    ctx.fillRect(0, 0, W, 3); ctx.fillRect(0, H - 3, W, 3); ctx.fillRect(0, 0, 3, H); ctx.fillRect(W - 3, 0, 3, H);
+  }
+  if (ghost) {
+    ctx.save(); ctx.font = 'bold 14px "Silkscreen", "Courier New", monospace'; ctx.fillStyle = th['ui/text']; ctx.textAlign = 'center';
+    ctx.fillText('SHOW ME · WATCH THE GHOST', W / 2, H - 24); ctx.restore();
+  }
+  drawTitleCard(th);
+}
