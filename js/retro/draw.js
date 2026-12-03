@@ -147,21 +147,6 @@ function drawBlock(S, box, cells, springing, set) {
   }
 }
 
-/** Trap reveal (hint ladder): outlines every trap; with `full`, also trigger zones. */
-function overlay(S, full, alpha) {
-  g.save(); g.globalAlpha = alpha; g.setLineDash([2, 2]); g.lineWidth = 1;
-  for (const t of S.traps) {
-    const d = t.def; if (d.kind === 'shard') continue;
-    let b = null;
-    if (d.rect) b = E.tr(...d.rect); else if (d.at) b = E.tr(d.at[0], d.at[1], 1, 1); else if (d.a) b = E.tr(d.a[0], d.a[1] - 1, 1, 2);
-    if (d.kind === 'doorRun') { const q = d.path[d.path.length - 1]; b = E.tr(q[0], q[1] - 1, 1, 2); }
-    if (d.kind === 'lava' || d.kind === 'gclock' || d.kind === 'doorWarp' || d.kind === 'pad' || d.kind === 'portal') b = null;
-    if (b) { g.strokeStyle = d.kind === 'rule' ? pal.edge : pal.hazard; g.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); }
-    if (full && d.trig && d.trig.zone) { const z = E.tr(...d.trig.zone); g.strokeStyle = pal.goal; g.strokeRect(z.x + 0.5, z.y + 0.5, z.w - 1, z.h - 1); }
-  }
-  g.restore();
-}
-
 // ---- the level, into the offscreen surface ------------------------------------
 
 function drawArt(S, camX, camY) {
@@ -233,8 +218,6 @@ function drawArt(S, camX, camY) {
     const y = Math.round(t.y); g.fillStyle = pal.hazard; g.fillRect(camX - 8, y + 2, ART_W + 16, S.rows * T - y + 16);
     g.fillStyle = pal.text; for (let x = Math.floor(camX / 4) * 4; x < camX + ART_W; x += 4) g.fillRect(x, y + ((Math.floor(x / 4 + S.time * 6) % 2) ? 0 : 1), 3, 1);
   }
-  const hint = Math.max(world.tellGlowT || 0, world.ghostHintT || 0);
-  if (hint > 0) overlay(S, (world.ghostHintT || 0) > 0, Math.min(1, hint / 15));
   g.restore();
 }
 

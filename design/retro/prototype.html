@@ -1426,7 +1426,6 @@ const STAGES = StageLib.STAGES;
     pal = PALETTES[palLock || def.world || 'dusk']; document.body.style.background = pal.sky;
     camX = clampCam(S.p.x); camY = clampCamY(S.p.y);
     if (!fromCheckpoint) { hintT = 3.2; }
-    if ((deaths[def.id] || 0) >= 3 && fromCheckpoint !== 'menu') revealT = 0.9;
   }
   function clampCam(px) { return Math.max(0, Math.min(S.cols * T - VW, Math.round(px - VW * 0.42))); }
   function clampCamY(py) { return Math.max(0, Math.min(S.rows * T - VH, Math.round(py - VH * 0.55))); }
@@ -1788,7 +1787,6 @@ const STAGES = StageLib.STAGES;
   function respawn() {
     const def = STAGES[idx]; def._spawn = S.checkpoint ? S.checkpoint : null;
     load(idx, true);
-    if ((deaths[def.id] || 0) >= 3 && (deaths[def.id] || 0) % 3 === 0) revealT = 0.9;   // hint ladder: reveal flash every 3rd death
   }
   function next() { if (idx + 1 < STAGES.length && STAGES[idx + 1].id !== '?') load(idx + 1); else { mode = 'title'; menuI = idx; } }
 
