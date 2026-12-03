@@ -34,6 +34,9 @@ export function onStageRestart() {
   world.tellGlowT = 0;
   world.ghostHintT = 0;
   if (!lvl || !areHintsEnabled()) return;
+  // Retro stages never reveal where traps are: the whole point is that they're hidden.
+  // Their help is only Skip (10 deaths) and Show me (15 deaths).
+  if (world.retro) return;
   const deaths = sessionDeathsFor(lvl.num);
   if (deaths >= TELL_GLOW_AT) { world.tellGlowT = TELL_GLOW_FRAMES; noteHintUsed(); }
   if (deaths >= GHOST_HINT_AT) { world.ghostHintT = GHOST_HINT_FRAMES; noteHintUsed(); }
