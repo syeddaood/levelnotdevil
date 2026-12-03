@@ -776,8 +776,5 @@ function drawTitleCard(th) {
   ctx.fillStyle = th['ui/text'];
   ctx.font = 'bold 20px "Silkscreen", "Courier New", monospace';
   ctx.fillText(lvl.title, x, y);
-  ctx.font = '13px "Pixelify Sans", "Courier New", monospace';
-  ctx.fillStyle = th['ui/muted'];
-  ctx.fillText(lvl.hint || '', x, y + 22);
   ctx.restore();
 }

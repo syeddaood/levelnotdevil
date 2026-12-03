@@ -136,31 +136,63 @@
   <div class="shell-mid">
     <div id="wrap">
       <div id="map-screen" hidden aria-hidden="true">
-        <div class="map-sky" aria-hidden="true"></div>
-        <div class="map-grid" aria-hidden="true"></div>
-        <header class="map-mast">
-          <p class="map-eyebrow">A SURVEY OF BAD IDEAS</p>
-          <h1 class="map-title">THE&nbsp;IMPOSSIBLE<br>LEVELS</h1>
-        </header>
-        <div id="map-tabs" class="map-tabs" role="tablist"></div>
-        <div class="map-board">
-          <svg class="map-path-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <path id="map-path-glow" class="map-path-glow" fill="none" />
-            <path id="map-path-line" class="map-path-line" fill="none" />
-          </svg>
-          <div id="map-groups" class="map-groups" aria-hidden="true"></div>
-          <div id="map-nodes" class="map-nodes"></div>
-          <div id="map-cursor" class="map-cursor" hidden>▼</div>
-          <div id="map-hint" class="map-hint" hidden>press space</div>
-        </div>
-        <footer class="map-dock">
-          <div class="map-dock-panel">
-            <span id="map-level-name" class="map-level-name">1 · WALK</span>
-            <span id="map-best" class="map-best">Best --:--</span>
-            <span id="map-shards" class="map-shards">0/3</span>
+        <div class="gy-stage" id="gy-stage">
+          <div class="gy-sky" aria-hidden="true"></div>
+          <div id="gy-stars" aria-hidden="true"></div>
+          <div class="gy-moon-halo" aria-hidden="true"></div>
+          <div class="gy-moon" id="gy-moon" aria-hidden="true"></div>
+          <div class="gy-trees gy-trees-l" aria-hidden="true"></div>
+          <div class="gy-trees gy-trees-r" aria-hidden="true"></div>
+          <div class="gy-hills" aria-hidden="true"></div>
+          <div class="gy-fence" aria-hidden="true"></div>
+          <div class="gy-back-terrace" aria-hidden="true"></div>
+          <div class="gy-fog gy-fog-far" aria-hidden="true"></div>
+
+          <header class="gy-header">
+            <h1 class="gy-world-name" id="gy-world-name">DUSK</h1>
+            <p class="gy-world-sub" id="gy-world-sub"></p>
+          </header>
+          <p class="gy-edge gy-edge-prev" id="gy-edge-prev"></p>
+          <p class="gy-edge gy-edge-next" id="gy-edge-next"></p>
+
+          <div class="gy-crypt" id="gy-crypt">
+            <div class="gy-crypt-roof"></div>
+            <div class="gy-crypt-body">
+              <span class="gy-crypt-label">HELL GATE</span>
+              <div class="gy-crypt-door"></div>
+            </div>
           </div>
-          <button type="button" id="map-to-game" class="map-play">PLAY</button>
-        </footer>
+
+          <p class="gy-row-label gy-row-label-back" id="gy-row-label-back"></p>
+          <div class="gy-row gy-row-back" id="gy-row-back"></div>
+
+          <div class="gy-fog gy-fog-near" aria-hidden="true"></div>
+
+          <div class="gy-ground-tiles" aria-hidden="true"></div>
+          <div class="gy-front-terrace" aria-hidden="true"></div>
+          <div class="gy-fog gy-fog-ground" aria-hidden="true"></div>
+
+          <p class="gy-row-label gy-row-label-front" id="gy-row-label-front"></p>
+          <div class="gy-row gy-row-front" id="gy-row-front"></div>
+
+          <div id="gy-particles" aria-hidden="true"></div>
+
+          <div class="gy-void" id="gy-void" hidden>
+            <div class="gy-void-glow"></div>
+            <div class="gy-obelisk"><span class="gy-obelisk-q">?</span></div>
+            <p class="gy-void-epitaph">here lies nothing. yet.</p>
+          </div>
+
+          <div class="gy-player" id="gy-player" hidden></div>
+
+          <div class="gy-epitaph" id="gy-epitaph" hidden>
+            <p class="gy-epitaph-title" id="gy-epitaph-title"></p>
+            <p class="gy-epitaph-line" id="gy-epitaph-line"></p>
+            <p class="gy-epitaph-stats" id="gy-epitaph-stats"></p>
+          </div>
+
+          <p class="gy-controls-hint">&larr;&rarr; choose a grave &middot; &uarr;&darr; change row &middot; TAB next graveyard &middot; SPACE rise</p>
+        </div>
       </div>
       <div id="title-screen" hidden aria-hidden="true">
         <nav id="title-menu" class="title-menu" aria-label="Title menu">

@@ -1,7 +1,7 @@
 // Keyboard + touch button wiring. Populates the shared `keys` map.
 
 import { keys, meta } from './state.js';
-import { isMapOpen, moveSelect, switchWorld, enterSelected, showMap } from './map.js';
+import { isMapOpen, moveSelect, moveRow, switchWorld, enterSelected, showMap } from './map.js';
 import { toggleDebugOverlay, isDevBuild } from './debug.js';
 import { gotoLevel, resetPlayer } from './world.js';
 import { LEVELS } from './levels.js';
@@ -33,11 +33,17 @@ export function initInput() {
     }
 
     if (isMapOpen()) {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
         e.preventDefault(); moveSelect(-1); return;
       }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D') {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
         e.preventDefault(); moveSelect(1); return;
+      }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault(); moveRow(1); return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault(); moveRow(-1); return;
       }
       if (e.key === 'Tab') {
         e.preventDefault(); switchWorld(e.shiftKey ? -1 : 1); return;
