@@ -2,9 +2,9 @@
 // game's own door (drawDoor), player sprite, death shatter, particles and
 // title card on top.
 //
-// The level is drawn into an offscreen canvas at 2 px per art pixel
-// (1280x720) and composited onto the 960x540 game canvas, which keeps the
-// pixel art crisp at the game's 24px tile size.
+// The level is drawn straight onto the 960x540 game canvas at 1.5 px per art
+// pixel (24px tiles). Static ground is cached once per stage at that same
+// scale and copied 1:1 each frame, so a frame costs a few hundred draw calls.
 //
 // Camouflage rule: idle traps are drawn exactly like plain ground (or not at
 // all) until they fire. scripts/retro-check.mjs proves every stage is winnable;
@@ -20,15 +20,8 @@ import { R, K, ART_W, ART_H, spriteGeom, doorPortal } from './play.js';
 import { Engine as E } from './engine.js';
 
 const T = E.T;
-const SC = 2;                                     // offscreen px per art px
-let off = null, g = null;
-function surface() {
-  if (!off) {
-    off = document.createElement('canvas'); off.width = ART_W * SC; off.height = ART_H * SC;
-    g = off.getContext('2d'); g.imageSmoothingEnabled = false;
-  }
-  return g;
-}
+const SC = K;                                     // game px per art px (1.5)
+let g = null;                                     // the context being drawn into (game canvas or terrain cache)
 
 let pal = null;
 function palette(th) {
@@ -135,6 +128,42 @@ function solidSetIdle(S) {
   return set;
 }
 
+// ---- terrain cache ----------------------------------------------------------
+// The ground is drawn once per stage into its own canvas. Each frame only the
+// tiles whose idle/solid state changed (a trap just fired, or reset) and their
+// neighbours are redrawn, instead of thousands of fillRects every frame.
+let cache = null;   // { S, canvas, cg, set }
+function cacheTile(S, set, c, r) {
+  const at = (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : (rr >= S.rows ? 1 : set[rr * S.cols + cc]);
+  const x = c * T, y = r * T;
+  cache.cg.clearRect(x, y, T, T);
+  const rr = Math.min(r, S.rows - 1);
+  if (!set[rr * S.cols + c]) return;
+  const saveG = g; g = cache.cg;
+  tile(x, y, c, r, { t: r < S.rows && !at(c, r - 1), b: r < S.rows - 1 && !at(c, r + 1), l: !at(c - 1, rr), r: !at(c + 1, rr) });
+  g = saveG;
+}
+function terrain(S) {
+  const set = solidSetIdle(S);
+  if (!cache || cache.S !== S) {
+    const canvas = (cache && cache.canvas) || document.createElement('canvas');
+    canvas.width = Math.ceil(S.cols * T * SC); canvas.height = Math.ceil((S.rows + 1) * T * SC);
+    const cg = canvas.getContext('2d'); cg.imageSmoothingEnabled = false; cg.setTransform(SC, 0, 0, SC, 0, 0);
+    cache = { S, canvas, cg, set };
+    for (let r = 0; r <= S.rows; r++) for (let c = 0; c < S.cols; c++) cacheTile(S, set, c, r);
+    return;
+  }
+  const old = cache.set; cache.set = set;
+  for (let i = 0; i < set.length; i++) if (set[i] !== old[i]) {
+    const c = i % S.cols, r = (i / S.cols) | 0;
+    for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const cc = c + dc, rr = r + dr;
+      if (cc >= 0 && cc < S.cols && rr >= 0 && rr <= S.rows) cacheTile(S, set, cc, rr);
+    }
+    if (r === S.rows - 1) cacheTile(S, set, c, S.rows);   // the extended bottom row follows the last row
+  }
+}
+
 function drawBlock(S, box, cells, springing, set) {
   const { c, r, w, h } = cells; const ox = box.x - c * T, oy = box.y - r * T;
   const inSet = (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : (rr >= S.rows ? 1 : set[rr * S.cols + cc]);
@@ -150,7 +179,7 @@ function drawBlock(S, box, cells, springing, set) {
 // ---- the level, into the offscreen surface ------------------------------------
 
 function drawArt(S, camX, camY) {
-  surface();
+  g = ctx;
   g.save(); g.setTransform(SC, 0, 0, SC, 0, 0);
   const shx = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0, shy = meta.shake > 0.5 ? Math.round((Math.random() - 0.5) * meta.shake / 6) : 0;
   g.translate(-camX + shx, -camY + shy);
@@ -169,17 +198,15 @@ function drawArt(S, camX, camY) {
     if (h % 11 === 0) { g.fillRect(c * T + 7, ridge - 10, 2, 10); g.fillRect(c * T + 4, ridge - 7, 8, 2); }
   }
 
-  const set = solidSetIdle(S);
-  const at = (c, r) => (c < 0 || c >= S.cols || r < 0) ? 1 : (r >= S.rows ? 1 : set[r * S.cols + c]);
   for (const t of S.traps) if (t.kind === 'sawPath' && t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
-  // the canvas is half a tile taller than a 22-row stage: extend the bottom row
-  const rEnd = Math.min(S.rows, Math.ceil((camY + ART_H) / T) + 1);
-  for (let r = r0; r < rEnd; r++) for (let c = c0; c <= c1; c++) {
-    const rr = Math.min(r, S.rows - 1);
-    if (!set[rr * S.cols + c]) continue;
-    tile(c * T, r * T, c, r, { t: !at(c, r - 1), b: r < S.rows - 1 && !at(c, r + 1), l: !at(c - 1, rr), r: !at(c + 1, rr) });
-  }
-  if (S.rows * T < camY + ART_H) for (let c = c0; c <= c1; c++) if (set[(S.rows - 1) * S.cols + c]) tile(c * T, S.rows * T, c, S.rows, { t: false, b: false, l: !at(c - 1, S.rows - 1), r: !at(c + 1, S.rows - 1) });
+  // static ground (and idle traps disguised as ground) from the cache
+  terrain(S);
+  const set = cache.set;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const sx = Math.round((camX - shx) * SC), sy = Math.round((camY - shy) * SC);
+  const sw = Math.min(Math.round(ART_W * SC), cache.canvas.width - Math.max(0, sx)), sh = Math.min(Math.round(ART_H * SC), cache.canvas.height - Math.max(0, sy));
+  if (sw > 0 && sh > 0) g.drawImage(cache.canvas, Math.max(0, sx), Math.max(0, sy), sw, sh, Math.max(0, -sx), Math.max(0, -sy), sw, sh);   // 1:1 copy
+  g.restore();
 
   for (const t of S.traps) {
     if (t.kind === 'mover' && t.state === 'active' && !t.gone) drawBlock(S, t.box, t.cells, 0);
@@ -195,7 +222,7 @@ function drawArt(S, camX, camY) {
   for (const s of S.spikes) spike(Math.round(s.c * T + s.ox), Math.round(s.r * T + s.oy), s.dir);
   for (const t of S.traps) {
     if (t.kind === 'popup' && t.def.style !== 'flame') {
-      const rise = t.def.reverse ? t.rise : (t.state === 'spring' ? 0.3 : (t.state === 'active' ? t.rise : 0));
+      const rise = t.def.reverse ? t.rise : (t.state === 'spring' ? 0.35 * (1 - t.timer / E.SPRING) : (t.state === 'active' ? Math.max(0.35, t.rise) : 0));
       if (rise > 0) { const { c, r, w, h } = t.cells; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) spike(Math.round((c + i) * T + (t.ox || 0)), Math.round((r + j) * T + (t.oy || 0)), t.def.dir, rise); }
     }
     if (t.kind === 'saw') {
@@ -248,10 +275,6 @@ export function drawRetro() {
   const camX = R.camX, camY = R.camY;
 
   drawArt(S, camX, camY);
-  ctx.save();
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(off, 0, 0, off.width, off.height, 0, 0, W, H);
-  ctx.restore();
 
   ctx.save();
   ctx.translate(-camX * K, -camY * K);
