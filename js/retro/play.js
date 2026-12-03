@@ -115,8 +115,9 @@ function camTargetX() { const S = R.S; return Math.max(0, Math.min(S.cols * E.T 
 function camTargetY() { const S = R.S; return Math.max(0, Math.min(S.rows * E.T - ART_H, Math.round(S.p.y - ART_H * 0.55))); }
 
 /** Door as a shell "portal" object in game px (what drawDoor / the shutter animation expect). */
+export const DOOR_PX = { w: 30, h: 36 };   // a little bigger than the 24px sprite (fake doors use the same size)
 export function doorPortal(x, y, ceil) {
-  const w = 40, h = 56;
+  const { w, h } = DOOR_PX;
   return ceil ? { x: x * K - w / 2, y: y * K + h, w, h, side: 'bottom', hue: 0 }
               : { x: x * K - w / 2, y: y * K - h, w, h, hue: 0 };
 }
