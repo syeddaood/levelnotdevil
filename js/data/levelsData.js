@@ -4707,6 +4707,14 @@ export const LEVELS_DATA = [
      12.3
     ]
    }
+  ],
+  "saws": [
+   {
+    "kind": "fixedSpinner",
+    "col": 18,
+    "row": 11,
+    "mount": "ceiling"
+   }
   ]
  },
  {
