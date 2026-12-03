@@ -286,7 +286,7 @@ export function drawRetro() {
     drawDoor(fp, th);
     if (tr.state !== 'idle') {
       ctx.fillStyle = th['actor/hazard'];
-      for (let i = 0; i < 6; i++) { ctx.fillRect(fp.x + 5 + i * 6, fp.y + 6, 3, 10); ctx.fillRect(fp.x + 5 + i * 6, fp.y + fp.h - 16, 3, 10); }
+      for (let i = 0; i < 4; i++) { ctx.fillRect(fp.x + 4 + i * 6, fp.y + 5, 3, 7); ctx.fillRect(fp.x + 4 + i * 6, fp.y + fp.h - 12, 3, 7); }
     }
   }
   const portal = ghost ? doorPortal(S.door.x, S.door.y, S.door.ceil) : world.portal;
