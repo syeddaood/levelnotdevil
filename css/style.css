@@ -393,11 +393,15 @@ canvas {
 }
 .gy-edge {
   position: absolute; top: 5.6%;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
-  color: var(--world-muted, #8C82C9);
-  opacity: 0.6;
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--world-text, #EDE9FF);
+  opacity: 0.85;
   white-space: nowrap;
+  background: none; border: 1px solid transparent; border-radius: 4px;
+  padding: 6px 8px; margin: -6px -8px;   /* bigger tap target, same visual position */
+  cursor: pointer; z-index: 5;
 }
+.gy-edge:hover, .gy-edge:focus-visible { opacity: 1; border-color: var(--world-muted, #8C82C9); outline: none; }
 .gy-edge-prev { left: 1.9%; }
 .gy-edge-next { right: 1.9%; }
 
