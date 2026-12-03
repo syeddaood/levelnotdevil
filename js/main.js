@@ -132,6 +132,7 @@ function checkPortal() {
 function update(dt) {
   // World map is the gateway — pause gameplay while it's open
   if (isMapOpen() || meta.state === 'map' || meta.state === 'title' || meta.state === 'intro') return;
+  if (meta.paused) return;   // pause menu (js/pause.js): the frame stays on screen, nothing moves
 
   if (meta.msgTimer > 0) { meta.msgTimer -= 16; if (meta.msgTimer <= 0) hideMsg(); }
   if (meta.shake > 0) meta.shake *= 0.85;

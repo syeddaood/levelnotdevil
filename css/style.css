@@ -395,7 +395,7 @@ canvas {
   white-space: nowrap;
 }
 .gy-edge {
-  position: absolute; top: 5.6%;
+  position: absolute; top: 12.5%;
   font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
   color: var(--world-text, #EDE9FF);
   opacity: 0.85;
@@ -824,3 +824,35 @@ canvas {
   padding: 0.8cqh 1.2cqw; font-size: 2cqh; pointer-events: none;
   background: var(--b-sky, #000); border: 2px solid var(--b-goal, #ff0); color: var(--b-text, #fff); border-radius: 3px;
 }
+
+/* ---- Pause menu (js/pause.js) and the map's MENU button --------------------- */
+#pause-screen {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(11, 8, 32, 0.72);
+  font-family: "Silkscreen", "Bungee", sans-serif;
+}
+#pause-screen[hidden] { display: none; }
+.pause-panel {
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  min-width: 260px; padding: 22px 26px;
+  background: var(--hud-panel, #0B0820); border: 3px solid var(--hud-edge, #A99BFF); border-radius: 10px;
+  color: var(--hud-text, #EDE9FF);
+}
+.pause-title { margin: 0; text-align: center; font-size: 26px; letter-spacing: 3px; }
+.pause-list { display: flex; flex-direction: column; gap: 8px; }
+.pause-item {
+  font: inherit; font-size: 15px; letter-spacing: 1px; text-align: left;
+  padding: 10px 14px; min-height: 44px; cursor: pointer; border-radius: 6px;
+  color: var(--hud-text, #EDE9FF); background: transparent; border: 2px solid transparent;
+}
+.pause-item.is-selected, .pause-item:focus-visible { border-color: var(--hud-edge, #A99BFF); background: rgba(255, 255, 255, 0.07); outline: none; }
+.pause-item.is-selected::before { content: "\25B6  "; color: var(--hud-pickup, #FFD84D); }
+.pause-hint { margin: 0; text-align: center; font-size: 10px; opacity: 0.6; font-family: "Pixelify Sans", "Courier New", monospace; }
+.gy-menu-btn {
+  position: absolute; left: 1.6%; top: 3.3%; z-index: 5;
+  font-family: "Silkscreen", "Bungee", sans-serif; font-size: 13px; letter-spacing: 1px;
+  padding: 6px 10px; min-height: 32px; cursor: pointer; border-radius: 6px;
+  color: var(--world-text, #EDE9FF); background: rgba(11, 8, 32, 0.55); border: 2px solid var(--world-edge, #A99BFF);
+}
+.gy-menu-btn:hover, .gy-menu-btn:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
