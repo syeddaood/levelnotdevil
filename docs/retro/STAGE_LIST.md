@@ -77,3 +77,4 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
 | **5-1 KEEP TIME** | DOOR 9 · THE RHYTHM | the saws are very punctual. | visible saws (3): they bob together; run under the first two while they are up.<br>pop-up: Wrong beat: running under the last saw fires spikes. Jump over it while it is down.<br>pop-up: Joins the beat: hidden spikes in front of the door go up and down from now on. |
+| **5-2 HEADS DOWN** | DOOR 9 · THE RHYTHM | holes are your friends. most holes. | moving ground: Visible press on an honest beat. Hide in the first hole.<br>moving ground: Off the beat: the calm ceiling stamps too, once you have left the second hole. Go back to it.<br>moving ground: The safe spot lies: the hole ahead is closer, and its floor drops. |
