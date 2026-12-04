@@ -58,7 +58,7 @@ ice, forced jump, freeze, gravity).
 ## Stage builder
 
 Title screen → BUILD (`js/retro/builder.js`). Paint ground and spikes, place the
-start, door, shards and checkpoints, and drop in any of the 25 traps (hidden ones
+start, door, shards and checkpoints, and drop in any of the 27 traps (hidden ones
 are marked with dashed outlines only in the builder). Select a trap to change when
 it fires, its trigger area and its settings. Stages are saved in this browser
 (`localStorage` key `til-builder-v1`) and use the same JSON as the story stages.
