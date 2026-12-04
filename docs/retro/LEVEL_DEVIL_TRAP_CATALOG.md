@@ -10,6 +10,7 @@ All of these are working in `prototype/engine.js` and are LDtk entities in `ldtk
 | `Popup` | Spikes or flames shooting out. Variants: timed (`PeriodOn/Off`), one-shot (`Burst`), retracting (`Reverse`) | Nothing (timed jets show a nozzle; retracting spikes are visible) |
 | `HiddenBlock` | Solid block that appears when your head hits it | Nothing |
 | `Saw` | Hidden saw that rolls from a wall/floor, or a spike ball that drops (`Drop`) | Nothing |
+| `Rocket` | A bullet with fins, one solid colour, no flame. Flies straight (`Dir` Left/Right at body height, or Down from the ceiling) and breaks on the first wall or floor. `Aim`: a diving rocket leads you, so stopping dodges it. Its nose peeks out during the spring moment | Nothing |
 | `SawPath` | Always-visible saw on a path (spinner, half-buried ground runner) | Visible |
 | `Pad` | Spring. Variants: sideways (`Dir`), mimic (`Mimic`), runaway (`Path`) | A spring |
 | `Portal` | Warp, keeps your speed. Variants: bad exit, loop (`Loops`) | A warp ring |
@@ -22,6 +23,8 @@ All of these are working in `prototype/engine.js` and are LDtk entities in `ldtk
 | `Zone` | Invisible trigger area that traps point at | Nothing |
 
 Every trap has the same trigger fields: `When` (Enter / Land / Jump / Stop / Now / Touch), `Zone`, `After` (another trap must fire first), `Delay`, `Stop`. Every trap has a 0.12 s spring moment before it moves.
+
+Contact is pixel-exact: you die when a drawn pixel of the character touches a drawn pixel of a hazard (spike teeth, saw teeth, flame, lava, rocket, biting spring). The fake door is the one exception: it bites in the same zone the real door lets you in, so its frame can't give it away.
 
 ## Level Devil traps → how they're built
 | Trap | Build | Used in |
