@@ -83,7 +83,7 @@ function fromDef(def, key) {
 // ---- share codes -----------------------------------------------------------------
 // TIL1.<base64url of deflate-raw JSON>; TIL0. is plain JSON for browsers without CompressionStream.
 
-const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard']);
+const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'rocket', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard']);
 const WHENS = new Set(['enter', 'land', 'jump', 'stop', 'now', 'touch', 'bump']);
 const EFFECTS = new Set(['mirror', 'ice', 'autojump', 'gravity', 'freeze', 'speed']);
 
@@ -132,7 +132,7 @@ function sanitize(def) {
     for (const k of ['speed', 'backSpeed', 'back', 'cycle', 'thenFall', 'rate', 'power', 'burst', 'phase', 'row', 'stop', 'value', 'times', 'dir'])
       if (t[k] != null && typeof t[k] !== 'string') o[k] = num(t[k], -60, 60);
     if (typeof t.dir === 'string') o.dir = ['up', 'down', 'left', 'right'].includes(t.dir) ? t.dir : 'up';
-    for (const k of ['fall', 'drop', 'reverse', 'nozzle', 'mimic']) if (t[k]) o[k] = true;
+    for (const k of ['fall', 'drop', 'reverse', 'nozzle', 'mimic', 'aim']) if (t[k]) o[k] = true;
     if (t.look) o.look = t.look === 'ceiling' ? 'ceiling' : 'ground';
     if (t.style === 'flame') o.style = 'flame';
     if (t.kind === 'rule') { if (!EFFECTS.has(t.effect)) continue; o.effect = t.effect; }
@@ -211,6 +211,8 @@ const TOOLS = {
   saw:      { label: 'ROLLING SAW', place: 'cell', hidden: 1, tip: 'Click next to a wall. A saw rolls out when you walk by.' },
   ball:     { label: 'FALLING SPIKE BALL', place: 'cell', hidden: 1, tip: 'Click under the ceiling. It drops when you come near.' },
   burst:    { label: 'FLAME TRAP', place: 'cell', hidden: 1, tip: 'Click on the floor. Fire bursts up when you walk over it.' },
+  rocket:   { label: 'ROCKET', place: 'cell', hidden: 1, tip: 'Click next to a wall. A rocket flies out at body height when you walk by. Jump it.' },
+  diver:    { label: 'DIVING ROCKET', place: 'cell', hidden: 1, tip: 'Click under the ceiling. It dives where the player is heading. Stop to dodge it.' },
   jet:      { label: 'FLAME JET', place: 'cell', hidden: 0, tip: 'Click on the floor. A visible jet that fires on a rhythm.' },
 
   fakedoor: { label: 'FAKE DOOR', place: 'cell', hidden: 1, tip: 'Looks exactly like the door. It bites.' },
@@ -234,7 +236,7 @@ const TOOLS = {
 const GROUPS = [
   ['BUILD', ['select', 'ground', 'erase', 'spikes', 'start', 'door', 'shard', 'flag']],
   ['FLOORS', ['fall', 'collapse', 'slide', 'rise', 'crusher', 'hblock']],
-  ['SPIKES & FIRE', ['popup', 'hide', 'saw', 'ball', 'burst', 'jet']],
+  ['SPIKES & FIRE', ['popup', 'hide', 'saw', 'ball', 'rocket', 'diver', 'burst', 'jet']],
   ['DOORS', ['fakedoor', 'rundoor', 'warpdoor']],
   ['SPRINGS & MORE', ['pad', 'mimic', 'portal', 'lava', 'gclock']],
   ['INVISIBLE ZONES', ['mirror', 'ice', 'bounce', 'upside', 'freeze', 'turbo']]
@@ -285,6 +287,16 @@ function makeTrap(tool, d, a) {
       const fl = floorRow(d, c, r);
       return { kind: 'saw', at: [c, r], dir: 0, speed: 0, drop: true, trig: { when: 'enter', zone: [Math.max(1, c - 3), r, 2, Math.max(1, fl - r)] } };
     }
+    case 'rocket': {
+      let left = 0, right = 0; while (!solid(d, c - left - 1, r)) left++; while (!solid(d, c + right + 1, r)) right++;
+      const dir = right >= left ? 'right' : 'left', sx = dir === 'right' ? 1 : -1;
+      return { kind: 'rocket', at: [c, r], dir, speed: 6.5,
+        trig: { when: 'enter', zone: [Math.max(1, Math.min(d.cols - 3, c + sx * 14)), Math.max(0, r - 6), 1, 7] } };
+    }
+    case 'diver': {
+      const fl = floorRow(d, c, r);
+      return { kind: 'rocket', at: [c, r], dir: 'down', speed: 12, aim: true, trig: { when: 'enter', zone: [Math.max(1, c - 6), Math.max(0, r), 1, Math.max(1, fl - r)] } };
+    }
     case 'burst': case 'jet': {
       const down = !solid(d, c, r + 1) && solid(d, c, r - 1);
       const rect = down ? [c, r, 1, 4] : [c, Math.max(0, r - 3), 1, Math.min(4, r + 1)];
@@ -329,6 +341,7 @@ function trapLabel(t) {
   if (t.kind === 'mover') return t.fall ? 'FALL' : t.look === 'ceiling' ? 'CRUSH' : t.thenFall ? 'LIFT' : 'SLIDE';
   if (t.kind === 'popup') return t.style === 'flame' ? (t.burst ? 'FIRE' : 'JET') : t.reverse ? 'SHY' : 'POP';
   if (t.kind === 'saw') return t.drop ? 'BALL' : 'SAW';
+  if (t.kind === 'rocket') return t.dir === 'down' ? 'DIVE' : 'ROCKET';
   if (t.kind === 'rule') return { autojump: 'BOUNCE', gravity: 'UPSIDE', speed: 'TURBO', freeze: 'DON\'T STOP' }[t.effect] || t.effect.toUpperCase();
   return m[t.kind] || t.kind.toUpperCase();
 }
@@ -344,6 +357,7 @@ function trapFields(t) {
   if (t.kind === 'popup' && t.reverse) f.push(['BACK AFTER (s)', 'back', 0.5, 20, 0.5]);
   if (t.kind === 'saw' && !t.drop) f.push(['SPEED', 'speed', 2, 20, 1], ['DIRECTION (-1 / 1)', 'dir', -1, 1, 2]);
   if (t.kind === 'doorRun') f.push(['SPEED', 'speed', 2, 30, 1]);
+  if (t.kind === 'rocket') f.push(['SPEED', 'speed', 2, 24, 0.5]);
   if (t.kind === 'pad') f.push(['POWER', 'power', 4, 20, 1]);
   if (t.kind === 'lava') f.push(['SPEED', 'speed', 0.4, 6, 0.1], ['START AFTER (s)', 'trig.delay', 0, 30, 0.5]);
   if (t.kind === 'gclock') f.push(['FLIP EVERY (s)', 'period', 0.6, 8, 0.1]);
@@ -353,7 +367,7 @@ function trapFields(t) {
 }
 function trapWhens(t) {
   if (t.kind === 'mover') return ['enter', 'land', 'jump', 'stop', 'now'];
-  if (['collapse', 'popup', 'saw', 'doorRun', 'gclock'].includes(t.kind)) return ['enter', 'jump', 'stop', 'now'];
+  if (['collapse', 'popup', 'saw', 'rocket', 'doorRun', 'gclock'].includes(t.kind)) return ['enter', 'jump', 'stop', 'now'];
   if (t.kind === 'lava') return ['now', 'enter'];
   return [];
 }
