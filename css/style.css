@@ -1,5 +1,5 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { height: 100%; background: #160935; overflow: hidden; touch-action: none;
+html, body { height: 100%; background: #160935; overflow: hidden; touch-action: pinch-zoom;
   font-family: "IBM Plex Mono", "Courier New", monospace; }
 
 /* Portal-style shell: capped game in the center */
@@ -25,7 +25,7 @@ html, body { height: 100%; background: #160935; overflow: hidden; touch-action: 
   box-sizing: border-box;
   background: #160935;
   overflow: auto;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .shell-mid {
   display: flex;
@@ -455,7 +455,7 @@ canvas {
   text-shadow: 0 2px 0 #0D061D; }
 #controls { position: absolute; bottom: 12px; width: 100%; display: flex;
   justify-content: space-between; padding: 0 16px; pointer-events: none; z-index: 2; }
-.pad { display: flex; gap: 10px; pointer-events: auto; }
+.pad { display: flex; gap: 10px; pointer-events: auto; touch-action: none; }
 .btn { width: 62px; height: 62px; border: 2px solid #63DEF7; background: rgba(39, 20, 85, 0.85);
   color: #63DEF7; font-size: 24px; font-weight: bold; border-radius: 10px;
   display: flex; align-items: center; justify-content: center; user-select: none;
