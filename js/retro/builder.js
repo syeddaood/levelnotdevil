@@ -365,7 +365,7 @@ function setPath(o, p, val) { const ks = p.split('.'); let v = o; for (let i = 0
 
 const B = {
   open: false, doc: null, S: null, dirty: true, tool: 'ground', group: 0, sel: null,
-  camX: 0, view: null, hover: null, drag: null, pending: null, showTraps: true, undo: [], redo: [], toastT: 0
+  camX: 0, view: null, hover: null, drag: null, pending: null, showTraps: true, undo: [], redo: [], toastT: 0, tabbing: false
 };
 let root, el = {};
 
@@ -398,7 +398,7 @@ export function openBuilder() {
   document.getElementById('wrap')?.classList.add('on-build');
   root.hidden = false; root.setAttribute('aria-hidden', 'false');
   el.toast.hidden = true; B.toastT = 0; B.pending = null; B.drag = null;
-  B.open = true; B.dirty = true;
+  B.open = true; B.dirty = true; B.tabbing = false;
   saveDoc();
   refreshAll();
 }
@@ -469,6 +469,7 @@ function h(tag, attrs = {}, ...kids) {
 
 function initDom() {
   root = document.getElementById('builder-screen');
+  root.addEventListener('pointerdown', () => { B.tabbing = false; }, true);
   const btn = (label, fn, cls = '') => h('button', { type: 'button', class: 'bld-btn ' + cls, on: { click: e => { e.preventDefault(); fn(); } } }, label);
 
   el.name = h('input', { class: 'bld-name', maxlength: '24', 'aria-label': 'Stage name', spellcheck: 'false' });
@@ -536,7 +537,10 @@ function refreshTray() {
   el.tabs.querySelectorAll('.bld-tab').forEach((b, i) => b.classList.toggle('is-on', i === B.group));
   el.tools.replaceChildren(...GROUPS[B.group][1].map(id => h('button', {
     type: 'button', class: 'bld-tool' + (id === B.tool ? ' is-on' : '') + (TOOLS[id].hidden ? ' is-hidden' : ''), title: TOOLS[id].tip,
-    on: { click: () => { B.tool = id; B.pending = null; refreshTray(); } }
+    on: { click: () => {
+      B.tool = id; B.pending = null; refreshTray();
+      if (B.tabbing) el.tools.querySelector('.is-on')?.focus();   // refreshTray replaced the button
+    } }
   }, TOOLS[id].label)));
   const tl = TOOLS[B.tool];
   el.tip.textContent = (B.pending && B.pending.mode === 'zone') ? 'Drag the area that sets the trap off. Esc to cancel.'
@@ -763,6 +767,7 @@ function deleteTrap(id) { snapshot(); B.doc.traps = B.doc.traps.filter(t => t.id
 export function builderKey(e) {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName);
   if (e.type !== 'keydown') return;
+  if (e.key === 'Tab') B.tabbing = true;
   if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -777,7 +782,8 @@ export function builderKey(e) {
   if ((e.key === 'Delete' || e.key === 'Backspace') && B.sel) { e.preventDefault(); deleteTrap(B.sel); return; }
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); scroll(-2); return; }
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); scroll(2); return; }
-  if (e.key === 'Enter') { e.preventDefault(); test(); }
+  // Enter tests the stage, unless the player tabbed to a button (a mouse click also leaves focus on one)
+  if (e.key === 'Enter' && !(B.tabbing && e.target.matches?.('button'))) { e.preventDefault(); test(); }
 }
 
 // ---- drawing ----------------------------------------------------------------------------------
