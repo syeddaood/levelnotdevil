@@ -71,3 +71,9 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
 | **? UP IS A BAD IDEA** | SECRET | no jumping. we mean it. | pop-up: Any jump fires the whole ceiling.<br>moving ground: Wait at the edge and the floor rises to fill the pit.<br>moving ground: Same again: patience, not jumping. |
+
+## World 5 · Dawn (hidden until all 11 stages are done)
+
+| Stage | Door | Hint | Traps (pattern) |
+|---|---|---|---|
+| **5-1 KEEP TIME** | DOOR 9 · THE RHYTHM | the saws are very punctual. | visible saws (3): they bob together; run under the first two while they are up.<br>pop-up: Wrong beat: running under the last saw fires spikes. Jump over it while it is down.<br>pop-up: Joins the beat: hidden spikes in front of the door go up and down from now on. |

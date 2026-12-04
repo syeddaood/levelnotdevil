@@ -56,7 +56,7 @@ Every trap has the same trigger fields: `When` (Enter / Land / Jump / Stop / Now
 | Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11 |
 | Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
-| Visible saws (spinner / half-buried runner) | SawPath | Available for new stages |
+| Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
 
 ## Placement rules (what makes a trap "make sense")
 1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.
