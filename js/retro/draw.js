@@ -227,7 +227,7 @@ function drawArt(S, camX, camY) {
   for (const s of S.spikes) spike(Math.round(s.c * T + s.ox), Math.round(s.r * T + s.oy), s.dir);
   for (const t of S.traps) {
     if (t.kind === 'popup' && t.def.style !== 'flame') {
-      const rise = t.def.reverse ? t.rise : (t.state === 'spring' ? 0.35 * (1 - t.timer / E.SPRING) : (t.state === 'active' ? Math.max(0.35, t.rise) : 0));
+      const rise = E.popupRise(t);   // the same rise the engine kills with
       if (rise > 0) { const { c, r, w, h } = t.cells; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) spike(Math.round((c + i) * T + (t.ox || 0)), Math.round((r + j) * T + (t.oy || 0)), t.def.dir, rise); }
     }
     if (t.kind === 'saw') {
@@ -266,11 +266,8 @@ function drawSpriteAt(geo, face, frame, alpha = 1) {
   }
   ctx.restore();
 }
-function pickFrame(p) {
-  if (!p.grounded) return FRAME_A;
-  if (Math.abs(p.vx) > 20) return (Math.floor(player.animT / 14) % 2 === 0) ? FRAME_A : FRAME_B;
-  return FRAME_B;
-}
+// the engine decides the frame (it also uses it for pixel-exact hazard contact)
+function pickFrame(p) { return p.frame === 'A' ? FRAME_A : FRAME_B; }
 
 // ---- main entry ---------------------------------------------------------------
 

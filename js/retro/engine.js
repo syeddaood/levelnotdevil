@@ -323,44 +323,140 @@ function moveAxis(S, axis, amount) {
   }
 }
 
+// ---- pixel-exact contact ---------------------------------------------------------
+// You die when a drawn pixel of the character touches a drawn pixel of a hazard:
+// no hidden grace margins, no invisible reach. These helpers build the same pixel
+// shapes js/retro/draw.js draws (as lists of 1-px-tall runs), in art px.
+
+// The character's two frames (the game sprite, js/sprite.js: legs apart / together).
+const BODY = ['................', '......XXXX......', '......XXXX......', '....XXXXXXXX....', '...XXXXXXXXXX...', '..XXXXXXXXXXXX..', '...XXXXXXXXXX...', '....XXXXXXXX....', '....XXXXXXXX....', '.....XXXXXX.....'];
+const FRAMES = {
+  A: BODY.concat(['....XXXXXXXX....', '....XXX..XXX....', '...XXX....XXX...', '..XXX......XXX..', '..XXX......XXX..', '.XXXX......XXXX.']),
+  B: BODY.concat(['....XXXXXXXX....', '....XXX..XXX....', '....XXX..XXX....', '....XXX..XXX....', '....XXX..XXX....', '...XXXX..XXXX...'])
+};
+const WALK_FRAME = 14 / 60;                     // the walk cycle swaps legs every 14 frames at 60 fps
+const runsOf = (rows) => rows.map(row => { const out = []; let x = 0; while (x < 16) { if (row[x] !== 'X') { x++; continue; } const x0 = x; while (x < 16 && row[x] === 'X') x++; out.push([x0, x - x0]); } return out; });
+const FRAME_RUNS = { A: runsOf(FRAMES.A), B: runsOf(FRAMES.B) };
+
+/** Which frame is on screen: in the air legs apart; walking alternates; standing legs together. */
+function updateFrame(S) {
+  const p = S.p;
+  if (p.grounded && Math.abs(p.vx) > 5) p.walkT = (p.walkT || 0) + DT;
+  p.frame = !p.grounded ? 'A' : Math.abs(p.vx) > 20 ? (Math.floor((p.walkT || 0) / WALK_FRAME) % 2 === 0 ? 'A' : 'B') : 'B';
+}
+
+/** The character's drawn pixels (16x16, bottom-centred on the hitbox; flipped upside down with gravity). */
+function playerPixels(S, p = S.p) {
+  const runs = FRAME_RUNS[p.frame || 'B'], out = [];
+  const left = p.x + p.w / 2 - 8, flip = S.g < 0, top = flip ? p.y : p.y + p.h - 16;
+  for (let j = 0; j < 16; j++) {
+    const row = runs[flip ? 15 - j : j];
+    for (const [x0, w] of row) out.push(R(left + (p.face < 0 ? 16 - x0 - w : x0), top + j, w, 1));
+  }
+  return out;
+}
+
+const hash = (c, r) => { let h = (c * 374761393 + r * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
+
+/** How far a pop-up spike row is drawn out (0..1): the spring moment peeks, then it shoots up. */
+function popupRise(t) {
+  if (t.def.reverse) return t.rise;
+  if (t.state === 'spring') return 0.35 * (1 - t.timer / SPRING);
+  if (t.state === 'active') return t.def.burst || t.def.period ? t.rise : Math.max(0.35, t.rise);
+  return 0;
+}
+
+function spikePixels(x, y, dir, rise, out) {
+  const d = Math.round(7 * rise); if (d <= 0) return out;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < d; i++) {
+    const w = i + 1, o = k * 8 + Math.floor((8 - w) / 2);
+    if (dir === 'up') out.push(R(x + o, y + T - d + i, w, 1));
+    else if (dir === 'down') out.push(R(x + o, y + d - 1 - i, w, 1));
+    else if (dir === 'left') out.push(R(x + T - d + i, y + o, 1, w));
+    else out.push(R(x + d - 1 - i, y + o, 1, w));
+  }
+  if (rise >= 1) { if (dir === 'up') out.push(R(x, y + T - 1, T, 1)); else if (dir === 'down') out.push(R(x, y, T, 1)); }
+  return out;
+}
+
+function sawPixels(cx, cy, rad, ang, out) {
+  cx = Math.round(cx); cy = Math.round(cy);
+  for (let yy = -rad - 2; yy <= rad + 2; yy++) {
+    let run = null;                              // start of the current run (offsets go negative)
+    for (let xx = -rad - 2; xx <= rad + 3; xx++) {
+      const d = Math.hypot(xx + 0.5, yy + 0.5), a = Math.atan2(yy, xx) + ang;
+      const on = xx <= rad + 2 && d <= rad + (Math.cos(a * 8) > 0.2 ? 2 : 0) && d > 2.2;
+      if (on && run === null) run = xx;
+      if (!on && run !== null) { out.push(R(cx + run, cy + yy, xx - run, 1)); run = null; }
+    }
+  }
+  return out;
+}
+
+function flamePixels(S, t, out) {
+  const { c, r, w, h } = t.cells, d = t.def.dir, x0 = c * T, y0 = r * T, Wd = w * T, Hd = h * T;
+  const k = t.rise || 0; if (k <= 0) return out;
+  const len = (d === 'up' || d === 'down') ? Hd : Wd;
+  for (let i = 0; i < len * k; i += 2) {
+    const wob = ((hash(i, Math.floor(S.time * 24)) % 5) - 2), wide = 8 - Math.floor(i / len * 5) + (hash(i, 3) % 2);
+    if (d === 'up') out.push(R(x0 + 8 - wide / 2 + wob, y0 + Hd - 3 - i, wide, 2));
+    else if (d === 'down') out.push(R(x0 + 8 - wide / 2 + wob, y0 + 3 + i, wide, 2));
+    else if (d === 'right') out.push(R(x0 + 3 + i, y0 + 8 - wide / 2 + wob, 2, wide));
+    else out.push(R(x0 + Wd - 3 - i, y0 + 8 - wide / 2 + wob, 2, wide));
+  }
+  return out;
+}
+
+function touches(pix, bound, shape) {
+  for (const r of shape) { if (!ov(bound, r)) continue; for (const q of pix) if (ov(q, r)) return true; }
+  return false;
+}
+
 function hazards(S) {
   const p = S.p;
   const hit = (r) => ov(p, r);
-  const spikeBox = (c, r, dir, rise = 1) => {
-    const x = c * T, y = r * T, depth = 7 * rise;
-    if (dir === 'up') return R(x + 3, y + T - depth, T - 6, depth);
-    if (dir === 'down') return R(x + 3, y, T - 6, depth);
-    if (dir === 'left') return R(x + T - depth, y + 3, depth, T - 6);
-    return R(x, y + 3, depth, T - 6);
-  };
-  for (const s of S.spikes) { const b = spikeBox(s.c, s.r, s.dir); b.x += s.ox; b.y += s.oy; if (hit(b)) return kill(S, 'spike', 'spikes'); }
+  const pix = playerPixels(S);
+  const bound = R(p.x + p.w / 2 - 8, S.g < 0 ? p.y : p.y + p.h - 16, 16, 16);   // the sprite's box
+  const near = (x, y, w, h) => ov(bound, R(x, y, w, h));
+  for (const sp of S.spikes) {
+    const x = Math.round(sp.c * T + sp.ox), y = Math.round(sp.r * T + sp.oy);
+    if (near(x, y, T, T) && touches(pix, bound, spikePixels(x, y, sp.dir, 1, []))) return kill(S, 'spike', 'spikes');
+  }
   for (const t of S.traps) {
-    if (t.kind === 'popup' && t.rise > 0.3 && t.def.style === 'flame') {
-      const { c, r, w, h } = t.cells; const b = tr(c, r, w, h); const inset = 3;
-      if (hit(R(b.x + inset, b.y + inset, b.w - inset * 2, b.h - inset * 2))) return kill(S, 'fire', t.id);
+    if (t.kind === 'popup' && t.def.style === 'flame') {
+      if (t.rise > 0 && touches(pix, bound, flamePixels(S, t, []))) return kill(S, 'fire', t.id);
       continue;
     }
-    if (t.kind === 'popup' && t.rise > 0.3) {
-      const { c, r, w, h } = t.cells;
-      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const b = spikeBox(c + i, r + j, t.def.dir, t.rise); b.x += t.ox || 0; b.y += t.oy || 0; if (hit(b)) return kill(S, 'spike', t.id); }
+    if (t.kind === 'popup') {
+      const rise = popupRise(t); if (rise <= 0) continue;
+      const { c, r, w, h } = t.cells, shape = [];
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) spikePixels(Math.round((c + i) * T + (t.ox || 0)), Math.round((r + j) * T + (t.oy || 0)), t.def.dir, rise, shape);
+      if (touches(pix, bound, shape)) return kill(S, 'spike', t.id);
     }
-    if (t.kind === 'saw' && t.state === 'active' && !t.gone && t.emerge > 0.5) {
-      const cx = Math.max(p.x, Math.min(t.pos.x, p.x + p.w)), cy = Math.max(p.y, Math.min(t.pos.y, p.y + p.h));
-      if ((cx - t.pos.x) ** 2 + (cy - t.pos.y) ** 2 < (t.rad - 1) ** 2) return kill(S, 'saw', t.id);
+    if (t.kind === 'saw' && t.state === 'active' && !t.gone) {
+      const rad = Math.max(1, Math.round(t.rad * t.emerge)), ang = t.def.drop && !t.landed ? 0 : -S.time * 14 * (t.def.dir || 0);
+      if (near(t.pos.x - rad - 3, t.pos.y - rad - 3, rad * 2 + 6, rad * 2 + 6) && touches(pix, bound, sawPixels(t.pos.x, t.pos.y, rad, ang, []))) return kill(S, 'saw', t.id);
     }
     if (t.kind === 'fakeDoor') {
+      // same zone as walking into the real door, so touching its frame tells you nothing
       const r = R((t.at[0] + 0.5) * T - 4, (t.at[1] + 1) * T - 18, 8, 16);
-      if (hit(r)) { fire(S, t); if (t.state === 'idle' || true) return kill(S, 'bite', t.id); }
+      if (hit(r)) { fire(S, t); return kill(S, 'bite', t.id); }
     }
   }
   if (p.y > S.rows * T + 8 || p.y < -T * 2) return kill(S, 'fall', 'pit');
   for (const t of S.traps) {
     if (t.kind === 'sawPath') {
-      const cx = Math.max(p.x, Math.min(t.pos.x, p.x + p.w)), cy = Math.max(p.y, Math.min(t.pos.y, p.y + p.h));
-      if ((cx - t.pos.x) ** 2 + (cy - t.pos.y) ** 2 < (t.rad - 1) ** 2) return kill(S, 'saw', t.id);
+      if (near(t.pos.x - t.rad - 3, t.pos.y - t.rad - 3, t.rad * 2 + 6, t.rad * 2 + 6) && touches(pix, bound, sawPixels(t.pos.x, t.pos.y, t.rad, -S.time * 14, []))) return kill(S, 'saw', t.id);
     }
-    if (t.kind === 'lava' && p.y + p.h > t.y + 3) return kill(S, 'lava', t.id);
-    if (t.kind === 'pad' && t.def.mimic && t.state !== 'idle' && hit(R(t.pos.x - 7, t.pos.y - 6, 14, 6))) return kill(S, 'bite', t.id);
+    if (t.kind === 'lava' && bound.y + bound.h > Math.round(t.y) + 1) {
+      // the lava's wavy top row starts at t.y; its pixels are what you touch
+      if (touches(pix, bound, [R(bound.x - 1, Math.round(t.y) + 1, 18, 40)])) return kill(S, 'lava', t.id);
+    }
+    if (t.kind === 'pad' && t.def.mimic && t.state !== 'idle') {
+      const x = Math.round(t.pos.x) - 7, y = Math.round(t.pos.y);
+      const teeth = [R(x, y - 6, 14, 2)]; for (let i = 0; i < 4; i++) teeth.push(R(x + 1 + i * 4, y - 10, 2, 4));
+      if (touches(pix, bound, teeth)) return kill(S, 'bite', t.id);
+    }
   }
 }
 
@@ -451,6 +547,7 @@ function step(S, input) {
   p.grounded = !!ground && p.vy * s >= 0; p.groundRef = ground;
 
   checkTriggers(S, input);
+  updateFrame(S);
   interact(S);
   if (hazards(S)) return;
 
@@ -516,7 +613,7 @@ function runScript(def, script, maxT = 25, keepDead, opts) {
   return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
 }
 
-const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov };
+const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels };
 
 export const Engine = API;
 export default API;
