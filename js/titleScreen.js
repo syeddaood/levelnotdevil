@@ -75,6 +75,9 @@ function openSettings() {
 }
 
 function closeSettings() {
+  if (settingsPanel?.contains(document.activeElement)) {
+    menuEl?.querySelector('[data-action="settings"]')?.focus({ preventScroll: true });
+  }
   if (settingsPanel) settingsPanel.hidden = true;
 }
 
@@ -216,6 +219,7 @@ export function initTitleScreen() {
   menuEl?.querySelectorAll('.title-item').forEach((btn, i) => {
     btn.addEventListener('click', () => { selected = i; syncSelection(); activateSelected(); });
     btn.addEventListener('mouseenter', () => { selected = i; syncSelection(); });
+    btn.addEventListener('focus', () => { selected = i; syncSelection(); });
   });
   document.getElementById('title-settings-reset')?.addEventListener('click', doResetProgress);
   document.getElementById('title-settings-back')?.addEventListener('click', closeSettings);

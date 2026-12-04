@@ -24,7 +24,11 @@ export function initInput() {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D' || e.key === 's' || e.key === 'S') {
         e.preventDefault(); moveTitleSelect(1); return;
       }
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); activateSelected(); return; }
+      if (e.key === ' ' || e.key === 'Enter') {
+        // a focused link, checkbox or settings button handles its own key
+        if (e.target.closest?.('a, input, button:not(.title-item)')) return;
+        e.preventDefault(); activateSelected(); return;
+      }
       return;
     }
 
