@@ -1,4 +1,4 @@
-# All 45 stages
+# All 56 stages
 
 Generated from the stage data. Every stage: the recorded solution wins, every recorded careless run dies, idle traps are pixel-identical to plain ground. Open `design/retro/prototype.html` and press E to see any stage with its traps shown.
 
@@ -72,7 +72,7 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 |---|---|---|---|
 | **? UP IS A BAD IDEA** | SECRET | no jumping. we mean it. | pop-up: Any jump fires the whole ceiling.<br>moving ground: Wait at the edge and the floor rises to fill the pit.<br>moving ground: Same again: patience, not jumping. |
 
-## World 5 · Dawn (hidden until all 11 stages are done)
+## World 5 · Dawn
 
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|

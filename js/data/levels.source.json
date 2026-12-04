@@ -50,10 +50,21 @@
     "ice": true
    },
    {
+    "id": "dawn",
+    "name": "Dawn",
+    "levels": "46-56",
+    "doors": [
+     "THE RHYTHM (5-1..5-5)",
+     "THE RUSH (5-6..5-10)"
+    ],
+    "hellGate": "5-11 DAWN GATE (2.6 screens wide)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 132 shards",
+    "note": "secret, reversed gravity, unlocks at 165 shards",
     "fx": "void"
    }
   ]

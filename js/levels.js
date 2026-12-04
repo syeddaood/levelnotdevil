@@ -1,7 +1,8 @@
-// Loads the 45 stages (44 numbered + the secret "?") from the design data
-// and exposes them as a flat, 0-indexed array: LEVELS[0]..LEVELS[43] are
-// levels 1-44, LEVELS[44] is the secret level. Levels keep their numbers so
-// existing save data (flat index -> unlocked/cleared) keeps working.
+// Loads the 56 stages (55 numbered + the secret "?") and exposes them as a
+// flat, 0-indexed array: LEVELS[0]..LEVELS[43] are worlds 1-4, LEVELS[44] is
+// the secret level and LEVELS[45]..LEVELS[55] are world 5. Levels keep their
+// numbers so existing save data (flat index -> unlocked/cleared) keeps working;
+// nextStage() / prevStage() give the story order, which skips the secret level.
 //
 // Each world is 4 doors' worth of stages — Door A (5), Door B (5), then one
 // big "Hell Gate" stage combining the world's ideas (level 11 of that world).
@@ -26,10 +27,10 @@ export const SECRET_INDEX = 44;
 
 // Worlds still being built: their stages never reach the map, the daily or the shard total.
 // New stages go after "?" in the LDtk project, because saves and RETRO_LEVELS go by position.
-export const HIDDEN_WORLDS = new Set(['dawn']);
+export const HIDDEN_WORLDS = new Set();
 
-export const LEVELS = LEVELS_DATA
-  .filter(raw => !HIDDEN_WORLDS.has(raw.world))
+const DESIGN_LEVELS = LEVELS_DATA
+  .slice()
   .sort((a, b) => (a.index === '?' ? Infinity : a.index) - (b.index === '?' ? Infinity : b.index))
   .map(raw => ({
     ...raw,
@@ -38,6 +39,35 @@ export const LEVELS = LEVELS_DATA
     boss: !!raw.hell,       // "Hell Gate" stage — map node + hazard-colored kicker
     secret: raw.index === '?'
   }));
+
+// Worlds made after the redesign exist only as retro stages.
+const RETRO_ONLY_LEVELS = RETRO_LEVELS
+  .slice(SECRET_INDEX + 1)
+  .filter(r => !HIDDEN_WORLDS.has(r.world))
+  .map((r, k) => ({
+    num: r.id,
+    world: r.world,
+    door: r.door === 'HELL GATE' ? 'hell_gate' : r.door,
+    ...retroMeta({ num: r.id }),
+    i: SECRET_INDEX + 1 + k,
+    boss: r.door === 'HELL GATE',
+    secret: false
+  }));
+
+export const LEVELS = [...DESIGN_LEVELS, ...RETRO_ONLY_LEVELS];
+
+/** The stage after i in story order, or null after the last one (and after the secret stage). */
+export function nextStage(i) {
+  if (i === SECRET_INDEX) return null;
+  const n = i + 1 === SECRET_INDEX ? i + 2 : i + 1;
+  return n < LEVELS.length ? n : null;
+}
+
+/** The stage before i in story order, or null for the first one (and the secret stage). */
+export function prevStage(i) {
+  if (i === 0 || i === SECRET_INDEX) return null;
+  return i - 1 === SECRET_INDEX ? i - 2 : i - 1;
+}
 
 export function getLevel(i) {
   return LEVELS[i];

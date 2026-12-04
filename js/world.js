@@ -4,7 +4,7 @@
 
 import { TILE, PH, DOOR_W, DOOR_H, PAD_BOOST, SAW_R, mulberry32 } from './config.js';
 import { tileRect, tilePoint, tileOrb } from './tileUtil.js';
-import { LEVELS, SECRET_INDEX, worldMeta, currentLevel } from './levels.js';
+import { LEVELS, nextStage, worldMeta, currentLevel } from './levels.js';
 import { meta, player, world, hooks } from './state.js';
 import { getTheme } from './theme.js';
 import { syncHud } from './ui.js';
@@ -281,7 +281,7 @@ export function resetPlayer() {
   meta.state = 'play'; world.chunks = []; meta.hintShown = false;
   meta.playT = 0;
   meta.titleT = 1;
-  retroLoad();          // all 45 stages run on the retro engine (js/retro/)
+  retroLoad();          // every stage runs on the retro engine (js/retro/)
   syncHud();
   onStageRestart();
 }
@@ -342,9 +342,9 @@ export function advanceStage() {
   recordClear(LEVELS[i].num, timeMs);
   const best = recordClearResult(i, timeMs, meta.deathsThisAttempt || 0);
   const outcome = { best };
-  if (i === SECRET_INDEX) { outcome.result = 'win'; return outcome; }
-  if (i < LEVELS.length - 1 && i + 1 !== SECRET_INDEX) {
-    meta.levelIndex = i + 1;
+  const next = nextStage(i);
+  if (next !== null) {
+    meta.levelIndex = next;
     meta.checkpoint = null;
     outcome.result = 'level';
     return outcome;
@@ -360,7 +360,8 @@ export function advanceStage() {
 export function skipStage() {
   const i = meta.levelIndex;
   markSkipped(i);
-  if (i === SECRET_INDEX || i >= LEVELS.length - 1 || i + 1 === SECRET_INDEX) return false;
-  gotoLevel(i + 1);
+  const next = nextStage(i);
+  if (next === null) return false;
+  gotoLevel(next);
   return true;
 }

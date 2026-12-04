@@ -222,13 +222,14 @@ body.site-page {
 }
 .home-shot-wide figcaption { text-align: left; }
 
-/* One screenshot per world, 2x2 on desktop */
+/* One screenshot per world, two per row on desktop; an odd last one is centered */
 .home-world-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
   margin: 14px 0 18px;
 }
+.home-world-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
 .home-world-card strong { color: var(--map-acid, #E7F06A); }
 
 /* Tips: short graphical rows instead of a paragraph */
@@ -275,6 +276,7 @@ body.site-page {
 @media (max-width: 640px) {
   .home-media { grid-template-columns: 1fr; }
   .home-world-grid { grid-template-columns: 1fr; }
+  .home-world-card:last-child:nth-child(odd) { width: 100%; }
   .home-faq-shot { width: 120px; }
 }
 

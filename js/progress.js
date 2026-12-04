@@ -2,11 +2,13 @@
 // Same localStorage key as before the redesign — old saves (unlocked +
 // cleared, no shardsByLevel) load fine; shardsByLevel just defaults empty.
 
-import { LEVELS, SECRET_INDEX } from './levels.js';
+import { LEVELS, SECRET_INDEX, nextStage } from './levels.js';
 
 const KEY = 'til-map-v1';
-const NUM_LEVELS = LEVELS.length - 1; // 44 numbered levels (excludes secret)
-export const SHARDS_TO_UNLOCK_VOID = 132;
+const LAST_INDEX = LEVELS.length - 1;
+export const SHARDS_TO_UNLOCK_VOID = 165;
+const SHARDS_BEFORE_WORLD_5 = 132;    // the secret stage opened at this total until World 5 launched
+const LAST_BEFORE_WORLD_5 = 43;       // 4-11, where old saves stop
 
 function defaultCosmetics() {
   return { fragment: 'default', doorGlow: 'default', trail: 'none' };
@@ -20,8 +22,24 @@ function defaults() {
   return {
     unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0,
     bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false,
-    cosmetics: defaultCosmetics(), daily: defaultDaily()
+    cosmetics: defaultCosmetics(), daily: defaultDaily(), voidOpen: false
   };
+}
+
+const indexList = v => (Array.isArray(v) ? v.map(Number).filter(n => n >= 0) : []);
+const sumShards = byLevel => Object.values(byLevel || {}).reduce((a, b) => a + (b | 0), 0);
+
+/** A save from before World 5 stops at 4-11; if that stage is done, 5-1 is open. */
+function loadUnlocked(data) {
+  const u = Math.max(0, Math.min(LAST_INDEX, data.unlocked | 0));
+  const done = [...indexList(data.cleared), ...indexList(data.skipped)].includes(LAST_BEFORE_WORLD_5);
+  return done ? Math.max(u, nextStage(LAST_BEFORE_WORLD_5) ?? u) : u;
+}
+
+/** Saves from before World 5 have no voidOpen: whoever had opened the secret stage keeps it. */
+function loadVoidOpen(data) {
+  if (typeof data.voidOpen === 'boolean') return data.voidOpen;
+  return sumShards(data.shardsByLevel) >= SHARDS_BEFORE_WORLD_5 || indexList(data.cleared).includes(SECRET_INDEX);
 }
 
 function load() {
@@ -30,13 +48,13 @@ function load() {
     if (!raw) return defaults();
     const data = JSON.parse(raw);
     return {
-      unlocked: Math.max(0, Math.min(NUM_LEVELS - 1, data.unlocked | 0)),
-      cleared: Array.isArray(data.cleared) ? data.cleared.map(Number).filter(n => n >= 0) : [],
+      unlocked: loadUnlocked(data),
+      cleared: indexList(data.cleared),
       shardsByLevel: (data.shardsByLevel && typeof data.shardsByLevel === 'object') ? data.shardsByLevel : {},
       introSeen: !!data.introSeen,
       totalDeaths: Math.max(0, data.totalDeaths | 0),
       bestByLevel: (data.bestByLevel && typeof data.bestByLevel === 'object') ? data.bestByLevel : {},
-      skipped: Array.isArray(data.skipped) ? data.skipped.map(Number).filter(n => n >= 0) : [],
+      skipped: indexList(data.skipped),
       hintsEnabled: data.hintsEnabled !== false, // default true (on) unless explicitly turned off
       hintsUsed: !!data.hintsUsed,
       cosmetics: (data.cosmetics && typeof data.cosmetics === 'object')
@@ -44,7 +62,8 @@ function load() {
         : defaultCosmetics(),
       daily: (data.daily && typeof data.daily === 'object')
         ? { lastDate: typeof data.daily.lastDate === 'string' ? data.daily.lastDate : null, streak: Math.max(0, data.daily.streak | 0) }
-        : defaultDaily()
+        : defaultDaily(),
+      voidOpen: loadVoidOpen(data)
     };
   } catch {
     return defaults();
@@ -60,7 +79,7 @@ function save(data) {
 export const progress = load();
 
 export function totalShards() {
-  return Object.values(progress.shardsByLevel).reduce((a, b) => a + (b | 0), 0);
+  return sumShards(progress.shardsByLevel);
 }
 
 export function shardsFor(i) {
@@ -68,7 +87,7 @@ export function shardsFor(i) {
 }
 
 export function isVoidUnlocked() {
-  return totalShards() >= SHARDS_TO_UNLOCK_VOID;
+  return progress.voidOpen || totalShards() >= SHARDS_TO_UNLOCK_VOID;
 }
 
 export function isUnlocked(i) {
@@ -98,7 +117,7 @@ export function markSkipped(i) {
     progress.skipped.push(i);
     save(progress);
   }
-  if (i !== SECRET_INDEX) unlockThrough(i + 1);
+  unlockAfter(i);
 }
 
 export function areHintsEnabled() {
@@ -168,20 +187,21 @@ export function recordDailyResult(dateKey) {
   return { streak: progress.daily.streak, alreadyDoneToday: false };
 }
 
-export function unlockThrough(i) {
-  const capped = Math.min(NUM_LEVELS - 1, i);
-  if (capped > progress.unlocked) {
-    progress.unlocked = capped;
+/** Opens the stage after i in story order. */
+function unlockAfter(i) {
+  const next = nextStage(i);
+  if (next !== null && next > progress.unlocked) {
+    progress.unlocked = next;
     save(progress);
   }
 }
 
 /** Unlock every level on the world map, for playtesting. */
 export function unlockAll() {
-  progress.unlocked = NUM_LEVELS - 1;
+  progress.unlocked = LAST_INDEX;
   progress.shardsByLevel = {};
   progress.cleared = [];
-  for (let i = 0; i < NUM_LEVELS; i++) { progress.shardsByLevel[i] = 3; progress.cleared.push(i); }
+  for (const { i, secret } of LEVELS) if (!secret) { progress.shardsByLevel[i] = 3; progress.cleared.push(i); }
   save(progress);
 }
 
@@ -190,7 +210,7 @@ export function markCleared(i) {
     progress.cleared.push(i);
     save(progress);
   }
-  if (i !== SECRET_INDEX) unlockThrough(i + 1);
+  unlockAfter(i);
 }
 
 /** Records the best shard count collected+banked for a level (0-3, never excludes the secret level's own total). */
@@ -274,6 +294,7 @@ export function resetProgress() {
   progress.hintsUsed = false;
   progress.cosmetics = defaultCosmetics();
   progress.daily = defaultDaily();
+  progress.voidOpen = false;
   save(progress);
 }
 

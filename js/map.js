@@ -8,7 +8,7 @@
 // up/down jump between doors), TAB switches graveyard, ESC back to the menu.
 // Locked graves show a padlock and say what opens them.
 
-import { LEVELS, levelsInWorld, worldMeta } from './levels.js';
+import { LEVELS, levelsInWorld, prevStage, worldMeta } from './levels.js';
 import { getTheme } from './theme.js';
 import { meta } from './state.js';
 import { gotoLevel } from './world.js';
@@ -19,11 +19,12 @@ import {
 import { noteLeavingLevel, exportStageStats } from './stageStats.js';
 import { FRAME_B } from './sprite.js';
 
-const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'void'];
-const WORLD_LABELS = { dusk: 'DUSK', ember: 'EMBER', toxic: 'TOXIC', frost: 'FROST', void: 'VOID' };
+const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'dawn', 'void'];
+const WORLD_LABELS = { dusk: 'DUSK', ember: 'EMBER', toxic: 'TOXIC', frost: 'FROST', dawn: 'DAWN', void: 'VOID' };
 const YARD_NAMES = {
   dusk: 'THE CEMETERY OF BAD IDEAS', ember: 'THE BURNING YARD',
-  toxic: 'THE SINKING PLOTS', frost: 'THE FROZEN GROUND'
+  toxic: 'THE SINKING PLOTS', frost: 'THE FROZEN GROUND',
+  dawn: 'THE EARLY GRAVES'
 };
 
 function worldLevels(worldId) { return levelsInWorld(worldId); }
@@ -213,7 +214,7 @@ function stageState(lvl) {
 
 /** What a locked stage needs: the stage before it in story order. */
 function unlockHint(lvl) {
-  const prev = LEVELS[lvl.i - 1];
+  const prev = LEVELS[prevStage(lvl.i)];
   if (lvl.secret || lvl.world === 'void') return `Collect ${SHARDS_TO_UNLOCK_VOID} shards to open it.`;
   return prev ? `Clear ${prev.num} · ${prev.title} to open it.` : 'Locked.';
 }
@@ -335,6 +336,8 @@ function buildTabs(worldId) {
     });
     return b;
   }));
+  const list = tabListEl.getBoundingClientRect(), on = tabListEl.querySelector('.is-on').getBoundingClientRect();
+  tabListEl.scrollLeft += on.left + on.width / 2 - (list.left + list.width / 2);   // small screens: the row scrolls
 }
 
 // ---- the stage card ---------------------------------------------------------------

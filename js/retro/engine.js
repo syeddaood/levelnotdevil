@@ -1,4 +1,4 @@
-// The Impossible Levels — retro gameplay core (all 45 stages).
+// The Impossible Levels — retro gameplay core (every stage).
 // Pure simulation, no DOM: physics, collision, every trap type, gravity, rule zones.
 // Units: 16px art tiles (the game draws them at 24px). Fixed step 1/120 s.
 // Used by js/retro/play.js in the game, and headless by scripts/retro-check.mjs.
