@@ -404,12 +404,12 @@ function enterFullscreenShell() {
 export function openBuilder() {
   if (!root) initDom();
   if (!B.doc) { const st = loadStore(); B.doc = (st.last && loadDoc(st.last)) || blankDoc(); }
+  document.getElementById('wrap')?.classList.add('on-build');   // before the resize below: fit() checks it
   enterFullscreenShell();
   meta.custom = null; meta.state = 'build'; meta.titleT = 0;
   player.hidden = false; player.dead = false; player.locked = false;
   world.chunks = []; player.particles = [];
   hideMsg();
-  document.getElementById('wrap')?.classList.add('on-build');
   root.hidden = false; root.setAttribute('aria-hidden', 'false');
   el.toast.hidden = true; B.toastT = 0; B.pending = null; B.drag = null;
   B.open = true; B.dirty = true; B.tabbing = false;
@@ -421,6 +421,7 @@ function closeBuilder() {
   B.open = false;
   if (root) { root.hidden = true; root.setAttribute('aria-hidden', 'true'); }
   document.getElementById('wrap')?.classList.remove('on-build');
+  window.dispatchEvent(new Event('resize'));
 }
 
 function backToTitle() { closeBuilder(); showTitleScreen(); }
