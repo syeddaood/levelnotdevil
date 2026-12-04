@@ -511,10 +511,17 @@ canvas {
 .bld-tool.is-hidden { border-style: dashed; border-color: var(--b-hazard, #f44); }
 .bld-tool.is-on { background: var(--b-text, #fff); color: var(--b-sky, #000); }
 .bld-tip { font-size: 1.8cqh; color: var(--b-muted, #aaa); font-family: "Pixelify Sans", "Courier New", monospace; }
-.bld-name { width: 15cqw; cursor: text; text-transform: uppercase; }
+.bld-name { width: 15cqw; min-width: 0; flex-shrink: 1; cursor: text; text-transform: uppercase; }
 .bld-list { max-width: 14cqw; }
 .bld-sep { width: 2px; align-self: stretch; margin: 1.6cqh 0.2cqw; background: var(--b-edge, #888); opacity: 0.5; }
 .bld-grow { flex: 1; }
+/* small screens: borders and select arrows don't scale, so tighten the bar to keep every button on it */
+@container (max-width: 1100px) {
+  .bld-top { gap: 0.4cqw; padding: 0 0.4cqw; }
+  .bld-top .bld-btn, .bld-top .bld-select, .bld-top .bld-name { border-width: 1px; padding: 0.5cqh 0.35cqw; }
+  .bld-top .bld-select { appearance: none; }
+  .bld-sep { display: none; }
+}
 .bld-badge { font-size: 1.7cqh; color: var(--b-muted, #aaa); white-space: nowrap; }
 .bld-badge.is-ok { color: var(--b-goal, #ff0); }
 .bld-play { background: var(--b-goal, #ff0); color: var(--b-sky, #000); border-color: var(--b-goal, #ff0); }

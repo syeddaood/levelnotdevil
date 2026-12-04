@@ -210,7 +210,8 @@ function fit() {
   const aw = wrap ? wrap.clientWidth : innerWidth;
   const ah = wrap ? wrap.clientHeight : innerHeight;
   const isFullscreen = document.getElementById('shell')?.classList.contains('fullscreen-game');
-  const canCover = isFullscreen && aw >= ah;
+  // The stage builder has toolbars at its edges, so it must never be cropped.
+  const canCover = isFullscreen && aw >= ah && !wrap?.classList.contains('on-build');
   const s = canCover ? Math.max(aw / W, ah / H) : Math.min(aw / W, ah / H);
   const w = Math.max(1, Math.floor(W * s));
   const h = Math.max(1, Math.floor(H * s));
