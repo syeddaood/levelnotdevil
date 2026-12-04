@@ -1,6 +1,6 @@
 # Retro redesign: how it fits into the game
 
-All 45 stages now use the retro redesign: a minimal 2-color pixel look, Level Devil-style layouts, and hidden traps that stay invisible until they fire. Everything around the stages is unchanged: intro, title screen, graveyard map, saves and progress, hints, "Skip stage" / "Show me", daily challenge, cosmetics, HUD and ads.
+All 56 stages now use the retro redesign: a minimal 2-color pixel look, Level Devil-style layouts, and hidden traps that stay invisible until they fire. Everything around the stages is unchanged: intro, title screen, graveyard map, saves and progress, hints, "Skip stage" / "Show me", daily challenge, cosmetics, HUD and ads.
 
 ## Code
 | File | Role |
@@ -24,6 +24,6 @@ The character sprite and the door are the game's own, unchanged. In retro stages
 
 ## Checks
 - `npm run retro-check`: every stage's winning run wins and collects its shards, every careless run dies, and every jump has at least 0.9 tiles of slack.
-- `design/retro/prototype.html?camo=1`: idle traps are pixel-identical to plain ground on all 45 stages.
+- `design/retro/prototype.html?camo=1`: idle traps are pixel-identical to plain ground on the 45 stages it contains (worlds 1–4 and the secret).
 
 See also `LEVEL_DEVIL_TRAP_CATALOG.md` (every trap and where it makes sense) and `STAGE_LIST.md` (all stages and their traps).

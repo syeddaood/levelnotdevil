@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Impossible Levels — Free Online Troll Platformer | Pawive</title>
-<meta name="description" content="Play The Impossible Levels free on Pawive — a troll platformer like Level Devil: 4 worlds, 44 stages plus a secret one, each with a hidden trap. Build your own stages and share them.">
+<meta name="description" content="Play The Impossible Levels free on Pawive — a troll platformer like Level Devil: 5 worlds, 55 stages plus a secret one, each with a hidden trap. Build your own stages and share them.">
 <meta name="keywords" content="Pawive, The Impossible Levels, free online game, platformer, troll platformer, Level Devil, browser game, HTML5 game">
 <meta name="author" content="Pawive">
 <meta name="robots" content="index, follow">
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Pawive">
 <meta property="og:url" content="https://pawive.com/">
 <meta property="og:title" content="The Impossible Levels — Free Online Troll Platformer | Pawive">
-<meta property="og:description" content="4 worlds, 44 stages plus a secret one, and a hidden trap in every single stage. Build your own and send it to a friend. Free in your browser on Pawive.">
+<meta property="og:description" content="5 worlds, 55 stages plus a secret one, and a hidden trap in every single stage. Build your own and send it to a friend. Free in your browser on Pawive.">
 <meta property="og:image" content="https://pawive.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Impossible Levels | Pawive">
-<meta name="twitter:description" content="A troll platformer with 4 worlds, a hidden trap in every stage, and a stage builder to troll your friends. Play free in your browser on Pawive.">
+<meta name="twitter:description" content="A troll platformer with 5 worlds, a hidden trap in every stage, and a stage builder to troll your friends. Play free in your browser on Pawive.">
 <meta name="twitter:image" content="https://pawive.com/og-image.png">
 
 <script type="application/ld+json">
@@ -36,7 +36,7 @@
   "name": "The Impossible Levels",
   "url": "https://pawive.com/",
   "image": "https://pawive.com/og-image.png",
-  "description": "A troll platformer across 4 worlds — Dusk, Ember, Toxic and Frost — with 44 stages plus a secret one, each built around a hidden trap, and a stage builder to make and share your own. Play free in the browser.",
+  "description": "A troll platformer across 5 worlds — Dusk, Ember, Toxic, Frost and Dawn — with 55 stages plus a secret one, each built around a hidden trap, and a stage builder to make and share your own. Play free in the browser.",
   "genre": "Platformer",
   "playMode": "SinglePlayer",
   "applicationCategory": "Game",
@@ -72,7 +72,7 @@
       "name": "How many levels are there?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "There are 45: four worlds — Dusk, Ember, Toxic and Frost — with 11 stages each, plus one secret stage. Every stage hides its own trap, so clearing one teaches you nothing about the next."
+        "text": "There are 56: five worlds — Dusk, Ember, Toxic, Frost and Dawn — with 11 stages each, plus one secret stage. Every stage hides its own trap, so clearing one teaches you nothing about the next."
       }
     },
     {
@@ -80,7 +80,7 @@
       "name": "How do I unlock the secret stage?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Each of the 44 stages hides 3 shards. Collect all 132 and the secret graveyard opens on the level map."
+        "text": "Each of the 55 stages hides 3 shards. Collect all 165 and the secret graveyard opens on the level map."
       }
     },
     {
@@ -130,12 +130,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261204c">
-<link rel="stylesheet" href="css/site-pages.css?v=20261204a">
+<link rel="stylesheet" href="css/style.css?v=20261204d">
+<link rel="stylesheet" href="css/site-pages.css?v=20261204d">
 </head>
 <body>
 <!--
-  The Impossible Levels — 44 stages across 4 worlds (Dusk/Ember/Toxic/Frost) + 1 secret stage, and a stage builder.
+  The Impossible Levels — 55 stages across 5 worlds (Dusk/Ember/Toxic/Frost/Dawn) + 1 secret stage, and a stage builder.
   Layout: portal embed (960×540), centered.
   Map: Esc or MAP button opens it · arrows choose, SPACE plays, TAB switches world tab.
   Console: gotoLevel(0)  ·  unlockAll()
@@ -200,7 +200,7 @@
         </nav>
         <footer class="title-footer">
           <span id="title-deaths" class="title-stat title-stat-deaths">TOTAL DEATHS 0</span>
-          <span id="title-shards" class="title-stat title-stat-shards">SHARDS 0 / 132</span>
+          <span id="title-shards" class="title-stat title-stat-shards">SHARDS 0 / 165</span>
           <span id="title-no-hints" class="title-stat title-stat-badge" hidden>NO HINTS USED</span>
           <span id="title-daily-streak" class="title-stat title-stat-badge" hidden>DAILY STREAK 0</span>
           <span class="title-hint">ARROWS MOVE &middot; SPACE SELECT</span>
@@ -281,7 +281,7 @@
     <section class="home-seo" aria-label="About the game">
       <h2>What is The Impossible Levels?</h2>
       <p>
-        A free browser troll platformer — no download, no account. Four worlds of 11 stages
+        A free browser troll platformer — no download, no account. Five worlds of 11 stages
         each, plus one secret stage, and every stage looks easy until a hidden trap fires.
         Floors fall away, spikes pop up, doors run off. Then build your own and send it to a friend.
       </p>
@@ -332,6 +332,11 @@
             alt="Frost world, stage 4-6 Upside: the player falling upward toward the ceiling in an upside-down gravity zone">
           <figcaption><strong>Frost</strong> — mirrored controls, ice, and gravity that flips on you</figcaption>
         </figure>
+        <figure class="home-world-card">
+          <img src="img/screenshot-dawn.png" width="960" height="540" loading="lazy"
+            alt="Dawn world, stage 5-5 Wrong Note: the player jumping a gap that has opened in the floor while blocks slam down from the ceiling like piano keys">
+          <figcaption><strong>Dawn</strong> — saws, presses and pianos on a beat, and wind you can't see</figcaption>
+        </figure>
       </div>
 
       <h2 id="builder">Build your own stage</h2>
@@ -359,7 +364,7 @@
         <li><span class="home-tip-icon" aria-hidden="true">&rarr;</span>Don't sprint blind. The safe-looking tile is usually the trap.</li>
         <li><span class="home-tip-icon" aria-hidden="true">&#9760;</span>Every death shows you the trick. Most stages click within a few tries once you've seen it.</li>
         <li><span class="home-tip-icon" aria-hidden="true">&#9201;</span>Traps fire when you step into their spot, so a short hop or a pause often beats a long jump.</li>
-        <li><span class="home-tip-icon" aria-hidden="true">&#9670;</span>Each stage has 3 shards. Collect all 132 to open the secret stage.</li>
+        <li><span class="home-tip-icon" aria-hidden="true">&#9670;</span>Each stage has 3 shards. Collect all 165 to open the secret stage.</li>
       </ul>
     </section>
 
@@ -374,10 +379,10 @@
       <p>Yes, free in your browser. Every stage and the Stage Builder are open to everyone.</p>
 
       <h3>How many levels are there?</h3>
-      <p>45: four worlds — Dusk, Ember, Toxic and Frost — with 11 stages each (two doors of five and a Hell Gate), plus one secret stage. Every stage has its own hidden trap.</p>
+      <p>56: five worlds — Dusk, Ember, Toxic, Frost and Dawn — with 11 stages each (two doors of five and a Hell Gate), plus one secret stage. Every stage has its own hidden trap.</p>
 
       <h3>How do I unlock the secret stage?</h3>
-      <p>Collect all 132 shards — 3 in each of the 44 stages — and the secret graveyard opens on the level map.</p>
+      <p>Collect all 165 shards — 3 in each of the 55 stages — and the secret graveyard opens on the level map.</p>
 
       <h3>Can I make my own levels?</h3>
       <p>Yes. Open BUILD on the title screen, paint the ground, place traps and test it. After you clear it, share it as a link or a code. Your stages are saved in your browser.</p>
@@ -420,7 +425,7 @@
     <p class="footer-copyright">&copy; Pawive &mdash; The Impossible Levels. A survey of bad ideas.</p>
   </footer>
 </div>
-<script type="module" src="js/main.js?v=20261202b"></script>
+<script type="module" src="js/main.js?v=20261204d"></script>
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
