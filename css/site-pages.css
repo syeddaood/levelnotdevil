@@ -140,7 +140,7 @@ body.site-page {
   padding: 8px 8px 24px;
   color: var(--map-foam, #D7F2E3);
   font-family: "IBM Plex Mono", "Courier New", monospace;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .home-h1 {
