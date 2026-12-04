@@ -369,3 +369,42 @@ export function drawStagePreview(S, camX, camY, view) {
   drawDoor(doorPortal(S.door.x, S.door.y, false), world.theme, { cosmetic: true, t: performance.now() / 1000 });
   drawSpriteAt(spriteGeom(S.p, 1), 1, FRAME_B);
 }
+
+// ---- intro / title scenes ---------------------------------------------------------
+
+/** Draws a small retro scene (an engine state S that no shell stage owns) on the
+ * whole canvas exactly as a stage looks: tiles, background, the door and the
+ * character at S.p. Used by the intro cutscene and the title screen. */
+export function drawScene(S, opts = {}) {
+  const th = world.theme; pal = palette(th);
+  const camX = opts.camX || 0, camY = opts.camY || 0;
+  const shake = meta.shake; meta.shake = opts.shake || 0;
+  drawArt(S, camX, camY);
+  meta.shake = shake;
+  ctx.save();
+  ctx.translate(-camX * K, -camY * K);
+  if (!opts.noDoor) drawDoor(doorPortal(S.door.x, S.door.y, false), th, { cosmetic: true, t: performance.now() / 1000 });
+  if (!opts.hidePlayer) {
+    const walking = Math.abs(S.p.vx) > 20 && S.p.grounded;
+    const frame = !S.p.grounded ? FRAME_A : walking ? ((Math.floor(S.time * 8) % 2) ? FRAME_A : FRAME_B) : FRAME_B;
+    drawSpriteAt(spriteGeom(S.p, 1), S.p.face, frame);
+  }
+  ctx.restore();
+}
+
+/** The character alone, at game-px (x = centre, y = feet), retro size. */
+export function drawCharacter(x, y, face = 1, walking = false, t = 0) {
+  const frame = walking ? ((Math.floor(t * 8) % 2) ? FRAME_A : FRAME_B) : FRAME_B;
+  drawSpriteAt({ x: x - 8 * 1.5, y: y - 16 * 1.5, cell: 1.5 }, face, frame);
+}
+
+/** A strip of ground tiles in game px (for the logo's floor), same look as the stages. */
+export function drawGroundStrip(c2d, x, y, w, h, th) {
+  const saveG = g; g = c2d; pal = palette(th);
+  c2d.save(); c2d.translate(x, y); c2d.scale(K, K);
+  c2d.beginPath(); c2d.rect(0, 0, w / K, h / K); c2d.clip();
+  const cols = Math.ceil(w / (T * K)), rows = Math.max(1, Math.round(h / (T * K)));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    tile(c * T, r * T, c, r, { t: r === 0, b: false, l: c === 0, r: c === cols - 1 });
+  c2d.restore(); g = saveG;
+}

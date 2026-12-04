@@ -125,13 +125,14 @@ canvas {
   border: 4px solid var(--map-ink);
   border-radius: 4px;
   margin: auto;
+  container-type: size;   /* the menu scales with the game box (phones get a small box) */
 }
 #title-screen[hidden] { display: none !important; }
 .title-menu {
   position: relative; z-index: 2;
   display: flex; flex-direction: column; align-items: center;
-  gap: 14px;
-  margin: auto auto 64px;
+  gap: clamp(6px, 2.6cqh, 14px);
+  margin: auto auto clamp(14px, 12cqh, 64px);
 }
 .title-item {
   font-family: "Silkscreen", "Bungee", sans-serif;
@@ -143,9 +144,9 @@ canvas {
   transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 .title-item-play {
-  font-size: 26px;
-  min-width: 260px;
-  padding: 16px 32px;
+  font-size: clamp(12px, 4.8cqh, 26px);
+  min-width: clamp(110px, 27cqw, 260px);
+  padding: clamp(5px, 3cqh, 16px) clamp(14px, 3.3cqw, 32px);
   background: var(--world-goal, var(--map-acid));
   color: var(--map-ink);
 }
@@ -153,12 +154,12 @@ canvas {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: clamp(4px, 0.8cqw, 8px);
 }
 .title-item-small {
-  font-size: 13px;
-  min-width: 86px;
-  padding: 7px 12px;
+  font-size: clamp(8px, 2.4cqh, 13px);
+  min-width: clamp(48px, 9cqw, 86px);
+  padding: clamp(3px, 1.3cqh, 7px) clamp(6px, 1.25cqw, 12px);
   opacity: 0.85;
 }
 .title-item.is-selected {
@@ -172,9 +173,17 @@ canvas {
 .title-footer {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: center;
-  gap: 18px; flex-wrap: wrap;
-  padding: 10px 16px 14px;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+  gap: clamp(6px, 1.9cqw, 18px); flex-wrap: wrap;
+  padding: clamp(4px, 1.8cqh, 10px) 16px clamp(5px, 2.6cqh, 14px);
+  font-size: clamp(7px, 2cqh, 11px); font-weight: 700; letter-spacing: 0.05em;
+}
+@container (max-height: 300px) { .title-hint { display: none; } }
+/* the stage builder is new: a small tag on its button */
+.title-item-new { position: relative; }
+.title-item-new::after {
+  content: "NEW"; position: absolute; top: -0.9em; right: -0.6em;
+  padding: 1px 4px; font-size: 0.7em; line-height: 1.2; border-radius: 3px;
+  background: var(--world-hazard, #FF4D6D); color: #fff;
 }
 .title-stat-deaths { color: var(--world-hazard, var(--map-coral)); }
 .title-stat-shards { color: var(--world-pickup, var(--map-acid)); }

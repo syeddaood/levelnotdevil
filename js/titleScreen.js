@@ -8,9 +8,9 @@
 import { W, H, PW, PH } from './config.js';
 import { meta, player, world } from './state.js';
 import { getTheme } from './theme.js';
-import { drawSprite } from './sprite.js';
-import { drawBackground, drawTerrainBlock } from './render.js';
-import { drawLogo, drawDoorGlyph, LOGO_SMALL } from './logo.js';
+import { drawLogo, LOGO_SMALL } from './logo.js';
+import { Engine as E } from './retro/engine.js';
+import { drawScene } from './retro/draw.js';
 import { gotoLevel } from './world.js';
 import { showMap } from './map.js';
 import {
@@ -176,29 +176,29 @@ function hideTitleScreen() {
   document.getElementById('wrap')?.classList.remove('on-title');
 }
 
-function drawScene(dt) {
+// The title backdrop is a tiny retro stage (same tiles, door and character as
+// the real stages), drawn by the game's own renderer, with the logo on top.
+const TITLE_STAGE = {
+  id: 'title', title: '', world: 'dusk', cols: 40, rows: 22,
+  solids: [[0, 15, 39, 21]], holes: [], spikes: [], checkpoints: [], traps: [],
+  player: [8, 14], goal: [30, 14]
+};
+let titleS = null;
+
+function drawTitleScene(dt) {
   sceneT += dt;
   if (toastTimer > 0) { toastTimer -= dt * 1000; if (toastTimer <= 0 && toastEl) toastEl.hidden = true; }
-
-  const t = th();
-  drawBackground(t, sceneT);
-
-  const groundY = H * 0.72;
-  drawTerrainBlock({ x: 0, y: groundY, w: W, h: H - groundY }, t);
-
-  const doorSize = 92, doorX = W * 0.72, doorY = groundY - doorSize + 10;
-  const glow = 0.5 + 0.5 * Math.sin(sceneT * 2.2);
-  drawDoorGlyph(ctx, doorX, doorY, doorSize, t, { glow });
-
-  const bob = Math.sin(sceneT * 1.6) * 2;
-  drawSprite(ctx, W * 0.22 - PW / 2 - 8, groundY - PH + bob, 1);
-
-  drawLogo(ctx, t, { x: LOGO_SMALL.x, y: LOGO_SMALL.y, scale: LOGO_SMALL.scale, showGround: false, showTagline: false });
+  if (!titleS) titleS = E.build(JSON.parse(JSON.stringify(TITLE_STAGE)));
+  titleS.time = sceneT;
+  // a little idle life: he glances left and right now and then
+  titleS.p.face = Math.floor(sceneT / 2.6) % 3 === 2 ? -1 : 1;
+  drawScene(titleS);
+  drawLogo(ctx, th(), { x: LOGO_SMALL.x, y: LOGO_SMALL.y, scale: LOGO_SMALL.scale, showGround: false, showTagline: false, doorGlow: 0.5 + 0.5 * Math.sin(sceneT * 2.2) });
 }
 
 export function updateTitleScreen(dt) {
   if (!open) return;
-  drawScene(dt);
+  drawTitleScene(dt);
 }
 
 export function initTitleScreen() {
