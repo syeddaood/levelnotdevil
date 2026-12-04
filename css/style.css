@@ -27,6 +27,7 @@ html, body { height: 100%; background: #160935; overflow: hidden; touch-action: 
   overflow: auto;
   touch-action: pan-y pinch-zoom;
 }
+.page-main { display: contents; }
 .shell-mid {
   display: flex;
   flex-direction: row;
