@@ -6,7 +6,8 @@
 // else, and recolors for free from each world's palette.
 
 import { TILE } from './config.js';
-import { drawDoor, drawTerrainBlock } from './render.js';
+import { drawDoor } from './render.js';
+import { drawGroundStrip } from './retro/draw.js';
 
 const BIG_FONT = (px) => `bold ${px}px "Silkscreen", "Bungee", monospace`;
 const SMALL_FONT = (px) => `bold ${px}px "Silkscreen", "Bungee", monospace`;
@@ -50,7 +51,9 @@ function drawPlayerGlyph(ctx, x, y, w, h) {
  * (already scaled/translated) canvas space, reusing the real in-game door
  * renderer so it's pixel-identical to every other exit in the game. */
 export function drawDoorGlyph(ctx, x, y, size, th, { glow = 0, playerGlyph = false } = {}) {
-  const doorObj = { x, y, w: size, h: size, side: 'top', gone: false, closing: false, shutter: 0 };
+  // same proportions as the stages' door (30x36, js/retro/play.js DOOR_PX)
+  const w = size * 30 / 36;
+  const doorObj = { x: x + (size - w) / 2, y, w, h: size, side: 'top', gone: false, closing: false, shutter: 0 };
   ctx.save();
   if (glow > 0) {
     ctx.shadowColor = th['actor/goal'];
@@ -129,17 +132,10 @@ export function drawLogo(ctx, th, opts = {}) {
   // Ground strip under LEVELS, with a gap under the dropped E (the floor
   // it fell through) — same terrain look as any in-game tile row.
   if (showGround) {
-    const groundY = baseY2 + 20, groundH = TILE * 0.5, groundW = Math.max(impossible.total, levels.total) + 40;
-    const gapX0 = eChar ? eChar.x - 6 : -1, gapX1 = eChar ? eChar.x + eChar.w + 6 : -1;
-    let gx = -4;
-    const tileW = TILE;
-    while (gx < groundW) {
-      const segEnd = Math.min(gx + tileW, groundW);
-      if (!(eChar && segEnd > gapX0 && gx < gapX1)) {
-        drawTerrainBlock({ x: gx, y: groundY, w: segEnd - gx, h: groundH }, th);
-      }
-      gx += tileW;
-    }
+    const groundY = baseY2 + 18, groundH = TILE, groundW = Math.max(impossible.total, levels.total) + 40;
+    const gapX0 = eChar ? eChar.x - 6 : groundW, gapX1 = eChar ? eChar.x + eChar.w + 6 : groundW;
+    drawGroundStrip(ctx, -4, groundY, gapX0 + 4, groundH, th);
+    if (gapX1 < groundW) drawGroundStrip(ctx, gapX1, groundY, groundW - gapX1, groundH, th);
   }
 
   if (showTagline) {

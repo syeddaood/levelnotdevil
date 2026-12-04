@@ -4,8 +4,8 @@
 // fragments) rather than reinventing it:
 //   DARK        0.0-1.5s  black screen, player fragments drift, tagline fades in
 //   ASSEMBLE    1.5-3.0s  fragments snap into the player; "PULL YOURSELF TOGETHER" types in
-//   FIRST_STEP  3.0-4.2s  world fades in; player auto-walks toward a fake-floor tell
-//   BAD_IDEA    4.2-5.0s  the tile drops, player falls through (no death) as the logo slams in
+//   FIRST_STEP  3.0-4.2s  a real retro stage fades in; the player walks right
+//   BAD_IDEA    4.2-5.0s  a hidden falling floor (a real engine trap) drops him into the pit
 //   LOGO_LANDS  5.0-6.5s  impact shake, door-O glows, dropped E wobbles, player pops into the door
 //   SHRINK      6.5-6.9s  logo shrinks up to where the title screen's own header sits
 // Any key skips straight to the title screen (see input.js).
@@ -14,9 +14,9 @@ import { W, H, PW, PH, SPX } from './config.js';
 import { meta, player, world, keys } from './state.js';
 import { getTheme } from './theme.js';
 import { drawSprite } from './sprite.js';
-import { draw as drawGame } from './render.js';
-import { updatePlayer } from './physics.js';
-import { addSolid } from './worldBuild.js';
+import { Engine as E } from './retro/engine.js';
+import { drawScene, drawCharacter } from './retro/draw.js';
+import { K } from './retro/play.js';
 import { buildShatterChunks } from './effects.js';
 import { drawLogo, LOGO_BIG, LOGO_SMALL } from './logo.js';
 import { markIntroSeen } from './progress.js';
@@ -31,8 +31,7 @@ let phase = null;
 let t = 0;
 let assembleTarget = null;
 let assembled = false;
-let groundY = 0;
-let lid = null;
+let S = null, sp = null, acc = 0;
 let playerPopped = false;
 let doorRect = null;
 let eRotPhase = 0;
@@ -109,59 +108,43 @@ function assembleChunks() {
   return done;
 }
 
+// A one-screen stage on the retro engine: ground, the door, and a hidden falling
+// floor in the player's way. Nothing is faked: the trap is the same mover the
+// stages use, so the drop looks exactly like the game.
+const INTRO_STAGE = {
+  id: 'intro', title: '', world: 'dusk', cols: 40, rows: 22,
+  solids: [[0, 15, 39, 21]], holes: [], spikes: [], checkpoints: [],
+  traps: [{ id: 'floor', kind: 'mover', rect: [13, 15, 2, 7], look: 'ground', fall: true, trig: { when: 'enter', zone: [13, 8, 2, 7] } }],
+  player: [3, 14], goal: [35, 14]
+};
+
 function beginFirstStep() {
   world.worldId = 'dusk';
   world.theme = getTheme('dusk');
-  world.ice = false;
-  world.fx = null;
-  world.cameraMode = null;
-  world.camera = { x: 0, y: 0 };
-  world.bounds = { w: W, h: 4000 }; // tall: BAD_IDEA lets the player free-fall without the real out-of-bounds death
-  world.grav = 1;
-  world.gravFlips = 0;
-  world.solids = []; world.movers = []; world.spikes = []; world.orbs = [];
-  world.pools = []; world.pads = []; world.checkpoints = []; world.props = [];
-  world.fakePortals = []; world.shards = []; world.crumbleTiles = [];
-  world.portal = null; world.trapRuntime = null; world.trapRuntimes = [];
-  world.chunks = []; world.windX = 0; world.speedMul = 1; world.ctrlInvert = false;
-  world.forcedJumpZone = false; world.freezeStillT = 0; world.insideGravityZone = false;
-
-  groundY = 360;
-  // Reachable within FIRST_STEP's walking window (~0.7s after the fade-in,
-  // well under the ~3.4px/frame run speed cap) — the collapse triggers on
-  // actual arrival (below), not a blind timer, so this only needs to be in
-  // range, not pixel-exact.
-  const gapX = 150, gapW = 24;
-  addSolid(0, groundY, gapX, 160, {});
-  lid = addSolid(gapX, groundY, gapW, 160, {});
-  addSolid(gapX + gapW, groundY, W - (gapX + gapW), 160, {});
-  world.props.push({ component: 'fakeFloor', variant: undefined, x: gapX, y: groundY, w: gapW, h: 24, rotation: 0, hidden: false });
-
-  world.spawn = { x: 40, y: groundY - PH };
-  player.x = 40; player.y = groundY - PH;
-  player.vx = 0; player.vy = 0; player.onGround = false; player.face = 1;
-  player.animT = 0; player.coyote = 0; player.jumpBuf = 0; player.jumpHeld = false;
-  player.springArc = false; player.springJumpWas = false;
-  player.locked = false; player.hidden = false; player.dead = false;
-  player.particles = [];
-  meta.state = 'play';
+  world.chunks = [];
+  S = E.build(JSON.parse(JSON.stringify(INTRO_STAGE)));
+  sp = E.scriptPlayer(S, [[0, 'R']]);
+  acc = 0;
   meta.shake = 0;
-  keys['ArrowRight'] = true;
+}
+
+function stepStage(dt) {
+  acc += dt;
+  while (acc >= E.DT) {
+    acc -= E.DT;
+    if (S.p.y > (S.rows + 2) * E.T) break;      // fallen out of sight: stop
+    const input = sp.next(); E.step(S, input); sp.observe();
+    if (S.dead) { S.dead = false; S.won = false; }   // the pit doesn't kill in the intro
+  }
 }
 
 function beginBadIdea() {
-  lid.active = false;
-  lid.vanishing = true;
-  lid.vanishT = 0;
-  lid.vanished = false;
   meta.shake = 4;
 }
 
 function beginLogoLands() {
-  clearKeys();
   meta.shake = 14;
   playerPopped = false;
-  player.hidden = true;
   doorRect = null;
 }
 
@@ -182,17 +165,16 @@ export function updateIntro(dt) {
   }
 
   if (phase === 'FIRST_STEP') {
-    updatePlayer(() => {}, dt);
-    // Trigger the drop on actual arrival (same as a real fake-floor trap),
-    // not a blind timer — robust to any walk-speed/acceleration slop. The
-    // DUR value is only a safety fallback in case something stops the walk.
-    const reachedGap = lid && player.x + PW / 2 >= lid.x;
-    if (reachedGap || t >= DUR.FIRST_STEP + 1) { phase = 'BAD_IDEA'; t = 0; beginBadIdea(); }
+    stepStage(dt);
+    // the trap fires when he walks onto it (the real trigger zone), not on a timer
+    const fired = S.traps[0].state !== 'idle';
+    if (fired || t >= DUR.FIRST_STEP + 1) { phase = 'BAD_IDEA'; t = 0; beginBadIdea(); }
     return;
   }
 
   if (phase === 'BAD_IDEA') {
-    updatePlayer(() => {}, dt);
+    stepStage(dt);
+    meta.shake = Math.max(0, meta.shake * 0.9);
     if (t >= DUR.BAD_IDEA) { phase = 'LOGO_LANDS'; t = 0; beginLogoLands(); }
     return;
   }
@@ -200,15 +182,7 @@ export function updateIntro(dt) {
   if (phase === 'LOGO_LANDS') {
     meta.shake = Math.max(0, meta.shake * 0.82);
     eRotPhase += dt;
-    if (!playerPopped && t > 0.32) {
-      playerPopped = true;
-      player.hidden = false;
-      if (doorRect) {
-        player.x = doorRect.x + doorRect.size * 0.5 - PW / 2;
-        player.y = doorRect.y + doorRect.size * 0.56 - PH;
-      }
-      player.vx = 0; player.vy = 0;
-    }
+    if (!playerPopped && t > 0.32) playerPopped = true;   // he climbs out of the door in the logo
     if (t >= DUR.LOGO_LANDS) { phase = 'SHRINK'; t = 0; }
     return;
   }
@@ -279,7 +253,7 @@ export function drawIntro() {
       drawSprite(ctx, assembleTarget.x - PW / 2 - 8, assembleTarget.y - PH, 1);
     }
   } else if (phase === 'FIRST_STEP' || phase === 'BAD_IDEA') {
-    drawGame();
+    drawScene(S, { shake: meta.shake });
     if (phase === 'FIRST_STEP') {
       const fadeT = Math.max(0, 1 - t / 0.5);
       if (fadeT > 0) {
@@ -291,7 +265,7 @@ export function drawIntro() {
       }
     }
   } else if (phase === 'LOGO_LANDS' || phase === 'SHRINK') {
-    drawGame();
+    drawScene(S, { hidePlayer: true, shake: meta.shake });
 
     if (phase === 'LOGO_LANDS') {
       const dropProgress = Math.min(1, t / 0.5);
@@ -303,6 +277,11 @@ export function drawIntro() {
         doorGlow: t > 0.1 ? glow : 0, eDrop, eRotation: wobble,
         showGround: true, showTagline: true, playerInDoor: false
       });
+      if (playerPopped && doorRect) {
+        // feet on the door's sill, bobbing a little as he pops out
+        const k = Math.min(1, (t - 0.32) / 0.18);
+        drawCharacter(doorRect.x + doorRect.size / 2, doorRect.y + doorRect.size * (0.98 - 0.08 * Math.sin(k * Math.PI)), 1);
+      }
     } else {
       const f = easeOut(Math.min(1, t / DUR.SHRINK));
       ctx.save();
