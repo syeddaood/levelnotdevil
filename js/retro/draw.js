@@ -235,6 +235,14 @@ function drawArt(S, camX, camY) {
       if (t.state === 'active' && !t.gone) saw(t.pos.x, t.pos.y, Math.max(1, Math.round(t.rad * t.emerge)), t.def.drop && !t.landed ? 0 : -S.time * 14 * (t.def.dir || 0));
     }
     if (t.kind === 'sawPath' && !t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
+    if (t.kind === 'rocket') {
+      g.fillStyle = pal.hazard;
+      for (const r of E.rocketPixels(t, [])) g.fillRect(r.x, r.y, r.w, r.h);   // the exact pixels that kill
+      if (t.gone && t.boomT != null && S.time - t.boomT < 0.3) {               // it breaks into a few chunks
+        const k = (S.time - t.boomT) / 0.3, n = { x: Math.round(t.pos.x), y: Math.round(t.pos.y) };
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4]]) g.fillRect(n.x + dx * 14 * k - 1, n.y + dy * 10 * k - 1, 3, 3);
+      }
+    }
     if (t.kind === 'popup' && t.def.style === 'flame') flame(S, t);
     if (t.kind === 'shard' && !t.got) shard(S, t.box.x + 4, t.box.y + 5);
     if (t.kind === 'pad') pad(t);

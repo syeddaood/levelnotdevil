@@ -61,6 +61,7 @@ export function convert(project) {
         }
         case 'HiddenBlock': push({ id: name, kind: 'hblock', rect: rect(e), trig: { when: 'bump' } }); break;
         case 'Saw': { const d = val(e, 'Dir'); push({ id: name, kind: 'saw', at: [c, r], dir: d === 'Right' ? 1 : d === 'Left' ? -1 : 0, speed: val(e, 'Speed'), drop: !!val(e, 'Drop'), trig: trig(e) }); break; }
+        case 'Rocket': { const t = { id: name, kind: 'rocket', at: [c, r], dir: (val(e, 'Dir') || 'Left').toLowerCase(), speed: val(e, 'Speed'), trig: trig(e) }; if (val(e, 'Aim')) t.aim = true; push(t); break; }
         case 'SawPath': push({ id: name, kind: 'sawPath', path: pts(e, 'Path'), speed: val(e, 'Speed'), pause: val(e, 'Pause'), half: !!val(e, 'Half'), big: !!val(e, 'Big') }); break;
         case 'Pad': {
           const t = { id: name, kind: 'pad', at: [c, r], power: val(e, 'Power') };

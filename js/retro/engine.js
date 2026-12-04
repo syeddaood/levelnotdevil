@@ -64,6 +64,8 @@ function build(def, opts) {
       const [c, r, w, h] = d.rect; t.rect = tr(c, r, w, h); t.inside = false; t.stillT = 0;
     } else if (d.kind === 'gclock') {
       t.clock = 0;
+    } else if (d.kind === 'rocket') {          // hidden until fired: flies straight, breaks on the first wall/floor
+      t.home = { x: (d.at[0] + 0.5) * T, y: (d.at[1] + 0.5) * T }; t.pos = { ...t.home }; t.dist = 0; t.gone = false;
     } else if (d.kind === 'shard') {
       t.box = R(d.at[0] * T + 4, d.at[1] * T + 3, 8, 10);
     } else if (d.kind === 'doorWarp') {
@@ -257,6 +259,23 @@ function updateTraps(S) {
       if (t.pause > 0) { t.pause -= DT; continue; }
       if (dist <= sp) { t.pos.x = tgt.x; t.pos.y = tgt.y; if (t.seg + t.sdir < 0 || t.seg + t.sdir >= t.pts.length) { t.sdir *= -1; t.pause = t.def.pause || 0.3; } t.seg += t.sdir; }
       else { t.pos.x += dx / dist * sp; t.pos.y += dy / dist * sp; }
+    } else if (t.kind === 'rocket') {
+      // an aimed (diving) rocket leads you: it comes out of the ceiling where you'll be if you keep going.
+      // It aims once, when it is triggered, so its peeking nose shows where it will land.
+      if (t.def.aim && t.state === 'spring' && !t.aimed) {
+        const p = S.p, v = ROCKET_VEL[t.def.dir] || ROCKET_VEL.down, speed = (t.def.speed || 6.5) * T;
+        const gap = v[1] ? Math.abs((v[1] > 0 ? p.y : p.y + p.h) - (t.home.y + v[1] * 8)) : Math.abs(p.x + p.w / 2 - (t.home.x + v[0] * 8));
+        const lead = t.timer + gap / speed;
+        if (v[1]) t.pos.x = Math.max(T, Math.min(S.cols * T - T, p.x + p.w / 2 + p.vx * lead));
+        else t.pos.y = Math.max(T, Math.min(S.rows * T - T, p.y + p.h / 2 + p.vy * lead));
+        t.aimed = true;
+      }
+      if (t.state !== 'active' || t.gone) continue;
+      const [vx, vy] = ROCKET_VEL[t.def.dir] || ROCKET_VEL.left, sp = (t.def.speed || 6.5) * T * DT;
+      t.pos.x += vx * sp; t.pos.y += vy * sp; t.dist += sp;
+      const nose = { x: t.pos.x + vx * 8, y: t.pos.y + vy * 8 };
+      const out = nose.x < -T || nose.x > S.cols * T + T || nose.y < -T || nose.y > S.rows * T + T;
+      if (out || (t.dist > T * 0.75 && solidPoint(S, nose.x, nose.y))) { t.gone = true; t.boomT = S.time; S.events.push({ type: 'boom', id: t.id }); }
     } else if (t.kind === 'lava') {
       if (t.state === 'active') t.y = Math.max(t.def.stop * T, t.y - t.def.speed * T * DT);
     } else if (t.kind === 'pad') {
@@ -393,6 +412,53 @@ function sawPixels(cx, cy, rad, ang, out) {
   return out;
 }
 
+// The rocket: a bullet with swept fins, one solid colour, no flame. Drawn pointing left;
+// turned for right / down / up. 16x8 (8x16 when it dives).
+const ROCKET = [
+  '............XXXX',
+  '...XXXXXXXXXXXXX',
+  '.XXXXXXXXXXXXXX.',
+  'XXXXXXXXXXXXXXX.',
+  'XXXXXXXXXXXXXXX.',
+  '.XXXXXXXXXXXXXX.',
+  '...XXXXXXXXXXXXX',
+  '............XXXX'
+];
+const ROCKET_VEL = { left: [-1, 0], right: [1, 0], down: [0, 1], up: [0, -1] };
+const ROCKET_RUNS = (() => {
+  const cells = { left: [], right: [], down: [], up: [] };
+  ROCKET.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== 'X') return;
+    cells.left.push([x, y]); cells.right.push([15 - x, y]);
+    cells.down.push([y, 15 - x]); cells.up.push([y, x]);
+  }));
+  const runs = {};
+  for (const [dir, list] of Object.entries(cells)) {
+    const w = dir === 'left' || dir === 'right' ? 16 : 8, h = 24 - w, grid = new Set(list.map(([x, y]) => x + ',' + y)), out = [];
+    for (let y = 0; y < h; y++) { let x = 0; while (x < w) { if (!grid.has(x + ',' + y)) { x++; continue; } const x0 = x; while (x < w && grid.has(x + ',' + y)) x++; out.push([x0, y, x - x0]); } }
+    runs[dir] = { w, h, out };
+  }
+  return runs;
+})();
+
+/** The rocket's drawn pixels: the nose peeks out during the spring moment, then the whole rocket. */
+function rocketPixels(t, out = []) {
+  if (t.gone || (t.state !== 'active' && t.state !== 'spring')) return out;
+  const dir = ROCKET_VEL[t.def.dir] ? t.def.dir : 'left', sh = ROCKET_RUNS[dir];
+  const x0 = Math.round(t.pos.x - sh.w / 2), y0 = Math.round(t.pos.y - sh.h / 2);
+  const peek = t.state === 'spring';
+  for (const [x, y, w] of sh.out) {
+    if (peek) {   // only the 3-px nose tip shows before it launches
+      const tip = dir === 'left' ? x < 3 : dir === 'right' ? x + w > 13 : dir === 'down' ? y > 12 : y < 3;
+      if (!tip) continue;
+      if (dir === 'left') { out.push(R(x0 + x, y0 + y, Math.min(w, 3 - x), 1)); continue; }
+      if (dir === 'right') { const a = Math.max(x, 13); out.push(R(x0 + a, y0 + y, x + w - a, 1)); continue; }
+    }
+    out.push(R(x0 + x, y0 + y, w, 1));
+  }
+  return out;
+}
+
 function flamePixels(S, t, out) {
   const { c, r, w, h } = t.cells, d = t.def.dir, x0 = c * T, y0 = r * T, Wd = w * T, Hd = h * T;
   const k = t.rise || 0; if (k <= 0) return out;
@@ -436,6 +502,10 @@ function hazards(S) {
     if (t.kind === 'saw' && t.state === 'active' && !t.gone) {
       const rad = Math.max(1, Math.round(t.rad * t.emerge)), ang = t.def.drop && !t.landed ? 0 : -S.time * 14 * (t.def.dir || 0);
       if (near(t.pos.x - rad - 3, t.pos.y - rad - 3, rad * 2 + 6, rad * 2 + 6) && touches(pix, bound, sawPixels(t.pos.x, t.pos.y, rad, ang, []))) return kill(S, 'saw', t.id);
+    }
+    if (t.kind === 'rocket' && !t.gone && (t.state === 'active' || t.state === 'spring')) {
+      const sh = rocketPixels(t, []);
+      if (sh.length && touches(pix, bound, sh)) return kill(S, 'rocket', t.id);
     }
     if (t.kind === 'fakeDoor') {
       // same zone as walking into the real door, so touching its frame tells you nothing
@@ -613,7 +683,7 @@ function runScript(def, script, maxT = 25, keepDead, opts) {
   return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
 }
 
-const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels };
+const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels };
 
 export const Engine = API;
 export default API;
