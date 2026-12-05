@@ -54,84 +54,11 @@
 }
 </script>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Is The Impossible Levels free to play?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. The Impossible Levels is free to play in your browser on Pawive. Every stage and the Stage Builder are open to everyone — advertising helps keep the survey of bad ideas running."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How many levels are there?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "There are 56: five worlds — Dusk, Ember, Toxic, Frost and Dawn — with 11 stages each, plus one secret stage. Every stage hides its own trap, so clearing one teaches you nothing about the next."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I unlock the secret stage?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Each of the 55 stages hides 3 shards. Collect all 165 and the secret graveyard opens on the level map."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I make my own levels?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Open BUILD on the title screen, paint the ground, place any of 27 traps and test your stage. After you clear it, share it as a link or a code — your friend plays it with the traps hidden."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need to download anything or make an account?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. It is an HTML5 game that runs in the browser. Progress is saved in localStorage on your device — no account required."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does it work on mobile?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. On phones and tablets you get on-screen controls for left, right, and jump. Landscape helps, but the stages are short either way."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is my progress saved?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes — locally in the browser. Clear site data (or wipe localStorage for pawive.com) and the map resets. We do not sync progress to a server."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What games is it similar to?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It sits in the same mean little niche as Level Devil and other troll platformers: short stages, unreliable floors, and exits that refuse to behave."
-      }
-    }
-  ]
-}
-</script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261204d">
-<link rel="stylesheet" href="css/site-pages.css?v=20261204d">
+<link rel="stylesheet" href="css/site-pages.css?v=20261205">
 </head>
 <body>
 <!--
@@ -277,127 +204,96 @@
   </div>
 
   <div class="home-copy">
-    <h1 class="home-h1">The Impossible Levels — a free troll game &amp; platformer like Level Devil</h1>
-    <section class="home-seo" aria-label="About the game">
-      <h2>What is The Impossible Levels?</h2>
-      <p>
-        A free browser troll platformer — no download, no account. Five worlds of 11 stages
-        each, plus one secret stage, and every stage looks easy until a hidden trap fires.
-        Floors fall away, spikes pop up, doors run off. Then build your own and send it to a friend.
-      </p>
-
-      <div class="home-media">
-        <video class="home-clip" width="960" height="540" autoplay loop muted playsinline preload="metadata"
-          poster="img/gameplay-poster.jpg" aria-label="Gameplay clip: the floor drops away under the player, a fake door bites, a rocket hits, a spring bites, gravity flips, and in the new world, Dawn, the ceiling plays like a piano and a rocket chases from behind. The player catches a moving door, then a stage is built in the stage builder and a friend falls into its hidden trap">
-          <source src="img/gameplay.mp4" type="video/mp4">
-        </video>
-        <figure class="home-shot">
-          <img src="img/screenshot-title.png" width="960" height="540" loading="lazy"
-            alt="The Impossible Levels title screen: the pixel character and the exit door on a ground of tiles, with PLAY, LEVELS, SETTINGS, DAILY and BUILD">
-          <figcaption>The title screen</figcaption>
-        </figure>
-      </div>
-
-      <h2 id="how-to-play">How to play</h2>
-      <p>
-        Arrow keys or WASD to move, up or space to jump — or the on-screen pad on a phone.
-        Reach the door. Every stage hides at least one trap you can't see until it fires,
-        so when you die, you've learned something. Press Esc to pause.
-      </p>
-      <figure class="home-shot home-shot-wide">
-        <img src="img/screenshot-map.png" width="960" height="540" loading="lazy"
-          alt="The level map: the Ember graveyard, with two rows of gravestones for its stages, candles and shards on cleared graves, the Hell Gate crypt, and a card for stage 2-6 with a Play Again button">
-        <figcaption>The level map — every stage is a grave. Candles mark clears, gems mark shards.</figcaption>
-      </figure>
-
-      <h2 id="mechanics">The worlds and what's waiting in them</h2>
-      <div class="home-world-grid">
-        <figure class="home-world-card">
-          <img src="img/screenshot-dusk.png" width="960" height="540" loading="lazy"
-            alt="Dusk world, stage 1-6 Shy Door: the player chasing the exit door along the floor">
-          <figcaption><strong>Dusk</strong> — floors that fall, slide and crumble, and doors that run, climb or bite</figcaption>
-        </figure>
-        <figure class="home-world-card">
-          <img src="img/screenshot-ember.png" width="960" height="540" loading="lazy"
-            alt="Ember world, stage 2-9 Forecast: Fire: a flame jet firing up from the floor in front of the player">
-          <figcaption><strong>Ember</strong> — pop-up spikes, flame jets, crushers and rising lava</figcaption>
-        </figure>
-        <figure class="home-world-card">
-          <img src="img/screenshot-toxic.png" width="960" height="540" loading="lazy"
-            alt="Toxic world, stage 3-6 Shortcut: two portal rings and a row of spikes on the acid-green ground">
-          <figcaption><strong>Toxic</strong> — springs (some of them bite), portals and warps</figcaption>
-        </figure>
-        <figure class="home-world-card">
-          <img src="img/screenshot-frost.png" width="960" height="540" loading="lazy"
-            alt="Frost world, stage 4-6 Upside: the player falling upward toward the ceiling in an upside-down gravity zone">
-          <figcaption><strong>Frost</strong> — mirrored controls, ice, and gravity that flips on you</figcaption>
-        </figure>
-        <figure class="home-world-card">
-          <img src="img/screenshot-dawn.png" width="960" height="540" loading="lazy"
-            alt="Dawn world, stage 5-5 Wrong Note: the player jumping a gap that has opened in the floor while blocks slam down from the ceiling like piano keys">
-          <figcaption><strong>Dawn</strong> — saws, presses and pianos on a beat, and wind you can't see</figcaption>
-        </figure>
-      </div>
-
-      <h2 id="builder">Build your own stage</h2>
-      <p>
-        The <strong>Stage Builder</strong> (BUILD on the title screen) gives you the same tiles and
-        27 traps the game uses: falling floors, crushers, pop-up spikes, rolling saws, fake doors,
-        runaway doors, biting springs, portals, rising lava and invisible zones. Hide them, set when
-        they fire, and test your stage. Once you've cleared it yourself, share it as a link —
-        your friend plays it with the traps hidden.
-      </p>
-      <figure class="home-shot home-shot-wide">
-        <img src="img/screenshot-builder.png" width="960" height="540" loading="lazy"
-          alt="The stage builder: a stage with a falling floor, pop-up spikes, a hidden block and a fake door marked by dashed red outlines, and the trap tools along the bottom">
-        <figcaption>The Stage Builder — dashed outlines show the hidden traps only you can see</figcaption>
-      </figure>
-
-      <h2 id="daily">The Daily</h2>
-      <p>
-        DAILY picks one stage a day with a twist — mirrored controls, a faster run, or shards that
-        bite. Clear it to keep your streak going.
-      </p>
-
-      <h2>Tips for surviving a troll platformer</h2>
-      <ul class="home-tips">
-        <li><span class="home-tip-icon" aria-hidden="true">&rarr;</span>Don't sprint blind. The safe-looking tile is usually the trap.</li>
-        <li><span class="home-tip-icon" aria-hidden="true">&#9760;</span>Every death shows you the trick. Most stages click within a few tries once you've seen it.</li>
-        <li><span class="home-tip-icon" aria-hidden="true">&#9201;</span>Traps fire when you step into their spot, so a short hop or a pause often beats a long jump.</li>
-        <li><span class="home-tip-icon" aria-hidden="true">&#9670;</span>Each stage has 3 shards. Collect all 165 to open the secret stage.</li>
+    <section class="home-hero" aria-labelledby="home-h1">
+      <p class="home-tagline">Every level looks easy.<br><span>None of them are.</span></p>
+      <h1 class="home-h1" id="home-h1">The Impossible Levels — a free troll platformer like Level Devil</h1>
+      <ul class="home-chips" aria-label="At a glance">
+        <li>Free</li><li>No download</li><li>56 stages</li><li>Build your own</li>
       </ul>
+      <nav class="home-jump" aria-label="On this page">
+        <a href="#how-to-play">How it works</a>
+        <a href="#mechanics">Worlds</a>
+        <a href="#builder">Builder</a>
+        <a href="/faq">FAQ</a>
+      </nav>
     </section>
 
-    <section class="home-faq" aria-labelledby="faq-heading">
-      <div class="home-faq-head">
-        <h2 id="faq-heading">Frequently asked questions</h2>
-        <img class="home-faq-shot" src="img/screenshot-ember.png" width="960" height="540" loading="lazy"
-          alt="Gameplay screenshot from the Ember world: a flame jet firing in front of the player">
+    <section class="home-section" aria-labelledby="how-to-play">
+      <h2 id="how-to-play">How it works</h2>
+      <ol class="home-steps">
+        <li>
+          <h3>Reach the door.</h3>
+          <p>Arrows or WASD to move, up or space to jump. On a phone, use the pad on screen. Esc pauses.</p>
+        </li>
+        <li>
+          <h3>Every stage hides a trap.</h3>
+          <p>The floor, the door, the spikes — something is lying to you.</p>
+        </li>
+        <li>
+          <h3>Die. Learn. Beat it.</h3>
+          <p>Each death shows you the trick. Most stages click in a few tries.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-video">
+      <h2 id="home-video">13 seconds of bad decisions</h2>
+      <video class="home-clip" width="960" height="540" autoplay loop muted playsinline preload="metadata"
+        poster="img/gameplay-poster.jpg" aria-label="Gameplay clip: the floor drops away under the player, a fake door bites, a rocket hits, a spring bites, gravity flips, and in the new world, Dawn, the ceiling plays like a piano and a rocket chases from behind. The player catches a moving door, then a stage is built in the stage builder and a friend falls into its hidden trap">
+        <source src="img/gameplay.mp4" type="video/mp4">
+      </video>
+    </section>
+
+    <section class="home-section" aria-labelledby="mechanics">
+      <h2 id="mechanics">Five worlds. One secret.</h2>
+      <p class="home-sub">11 stages each, 3 shards in every stage. Collect all 165 to open the hidden stage.</p>
+      <div class="home-worlds">
+        <figure class="home-world-card" style="--world: #8F7DFF">
+          <img src="img/screenshot-dusk.png" width="960" height="540" loading="lazy"
+            alt="Dusk world, stage 1-6 Shy Door: the player chasing the exit door along the floor">
+          <figcaption><strong>Dusk</strong>Floors that fall. Doors that run.</figcaption>
+        </figure>
+        <figure class="home-world-card" style="--world: #FF8A3D">
+          <img src="img/screenshot-ember.png" width="960" height="540" loading="lazy"
+            alt="Ember world, stage 2-9 Forecast: Fire: a flame jet firing up from the floor in front of the player">
+          <figcaption><strong>Ember</strong>Spikes, fire, crushers, rising lava.</figcaption>
+        </figure>
+        <figure class="home-world-card" style="--world: #9BE564">
+          <img src="img/screenshot-toxic.png" width="960" height="540" loading="lazy"
+            alt="Toxic world, stage 3-6 Shortcut: two portal rings and a row of spikes on the acid-green ground">
+          <figcaption><strong>Toxic</strong>Springs that bite. Portals that lie.</figcaption>
+        </figure>
+        <figure class="home-world-card" style="--world: #7FD3FF">
+          <img src="img/screenshot-frost.png" width="960" height="540" loading="lazy"
+            alt="Frost world, stage 4-6 Upside: the player falling upward toward the ceiling in an upside-down gravity zone">
+          <figcaption><strong>Frost</strong>Mirrored keys, ice, upside-down gravity.</figcaption>
+        </figure>
+        <figure class="home-world-card" style="--world: #FF9EC4">
+          <img src="img/screenshot-dawn.png" width="960" height="540" loading="lazy"
+            alt="Dawn world, stage 5-5 Wrong Note: the player jumping a gap that has opened in the floor while blocks slam down from the ceiling like piano keys">
+          <figcaption><strong>Dawn</strong>Traps on a beat. Invisible wind.</figcaption>
+        </figure>
       </div>
+    </section>
 
-      <h3>Is The Impossible Levels free to play?</h3>
-      <p>Yes, free in your browser. Every stage and the Stage Builder are open to everyone.</p>
-
-      <h3>How many levels are there?</h3>
-      <p>56: five worlds — Dusk, Ember, Toxic, Frost and Dawn — with 11 stages each (two doors of five and a Hell Gate), plus one secret stage. Every stage has its own hidden trap.</p>
-
-      <h3>How do I unlock the secret stage?</h3>
-      <p>Collect all 165 shards — 3 in each of the 55 stages — and the secret graveyard opens on the level map.</p>
-
-      <h3>Can I make my own levels?</h3>
-      <p>Yes. Open BUILD on the title screen, paint the ground, place traps and test it. After you clear it, share it as a link or a code. Your stages are saved in your browser.</p>
-
-      <h3>Do I need to download anything or make an account?</h3>
-      <p>No. Progress saves locally in your browser — no account required.</p>
-
-      <h3>Does it work on mobile?</h3>
-      <p>Yes — on-screen controls for left, right and jump, and the menus and level map fit phone screens. Landscape gives you the most room.</p>
-
-      <h3>Is my progress saved?</h3>
-      <p>Yes, locally in the browser. Clearing site data resets it — progress never syncs to a server.</p>
-
-      <h3>What games is it similar to?</h3>
-      <p>The same mean little niche as Level Devil and other troll platformers: short stages, unreliable floors, and exits that refuse to behave.</p>
+    <section class="home-section" aria-labelledby="builder">
+      <h2 id="builder">Make your own trap</h2>
+      <div class="home-builder">
+        <img src="img/screenshot-builder.png" width="960" height="540" loading="lazy"
+          alt="The Stage Builder: a stage with a falling floor, pop-up spikes, a hidden block and a fake door marked by dashed red outlines, and the trap tools along the bottom">
+        <div class="home-builder-text">
+          <ul class="home-points">
+            <li>Paint the ground, drop in any of 27 traps, hide them.</li>
+            <li>Beat it yourself to unlock sharing.</li>
+            <li>Send the link. They see no traps.</li>
+          </ul>
+          <p class="home-hint">Open it with <strong>BUILD</strong> on the title screen.</p>
+          <div class="home-daily" id="daily">
+            <h3>The Daily</h3>
+            <p>One stage a day, with a twist. Keep your streak.</p>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
   </main>
@@ -409,7 +305,7 @@
         <a href="/">Home</a>
         <a href="#how-to-play">How to play</a>
         <a href="#mechanics">Worlds &amp; traps</a>
-        <a href="#faq-heading">FAQ</a>
+        <a href="/faq">FAQ</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Pawive</h3>
