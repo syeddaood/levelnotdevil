@@ -285,14 +285,15 @@ body.site-page {
 .home-world-card img,
 .home-builder img {
   display: block;
-  width: 100%;
+  /* 16:9 applies to the picture itself; the 3px border sits outside it so the shot isn't squashed */
+  width: calc(100% - 6px);
   height: auto;
   aspect-ratio: 16 / 9;
   border: 3px solid var(--map-ink, #0D061D);
   border-radius: 8px;
   background: var(--map-ink, #0D061D);
   image-rendering: pixelated;
-  box-sizing: border-box;
+  box-sizing: content-box;
 }
 
 /* Worlds: one row of five; a swipeable row on narrow screens */
