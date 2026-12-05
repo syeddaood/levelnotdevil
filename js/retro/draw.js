@@ -23,6 +23,17 @@ const T = E.T;
 const SC = K;                                     // game px per art px (1.5)
 let g = null;                                     // the context being drawn into (game canvas or terrain cache)
 
+// An art pixel is 1.5 screen pixels, so a shape that starts on an odd art pixel starts halfway into
+// a screen pixel, and two neighbouring shapes overlap with a see-through seam. Between snapOn() and
+// snapOff(), px() fills rectangles snapped to whole screen pixels so neighbours meet exactly.
+let M = null;
+function snapOn() { M = g.getTransform(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); }
+function snapOff() { g.restore(); M = null; }
+function px(x, y, w, h) {
+  const x0 = Math.round(M.a * x + M.e), y0 = Math.round(M.d * y + M.f);
+  g.fillRect(x0, y0, Math.round(M.a * (x + w) + M.e) - x0, Math.round(M.d * (y + h) + M.f) - y0);
+}
+
 let pal = null;
 function palette(th) {
   return {
@@ -36,42 +47,48 @@ const hash = (c, r) => { let h = (c * 374761393 + r * 668265263) | 0; h = (h ^ (
 // ---- art primitives (art px; the surface is pre-scaled) ---------------------
 
 function tile(x, y, c, r, open) {
-  g.fillStyle = pal.fill; g.fillRect(x, y, T, T);
+  snapOn();
+  g.fillStyle = pal.fill; px(x, y, T, T);
   g.fillStyle = pal.shade;
   const h = hash(c, r);
-  if (h % 3 === 0) g.fillRect(x + 2 + (h >>> 3) % 11, y + 4 + (h >>> 7) % 9, 1, 1);
-  if (h % 5 === 0) g.fillRect(x + 2 + (h >>> 11) % 11, y + 4 + (h >>> 15) % 9, 2, 1);
+  if (h % 3 === 0) px(x + 2 + (h >>> 3) % 11, y + 4 + (h >>> 7) % 9, 1, 1);
+  if (h % 5 === 0) px(x + 2 + (h >>> 11) % 11, y + 4 + (h >>> 15) % 9, 2, 1);
   g.fillStyle = pal.edge;
   if (open.t) {
-    g.fillRect(x, y, T, 2);
-    g.fillStyle = pal.shade; for (let i = (c & 1); i < T; i += 2) g.fillRect(x + i, y + 2, 1, 1);
+    px(x, y, T, 2);
+    g.fillStyle = pal.shade; for (let i = (c & 1); i < T; i += 2) px(x + i, y + 2, 1, 1);
     g.fillStyle = pal.edge;
   }
-  if (open.l) g.fillRect(x, y, 1, T);
-  if (open.r) g.fillRect(x + T - 1, y, 1, T);
-  if (open.b) g.fillRect(x, y + T - 1, T, 1);
+  if (open.l) px(x, y, 1, T);
+  if (open.r) px(x + T - 1, y, 1, T);
+  if (open.b) px(x, y + T - 1, T, 1);
+  snapOff();
 }
 
 function spike(x, y, dir, rise = 1) {
+  snapOn();
   g.fillStyle = pal.hazard;
   const d = Math.round(7 * rise);
   for (let k = 0; k < 2; k++) for (let i = 0; i < d; i++) {
     const w = i + 1, off2 = k * 8 + Math.floor((8 - w) / 2);
-    if (dir === 'up') g.fillRect(x + off2, y + T - d + i, w, 1);
-    else if (dir === 'down') g.fillRect(x + off2, y + d - 1 - i, w, 1);
-    else if (dir === 'left') g.fillRect(x + T - d + i, y + off2, 1, w);
-    else g.fillRect(x + d - 1 - i, y + off2, 1, w);
+    if (dir === 'up') px(x + off2, y + T - d + i, w, 1);
+    else if (dir === 'down') px(x + off2, y + d - 1 - i, w, 1);
+    else if (dir === 'left') px(x + T - d + i, y + off2, 1, w);
+    else px(x + d - 1 - i, y + off2, 1, w);
   }
-  if (rise >= 1) { if (dir === 'up') g.fillRect(x, y + T - 1, T, 1); else if (dir === 'down') g.fillRect(x, y, T, 1); }
+  if (rise >= 1) { if (dir === 'up') px(x, y + T - 1, T, 1); else if (dir === 'down') px(x, y, T, 1); }
+  snapOff();
 }
 
 function saw(cx, cy, rad, ang) {
+  snapOn();
   g.fillStyle = pal.hazard;
   for (let yy = -rad - 2; yy <= rad + 2; yy++) for (let xx = -rad - 2; xx <= rad + 2; xx++) {
     const d = Math.hypot(xx + 0.5, yy + 0.5), a = Math.atan2(yy, xx) + ang;
     const tooth = (Math.cos(a * 8) > 0.2) ? 2 : 0;
-    if (d <= rad + tooth && d > 2.2) g.fillRect(Math.round(cx) + xx, Math.round(cy) + yy, 1, 1);
+    if (d <= rad + tooth && d > 2.2) px(Math.round(cx) + xx, Math.round(cy) + yy, 1, 1);
   }
+  snapOff();
 }
 
 function flame(S, t) {
@@ -237,7 +254,7 @@ function drawArt(S, camX, camY) {
     if (t.kind === 'sawPath' && !t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
     if (t.kind === 'rocket') {
       g.fillStyle = pal.hazard;
-      for (const r of E.rocketPixels(t, [])) g.fillRect(r.x, r.y, r.w, r.h);   // the exact pixels that kill
+      snapOn(); for (const r of E.rocketPixels(t, [])) px(r.x, r.y, r.w, r.h); snapOff();   // the exact pixels that kill
       if (t.gone && t.boomT != null && S.time - t.boomT < 0.3) {               // it breaks into a few chunks
         const k = (S.time - t.boomT) / 0.3, n = { x: Math.round(t.pos.x), y: Math.round(t.pos.y) };
         for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4]]) g.fillRect(n.x + dx * 14 * k - 1, n.y + dy * 10 * k - 1, 3, 3);
