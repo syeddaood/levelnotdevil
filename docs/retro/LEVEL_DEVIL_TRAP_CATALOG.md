@@ -29,7 +29,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 ## Level Devil traps → how they're built
 | Trap | Build | Used in |
 |---|---|---|
-| Fake floor | Mover `Fall` | 1-1, 1-6, 1-7, 1-8, 1-9, 2-11, Hell Gates |
+| Fake floor | Mover `Fall` | 1-1, 1-6, 1-7, 1-8, 1-9, 2-11, 6-3, Hell Gates |
 | Floor slides away | Mover `MoveX` | 1-2, 1-11 |
 | Rising floor into spikes | Mover `MoveY` − | 1-3, 2-10, 1-11 |
 | Rising step | Mover `MoveY` − small | 1-4, 1-11 |
@@ -56,7 +56,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Rising lava | Lava | 2-11 |
 | Free-fall elevator | Mover `ThenFall` | 2-11 |
 | Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11 |
-| Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11 |
+| Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11, 6-3 |
 | Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
