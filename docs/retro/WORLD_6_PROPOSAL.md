@@ -48,7 +48,7 @@ Contrast, next to the lowest and highest of Worlds 1 to 5:
 
 ## How it gets built
 
-- Half a world per round: 6-1 to 6-5 (Door 11), then 6-6 to 6-11 (Door 12 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 6-1 came first on its own; 6-2 to 6-5 finished Door 11.
+- Half a world per round: 6-1 to 6-5 (Door 11), then 6-6 to 6-11 (Door 12 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 6-1 came first on its own; 6-2 to 6-5 finished Door 11; 6-6 to 6-11 finished Door 12 and the Hell Gate (NOON GATE).
 - Its stages go after Dawn's (positions 56 to 66), so existing saves keep their positions.
 - LDtk: enum `Mirage`, ground IntGrid value 6, its own auto-tile rule group and tileset row (y 208), levels `W6_1` … at worldX 8400.
 - Launch (map tab, 198 shards for the secret stage, site counts and a world card) is its own round after 6-11.
