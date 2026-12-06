@@ -14,10 +14,13 @@ All of these are working in `prototype/engine.js` and are LDtk entities in `ldtk
 | `SawPath` | Always-visible saw on a path (spinner, half-buried ground runner) | Visible |
 | `Pad` | Spring. Variants: sideways (`Dir`), mimic (`Mimic`), runaway (`Path`) | A spring |
 | `Portal` | Warp, keeps your speed. Variants: bad exit, loop (`Loops`) | A warp ring |
-| `Shard` | Pickup; traps can fire `After` it (shard bait) | A shard |
+| `Shard` | Pickup; traps can fire `After` it (shard bait). With `Hops` it runs away: when you come within 2.5 tiles it trembles, then hops to the next point | A shard |
 | `Rule` | Invisible rule zone: `Mirror`, `MirrorFlip`, `Ice`, `AutoJump`, `Freeze`, `Gravity`, `Flip`, `Speed` | Nothing |
 | `GravityClock` | Flips gravity every `Period` seconds | Nothing |
 | `Lava` | Rising lava | Below the screen |
+| `SpikeWall` | A wall of spikes that slides in from the left edge (`StartCol`, `StopCol`, `Speed`): lava turned sideways | Off the left edge |
+| `Shadow` | A copy of you, in the hazard colour, replaying your exact moves `Lag` seconds behind (default 1). Touching it kills. Optional `Lasts` | Nothing (it flickers in during the spring moment) |
+| `SwapBlock` | Floating block in set A (solid at the start) or B (`SetB`). Every jump you make swaps which set is solid. A block that turns solid while you are inside it stays open until you are out | A solid block, or a dashed outline |
 | `Door` | Exit, with options: run along a `Path`, hang from the ceiling (`OnCeiling`), warp you back (`WarpTo`/`WarpTimes`) | The original door |
 | `FakeDoor` | Bites | The original door |
 | `Zone` | Invisible trigger area that traps point at | Nothing |
@@ -60,6 +63,10 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
+| Shadow (keep moving, never turn back) | Shadow | not in a stage yet |
+| Swap blocks (count your jumps) | SwapBlock | not in a stage yet |
+| Spike wall (no time to think) | SpikeWall | not in a stage yet |
+| Runaway shard (it hops onto the trap) | Shard `Hops` | not in a stage yet |
 
 ## Placement rules (what makes a trap "make sense")
 1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.

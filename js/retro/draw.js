@@ -136,6 +136,14 @@ function portalRing(S, p, exit) {
   g.fillStyle = exit ? pal.far : pal.goal; const k = Math.floor(S.time * 8) % 3; g.fillRect(cx - 1, by - 14 + k * 2, 2, 2);
 }
 
+// the swap-block set that isn't solid right now: a dashed outline in the edge colour
+function swapGhost(t) {
+  const { x, y, w, h } = t.box; snapOn(); g.fillStyle = pal.edge;
+  for (let i = 0; i < w; i += 4) { px(x + i, y, Math.min(2, w - i), 1); px(x + i, y + h - 1, Math.min(2, w - i), 1); }
+  for (let j = 0; j < h; j += 4) { px(x, y + j, 1, Math.min(2, h - j)); px(x + w - 1, y + j, 1, Math.min(2, h - j)); }
+  snapOff();
+}
+
 function solidSetIdle(S) {
   const set = new Uint8Array(S.grid);
   for (const t of S.traps) {
@@ -234,6 +242,7 @@ function drawArt(S, camX, camY) {
     if (t.kind === 'mover' && t.state === 'active' && !t.gone) drawBlock(S, t.box, t.cells, 0);
     if (t.kind === 'collapse') for (const k of t.cols) if (k.falling && !k.gone && k.shake <= 0) drawBlock(S, k.box, { c: k.c, r: k.r, w: 1, h: k.h }, 0);
     if (t.kind === 'hblock' && t.revealed) drawBlock(S, t.box, t.cells, 0);
+    if (t.kind === 'swap') { if (E.swapSolid(S, t)) drawBlock(S, t.box, t.cells, 0); else swapGhost(t); }
   }
   for (const t of S.traps) {   // the spring moment: ground shakes in place before it moves
     const o = (Math.floor(S.time * 60) % 2) ? 1 : -1;
@@ -261,7 +270,7 @@ function drawArt(S, camX, camY) {
       }
     }
     if (t.kind === 'popup' && t.def.style === 'flame') flame(S, t);
-    if (t.kind === 'shard' && !t.got) shard(S, t.box.x + 4, t.box.y + 5);
+    if (t.kind === 'shard' && !t.got) shard(S, Math.round(t.box.x + 4 + (t.hop && t.hop.spring > 0 ? ((Math.floor(S.time * 60) % 2) ? 1 : -1) : 0)), Math.round(t.box.y + 5));
     if (t.kind === 'pad') pad(t);
     if (t.kind === 'portal') { portalRing(S, t.a, false); portalRing(S, t.b, true); }
   }
@@ -270,6 +279,11 @@ function drawArt(S, camX, camY) {
     const got = S.checkpoint && (S.def.vertical ? S.checkpoint[1] <= cp[1] : S.checkpoint[0] >= cp[0]);
     g.fillStyle = pal.muted; g.fillRect(x, y - 18, 1, 18);
     g.fillStyle = got ? pal.goal : pal.muted; g.fillRect(x + 1, y - 18, 7, 5);
+  }
+  for (const t of S.traps) if (t.kind === 'wall' && t.state === 'active' && t.x > camX - 8) {
+    const x = Math.round(t.x); g.fillStyle = pal.hazard; g.fillRect(camX - 8, 0, x - camX + 8, (S.rows + 1) * T);
+    for (let r = 0; r <= S.rows; r++) spike(x, r * T, 'right');
+    g.fillStyle = pal.text; for (let y = 0; y < (S.rows + 1) * T; y += 4) g.fillRect(x - 3 + ((Math.floor(y / 4 + S.time * 6) % 2) ? 0 : 1), y, 1, 3);
   }
   for (const t of S.traps) if (t.kind === 'lava' && t.y < S.rows * T) {
     const y = Math.round(t.y); g.fillStyle = pal.hazard; g.fillRect(camX - 8, y + 2, VIEW.w + 16, S.rows * T - y + 16);
@@ -280,10 +294,10 @@ function drawArt(S, camX, camY) {
 
 // ---- sprite (the game's own character, 16x16 cells, 1 tile tall) ------------
 
-function drawSpriteAt(geo, face, frame, alpha = 1) {
+function drawSpriteAt(geo, face, frame, alpha = 1, color = SPRITE) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = SPRITE;
+  ctx.fillStyle = color;
   const s = geo.cell;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     const fx = face < 0 ? 15 - x : x, fy = geo.flipV ? 15 - y : y;
@@ -319,6 +333,11 @@ export function drawRetro() {
   const portal = ghost ? doorPortal(S.door.x, S.door.y, S.door.ceil) : world.portal;
   const closing = !ghost && portal && portal.closing && !portal.gone;
   if (portal && !portal.gone) drawDoor(portal, th, { skipPanels: closing, cosmetic: true, t });
+
+  // the shadow: your own sprite in the hazard colour, flickering in during its spring moment
+  for (const tr of S.traps) if (tr.kind === 'shadow' && tr.pos && !tr.gone && (tr.state === 'active' || Math.floor(S.time * 30) % 2)) {
+    drawSpriteAt(spriteGeom(tr.pos, S.g), tr.pos.face, pickFrame(tr.pos), tr.state === 'active' ? 1 : 0.5, th['actor/hazard']);
+  }
 
   // the player (or the "Show me" ghost)
   if (ghost) drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p), 0.55);

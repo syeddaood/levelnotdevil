@@ -6,14 +6,16 @@
 import { Engine as E } from '../js/retro/engine.js';
 import { RETRO_LEVELS } from '../js/retro/levels.js';
 import { SOLUTIONS } from '../js/retro/solutions.js';
+import { TRAP_TESTS } from './retro-trap-tests.mjs';
 
 const MIN_WINDOW = 0.9;
 const only = process.argv[2];
 let fails = 0;
 
-for (const d of RETRO_LEVELS) {
+// story stages, then the test stages for trap kinds no story stage uses yet
+const ALL = [...RETRO_LEVELS.map(d => [d, SOLUTIONS[d.id]]), ...Object.values(TRAP_TESTS).map(t => [t.def, t])];
+for (const [d, sol] of ALL) {
   if (only && d.id !== only) continue;
-  const sol = SOLUTIONS[d.id];
   const problems = [];
   if (!sol) { console.log(d.id.padEnd(5), 'NO SOLUTION'); fails++; continue; }
   const r = E.runScript(d, sol.solution);

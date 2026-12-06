@@ -71,7 +71,10 @@ export function convert(project) {
           push(t); break;
         }
         case 'Portal': { const t = { id: name, kind: 'portal', a: [c, r + 1], b: pts(e, 'Exit')[0] }; if (val(e, 'Loops')) { t.loops = val(e, 'Loops'); t.loopTo = pts(e, 'LoopTo')[0]; } push(t); break; }
-        case 'Shard': push({ id: name, kind: 'shard', at: [c, r] }); break;
+        case 'Shard': { const t = { id: name, kind: 'shard', at: [c, r] }; const hops = pts(e, 'Hops'); if (hops.length) t.hops = hops; push(t); break; }
+        case 'Shadow': { const t = { id: name, kind: 'shadow', lag: val(e, 'Lag') || 1, trig: trig(e) }; if (val(e, 'Lasts')) t.lasts = val(e, 'Lasts'); push(t); break; }
+        case 'SwapBlock': push({ id: name, kind: 'swap', rect: rect(e), set: val(e, 'SetB') ? 'b' : 'a' }); break;
+        case 'SpikeWall': push({ id: name, kind: 'wall', col: val(e, 'StartCol') ?? -1, stop: val(e, 'StopCol'), speed: val(e, 'Speed'), trig: trig(e) }); break;
         case 'Rule': {
           const eff = { Mirror: 'mirror', MirrorFlip: 'mirrorFlip', Ice: 'ice', AutoJump: 'autojump', Freeze: 'freeze', Gravity: 'gravity', Flip: 'flip', Speed: 'speed' }[val(e, 'Effect')];
           const t = { id: name, kind: 'rule', rect: rect(e), effect: eff, trig: trig(e) }; if (eff === 'freeze' || eff === 'speed') t.value = val(e, 'Value');
