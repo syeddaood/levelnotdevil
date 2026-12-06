@@ -61,10 +61,21 @@
     "fx": "dust"
    },
    {
+    "id": "mirage",
+    "name": "Mirage",
+    "levels": "57-67",
+    "doors": [
+     "THE MIRAGE (6-1..6-5)",
+     "THE HEAT (6-6..6-10)"
+    ],
+    "hellGate": "6-11 NOON GATE (1.3 screens wide)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 165 shards",
+    "note": "secret, reversed gravity, unlocks at 198 shards",
     "fx": "void"
    }
   ]

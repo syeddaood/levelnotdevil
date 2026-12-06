@@ -1,4 +1,4 @@
-# All 56 stages
+# All 67 stages
 
 Generated from the stage data. Every stage: the recorded solution wins, every recorded careless run dies, idle traps are pixel-identical to plain ground. Open `design/retro/prototype.html` and press E to see any stage with its traps shown.
 
@@ -88,7 +88,7 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **5-10 BEHIND YOU** | DOOR 10 · THE RUSH | do not look back. | rocket: A rocket from behind. Hop it as it catches you.<br>rule zone (speed): Invisible slow air: you cannot outrun it.<br>rocket (2): Both at once: one from behind and one from the front. They meet at you, so one hop clears both.<br>rule zone (speed): More slow air, right where they meet. |
 | **5-11 DAWN GATE** | HELL GATE | nearly morning. nearly. | visible saws + rule zone (speed): Tailwind under the bobbing saws: you arrive at the next thing much sooner.<br>pop-up: Right behind the saws.<br>moving ground + rule zone (speed): A visible press in slow air: you cannot cross in one beat.<br>moving ground: This time the first hole is the liar. Jump it and hide in the second.<br>rule zone (speed) + moving ground: Tailwind again, and the edge drops early. Leap before it.<br>diving rocket: A rocket dives where you are heading. Stop when it launches.<br>rule zone (speed): Headwind over the small pit: jump from the very edge.<br>pop-up (2): Visible flame jets on a beat.<br>rocket: One last rocket as you leave the jets. Hop it. |
 
-## World 6 · Mirage (hidden until launch)
+## World 6 · Mirage
 
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
