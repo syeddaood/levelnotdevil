@@ -6,9 +6,10 @@ import { LEVELS, SECRET_INDEX, nextStage } from './levels.js';
 
 const KEY = 'til-map-v1';
 const LAST_INDEX = LEVELS.length - 1;
-export const SHARDS_TO_UNLOCK_VOID = 165;
+export const SHARDS_TO_UNLOCK_VOID = 198;
 const SHARDS_BEFORE_WORLD_5 = 132;    // the secret stage opened at this total until World 5 launched
-const LAST_BEFORE_WORLD_5 = 43;       // 4-11, where old saves stop
+const SHARDS_BEFORE_WORLD_6 = 165;    // ...and at this total until World 6 launched
+const LAST_BEFORE_NEW_WORLD = [43, 55]; // 4-11 and 5-11, where saves from before Worlds 5 and 6 stop
 
 function defaultCosmetics() {
   return { fragment: 'default', doorGlow: 'default', trail: 'none' };
@@ -22,24 +23,28 @@ function defaults() {
   return {
     unlocked: 0, cleared: [], shardsByLevel: {}, introSeen: false, totalDeaths: 0,
     bestByLevel: {}, skipped: [], hintsEnabled: true, hintsUsed: false,
-    cosmetics: defaultCosmetics(), daily: defaultDaily(), voidOpen: false
+    cosmetics: defaultCosmetics(), daily: defaultDaily(), voidOpen: false, voidAt: SHARDS_TO_UNLOCK_VOID
   };
 }
 
 const indexList = v => (Array.isArray(v) ? v.map(Number).filter(n => n >= 0) : []);
 const sumShards = byLevel => Object.values(byLevel || {}).reduce((a, b) => a + (b | 0), 0);
 
-/** A save from before World 5 stops at 4-11; if that stage is done, 5-1 is open. */
+/** A save from before a world launched stops at the last Hell Gate; if that stage is done, the new world's first stage is open. */
 function loadUnlocked(data) {
-  const u = Math.max(0, Math.min(LAST_INDEX, data.unlocked | 0));
-  const done = [...indexList(data.cleared), ...indexList(data.skipped)].includes(LAST_BEFORE_WORLD_5);
-  return done ? Math.max(u, nextStage(LAST_BEFORE_WORLD_5) ?? u) : u;
+  let u = Math.max(0, Math.min(LAST_INDEX, data.unlocked | 0));
+  const done = [...indexList(data.cleared), ...indexList(data.skipped)];
+  for (const last of LAST_BEFORE_NEW_WORLD) if (done.includes(last)) u = Math.max(u, nextStage(last) ?? u);
+  return u;
 }
 
-/** Saves from before World 5 have no voidOpen: whoever had opened the secret stage keeps it. */
+/** Whoever had opened the secret stage keeps it when a new world raises the total.
+ * Saves from before World 5 have no voidOpen; saves from before World 6 have no voidAt. */
 function loadVoidOpen(data) {
-  if (typeof data.voidOpen === 'boolean') return data.voidOpen;
-  return sumShards(data.shardsByLevel) >= SHARDS_BEFORE_WORLD_5 || indexList(data.cleared).includes(SECRET_INDEX);
+  if (data.voidOpen === true || indexList(data.cleared).includes(SECRET_INDEX)) return true;
+  const openedAt = typeof data.voidOpen !== 'boolean' ? SHARDS_BEFORE_WORLD_5
+    : Number.isFinite(data.voidAt) ? data.voidAt : SHARDS_BEFORE_WORLD_6;
+  return sumShards(data.shardsByLevel) >= openedAt;
 }
 
 function load() {
@@ -63,7 +68,8 @@ function load() {
       daily: (data.daily && typeof data.daily === 'object')
         ? { lastDate: typeof data.daily.lastDate === 'string' ? data.daily.lastDate : null, streak: Math.max(0, data.daily.streak | 0) }
         : defaultDaily(),
-      voidOpen: loadVoidOpen(data)
+      voidOpen: loadVoidOpen(data),
+      voidAt: SHARDS_TO_UNLOCK_VOID
     };
   } catch {
     return defaults();
@@ -295,6 +301,7 @@ export function resetProgress() {
   progress.cosmetics = defaultCosmetics();
   progress.daily = defaultDaily();
   progress.voidOpen = false;
+  progress.voidAt = SHARDS_TO_UNLOCK_VOID;
   save(progress);
 }
 
