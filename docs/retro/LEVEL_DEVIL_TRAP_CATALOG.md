@@ -41,7 +41,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Runaway / climbing / homesick door | Door `Path` | 1-6, 1-7, 1-9, 1-11 |
 | Door comes to you | Door `Path`, When=Stop | 1-10 |
 | Fake door | FakeDoor | 1-8, 6-1 |
-| Hidden block | HiddenBlock | 1-2, 6-1 |
+| Hidden block | HiddenBlock | 1-2, 6-1, 6-2 |
 | Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8 |
 | Gravity flip, upside-down zones | Rule `Gravity` / `Flip`, GravityClock | 4-6 … 4-11 |
 | Reversed controls | Rule `Mirror` / `MirrorFlip` | 4-1, 4-3, 4-4, 4-11 |

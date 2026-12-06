@@ -93,3 +93,4 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
 | **6-1 THE OASIS** | DOOR 11 · THE MIRAGE | you look thirsty. the door is right there. | fake door: The door on the sand is a mirage: pixel-identical to the real one, and it bites.<br>hidden block: The way up is invisible: jump under the cliff and your head finds a block, which then stays as a step. |
+| **6-2 HEAT HAZE** | DOOR 11 · THE MIRAGE | clear skies all day. | hidden block: The air over the pit is not empty: a jump from the edge hits an invisible block and drops you on the spikes. Jump early and sail over it. |
