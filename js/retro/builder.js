@@ -83,7 +83,7 @@ function fromDef(def, key) {
 // ---- share codes -----------------------------------------------------------------
 // TIL1.<base64url of deflate-raw JSON>; TIL0. is plain JSON for browsers without CompressionStream.
 
-const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'rocket', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard']);
+const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'rocket', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard', 'shadow', 'swap', 'wall']);
 const WHENS = new Set(['enter', 'land', 'jump', 'stop', 'now', 'touch', 'bump']);
 const EFFECTS = new Set(['mirror', 'ice', 'autojump', 'gravity', 'freeze', 'speed']);
 
@@ -129,7 +129,9 @@ function sanitize(def) {
     if (t.path) o.path = t.path.slice(0, 8).map(cell);
     if (t.move) o.move = [num(t.move[0], -cols, cols), num(t.move[1], -rows, rows)];
     if (t.period) o.period = t.kind === 'gclock' ? num(t.period, 0.5, 10) : [num(t.period[0], 0.1, 5), num(t.period[1], 0.1, 5)];
-    for (const k of ['speed', 'backSpeed', 'back', 'cycle', 'thenFall', 'rate', 'power', 'burst', 'phase', 'row', 'stop', 'value', 'times', 'dir'])
+    if (t.kind === 'shard' && Array.isArray(t.hops)) o.hops = t.hops.slice(0, 4).map(cell);
+    if (t.kind === 'swap') o.set = t.set === 'b' ? 'b' : 'a';
+    for (const k of ['speed', 'backSpeed', 'back', 'cycle', 'thenFall', 'rate', 'power', 'burst', 'phase', 'row', 'stop', 'value', 'times', 'dir', 'lag', 'lasts', 'col'])
       if (t[k] != null && typeof t[k] !== 'string') o[k] = num(t[k], -60, 60);
     if (typeof t.dir === 'string') o.dir = ['up', 'down', 'left', 'right'].includes(t.dir) ? t.dir : 'up';
     for (const k of ['fall', 'drop', 'reverse', 'nozzle', 'mimic', 'aim']) if (t[k]) o[k] = true;
@@ -223,6 +225,11 @@ const TOOLS = {
   mimic:    { label: 'BITING SPRING', place: 'cell', hidden: 1, tip: 'Looks like a spring. It bites.' },
   portal:   { label: 'PORTAL', place: 'two', hidden: 0, tip: 'Click the entrance, then the exit.' },
   lava:     { label: 'RISING LAVA', place: 'cell', hidden: 0, tip: 'Click the row where the lava stops rising.' },
+  wall:     { label: 'SPIKE WALL', place: 'cell', hidden: 0, tip: 'Click the column where the wall stops. It slides in from the left 2 s after the start.' },
+  shadow:   { label: 'SHADOW', place: 'cell', hidden: 1, tip: 'Click where it wakes up. From then on a copy of you follows 1 s behind. Touching it kills.' },
+  swapa:    { label: 'SWAP BLOCK A', place: 'rect', hidden: 0, tip: 'Drag in the air. Solid at the start; every jump swaps A and B.' },
+  swapb:    { label: 'SWAP BLOCK B', place: 'rect', hidden: 0, tip: 'Drag in the air. Solid after your first jump, then every other one.' },
+  runshard: { label: 'RUNAWAY SHARD', place: 'two', hidden: 0, tip: 'Click the shard, then where it hops to when you get close.' },
   gclock:   { label: 'GRAVITY CLOCK', place: 'cell', hidden: 1, tip: 'Click where it starts. Gravity flips every 2 s after that.' },
 
   mirror:   { label: 'MIRROR ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Left and right swap inside it.', effect: 'mirror' },
@@ -239,6 +246,7 @@ const GROUPS = [
   ['SPIKES & FIRE', ['popup', 'hide', 'saw', 'ball', 'rocket', 'diver', 'burst', 'jet']],
   ['DOORS', ['fakedoor', 'rundoor', 'warpdoor']],
   ['SPRINGS & MORE', ['pad', 'mimic', 'portal', 'lava', 'gclock']],
+  ['CHASERS & BLOCKS', ['shadow', 'wall', 'swapa', 'swapb', 'runshard']],
   ['INVISIBLE ZONES', ['mirror', 'ice', 'bounce', 'upside', 'freeze', 'turbo']]
 ];
 
@@ -313,6 +321,11 @@ function makeTrap(tool, d, a) {
     case 'mimic': return { kind: 'pad', at: [c, r], power: 12, mimic: true };
     case 'lava': return { kind: 'lava', row: d.rows + 1, stop: r, speed: 1.6, trig: { when: 'now', delay: 2 } };
     case 'gclock': return { kind: 'gclock', period: 2, trig: { when: 'enter', zone: [c, 0, 1, d.rows] } };
+    case 'wall': return { kind: 'wall', col: -1, stop: c, speed: 4, trig: { when: 'now', delay: 2 } };
+    case 'shadow': return { kind: 'shadow', lag: 1, trig: { when: 'enter', zone: [c, 0, 1, d.rows] } };
+    case 'swapa': case 'swapb':
+      if (anySolid(d, c, r, w, h)) return 'Drag in the air, not over ground.';
+      return { kind: 'swap', rect: [c, r, w, h], set: tool === 'swapb' ? 'b' : 'a' };
     default: {
       const tl = TOOLS[tool];
       if (tl && tl.effect) { const t = { kind: 'rule', rect: [c, r, w, h], effect: tl.effect, trig: { when: 'now' } }; if (tl.value) t.value = tl.value; return t; }
@@ -321,14 +334,15 @@ function makeTrap(tool, d, a) {
   return null;
 }
 
-const ONE_PER_STAGE = { lava: 1, gclock: 1, doorRun: 1, doorWarp: 1 };
+const ONE_PER_STAGE = { lava: 1, gclock: 1, doorRun: 1, doorWarp: 1, wall: 1, shadow: 1 };
 
 /** Cells a trap occupies (for hit-testing and the builder's outlines). */
 function trapBoxes(d, t) {
   if (t.rect) return [t.rect];
   if (t.kind === 'portal') return [[...t.a, 1, 1], [...t.b, 1, 1]];
   if (t.kind === 'lava') return [[0, t.stop, d.cols, 1]];
-  if (t.kind === 'gclock') return [t.trig.zone];
+  if (t.kind === 'gclock' || t.kind === 'shadow') return [t.trig.zone];
+  if (t.kind === 'wall') return [[t.stop, 0, 1, d.rows]];
   if (t.kind === 'doorRun') return [[...t.path[t.path.length - 1], 1, 1]];
   if (t.kind === 'doorWarp') return [[...t.to, 1, 1]];
   if (t.at) return t.kind === 'fakeDoor' ? [[t.at[0], t.at[1] - 1, 1, 2]] : [[...t.at, 1, 1]];
@@ -337,7 +351,8 @@ function trapBoxes(d, t) {
 const inBox = (b, c, r) => c >= b[0] && c < b[0] + b[2] && r >= b[1] && r < b[1] + b[3];
 
 function trapLabel(t) {
-  const m = { fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: 'SHARD' };
+  const m = { fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: 'SHARD', shadow: 'SHADOW WAKES', wall: 'WALL STOPS' };
+  if (t.kind === 'swap') return t.set === 'b' ? 'SWAP B' : 'SWAP A';
   if (t.kind === 'mover') return t.fall ? 'FALL' : t.look === 'ceiling' ? 'CRUSH' : t.thenFall ? 'LIFT' : 'SLIDE';
   if (t.kind === 'popup') return t.style === 'flame' ? (t.burst ? 'FIRE' : 'JET') : t.reverse ? 'SHY' : 'POP';
   if (t.kind === 'saw') return t.drop ? 'BALL' : 'SAW';
@@ -345,7 +360,7 @@ function trapLabel(t) {
   if (t.kind === 'rule') return { autojump: 'BOUNCE', gravity: 'UPSIDE', speed: 'TURBO', freeze: 'DON\'T STOP' }[t.effect] || t.effect.toUpperCase();
   return m[t.kind] || t.kind.toUpperCase();
 }
-const isHidden = t => !(t.kind === 'portal' || t.kind === 'lava' || t.kind === 'shard' || (t.kind === 'pad' && !t.mimic) || (t.kind === 'popup' && (t.reverse || t.nozzle)));
+const isHidden = t => !(t.kind === 'portal' || t.kind === 'lava' || t.kind === 'wall' || t.kind === 'swap' || t.kind === 'shard' || (t.kind === 'pad' && !t.mimic) || (t.kind === 'popup' && (t.reverse || t.nozzle)));
 
 // Settings shown in the panel for the selected trap: [label, path, min, max, step]
 function trapFields(t) {
@@ -361,6 +376,8 @@ function trapFields(t) {
   if (t.kind === 'pad') f.push(['POWER', 'power', 4, 20, 1]);
   if (t.kind === 'lava') f.push(['SPEED', 'speed', 0.4, 6, 0.1], ['START AFTER (s)', 'trig.delay', 0, 30, 0.5]);
   if (t.kind === 'gclock') f.push(['FLIP EVERY (s)', 'period', 0.6, 8, 0.1]);
+  if (t.kind === 'wall') f.push(['SPEED', 'speed', 1, 8, 0.1], ['START AFTER (s)', 'trig.delay', 0, 30, 0.5]);
+  if (t.kind === 'shadow') f.push(['BEHIND YOU BY (s)', 'lag', 0.4, 3, 0.1]);
   if (t.kind === 'rule' && t.effect === 'freeze') f.push(['STILL FOR (s)', 'value', 0.3, 5, 0.1]);
   if (t.kind === 'rule' && t.effect === 'speed') f.push(['SPEED x', 'value', 0.4, 3, 0.1]);
   return f;
@@ -368,7 +385,8 @@ function trapFields(t) {
 function trapWhens(t) {
   if (t.kind === 'mover') return ['enter', 'land', 'jump', 'stop', 'now'];
   if (['collapse', 'popup', 'saw', 'rocket', 'doorRun', 'gclock'].includes(t.kind)) return ['enter', 'jump', 'stop', 'now'];
-  if (t.kind === 'lava') return ['now', 'enter'];
+  if (t.kind === 'lava' || t.kind === 'wall') return ['now', 'enter'];
+  if (t.kind === 'shadow') return ['enter', 'jump', 'stop', 'now'];
   return [];
 }
 const WHEN_LABEL = { enter: 'WHEN YOU WALK INTO THE AREA', land: 'WHEN YOU LAND ON IT', jump: 'WHEN YOU JUMP IN THE AREA', stop: 'WHEN YOU STAND STILL IN THE AREA', now: 'AS SOON AS THE STAGE STARTS' };
@@ -560,6 +578,7 @@ function refreshTray() {
   const tl = TOOLS[B.tool];
   el.tip.textContent = (B.pending && B.pending.mode === 'zone') ? 'Drag the area that sets the trap off. Esc to cancel.'
     : (B.pending && B.pending.mode === 'portal') ? 'Now click where the portal comes out.'
+    : (B.pending && B.pending.mode === 'runshard') ? 'Now click where the shard hops to.'
     : (tl.hidden ? 'HIDDEN TRAP · ' : '') + tl.tip;
 }
 function refreshPanel() {
@@ -762,6 +781,13 @@ function place(tool, box) {
     if (shards.length >= 3) d.traps.splice(d.traps.indexOf(shards[0]), 1);
     d.traps.push({ id: 'shard' + (++d.n), kind: 'shard', at: [c, r] }); changed(); return;
   }
+  if (tool === 'runshard') {
+    if (!B.pending || B.pending.mode !== 'runshard') { B.pending = { mode: 'runshard', a: [c, r] }; refreshTray(); return; }
+    const a = B.pending.a; B.pending = null; snapshot();
+    const shards = d.traps.filter(t => t.kind === 'shard');
+    if (shards.length >= 3) d.traps.splice(d.traps.indexOf(shards[0]), 1);
+    d.traps.push({ id: 'shard' + (++d.n), kind: 'shard', at: a, hops: [[c, r]] }); changed(); refreshTray(); return;
+  }
   if (tool === 'portal') {
     if (!B.pending || B.pending.mode !== 'portal') { B.pending = { mode: 'portal', a: [c, r] }; refreshTray(); return; }
     const a = B.pending.a; B.pending = null;
@@ -839,7 +865,7 @@ export function tickBuilder(dt) {
 
   if (B.showTraps) {
     for (const t of d.traps) {
-      if (t.kind === 'shard') continue;
+      if (t.kind === 'shard') { if (t.hops) { outline([...t.hops[0], 1, 1], th['ui/text'], true, 'HOPS TO'); line(t.at, t.hops[0], th['ui/text']); } continue; }
       const sel = t.id === B.sel, col = isHidden(t) ? th['actor/hazard'] : th['ui/text'];
       trapBoxes(d, t).forEach((b, i) => outline(b, col, true, i === 0 ? trapLabel(t) : 'OUT', sel));
       if (t.kind === 'portal') line(t.a, t.b, col);
@@ -857,6 +883,7 @@ export function tickBuilder(dt) {
     outline(b, dr.zone ? th['actor/goal'] : th['ui/text'], false, null, true);
   } else if (B.hover) outline([...B.hover, 1, 1], th['ui/text'], false, null, false);
   if (B.pending && B.pending.mode === 'portal') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'IN', true);
+  if (B.pending && B.pending.mode === 'runshard') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'SHARD', true);
   ctx.restore();
 }
 

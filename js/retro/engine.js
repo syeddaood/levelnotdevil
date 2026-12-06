@@ -68,6 +68,13 @@ function build(def, opts) {
       t.home = { x: (d.at[0] + 0.5) * T, y: (d.at[1] + 0.5) * T }; t.pos = { ...t.home }; t.dist = 0; t.gone = false;
     } else if (d.kind === 'shard') {
       t.box = R(d.at[0] * T + 4, d.at[1] * T + 3, 8, 10);
+      if (d.hops && d.hops.length) { t.hopI = 0; t.hop = null; }   // runaway shard: hops to each cell in turn when you come near
+    } else if (d.kind === 'shadow') {          // a copy of you that replays your moves `lag` seconds behind
+      t.pos = null; t.on = 0;
+    } else if (d.kind === 'swap') {            // swap block: set A is solid at the start, every jump swaps A and B
+      const [c, r, w, h] = d.rect; t.box = tr(c, r, w, h); t.cells = { c, r, w, h }; t.pending = false;
+    } else if (d.kind === 'wall') {            // spike wall: slides in from the left edge, like lava turned sideways
+      t.x = (d.col ?? -1) * T; t.home = t.x;
     } else if (d.kind === 'doorWarp') {
       t.left = d.times || 1;
     }
@@ -96,7 +103,8 @@ function build(def, opts) {
     grounded: false, coyote: 0, buffer: 0, jumpHeld: false, cutDone: true, groundRef: null, face: 1, lock: 0 };
 
   return { def, cols, rows, grid, traps, spikes, door, doorPathI: 0, p, time: 0, dead: false, won: false, killer: null,
-    deadT: 0, events: [], lastJump: false, checkpoint: def._spawn ? def._spawn : null, gflip: false, g: 1, fx: {}, opts: opts || {} };
+    deadT: 0, events: [], lastJump: false, checkpoint: def._spawn ? def._spawn : null, gflip: false, g: 1, fx: {}, opts: opts || {},
+    swapN: 0, hist: traps.some(t => t.kind === 'shadow') ? [] : null };
 }
 
 const solidAt = (S, c, r) => (c < 0 || c >= S.cols) ? 1 : (r < 0 ? 1 : (r >= S.rows ? 0 : S.grid[r * S.cols + c]));
@@ -107,6 +115,7 @@ function solidPoint(S, x, y) {
   for (const t of S.traps) {
     if (t.kind === 'mover' && !t.gone && ov(pt, t.box)) return true;
     if (t.kind === 'collapse') for (const k of t.cols) if (!k.gone && ov(pt, k.box)) return true;
+    if (t.kind === 'swap' && swapSolid(S, t) && ov(pt, t.box)) return true;
   }
   return false;
 }
@@ -121,7 +130,31 @@ function solidsNear(S, rect) {
     if (t.kind === 'mover' && !t.gone) out.push({ ...t.box, ref: t });
     if (t.kind === 'collapse') for (const k of t.cols) if (!k.gone) out.push({ ...k.box, ref: k });
     if (t.kind === 'hblock' && t.revealed) out.push({ ...t.box, ref: t });
+    if (t.kind === 'swap' && swapSolid(S, t)) out.push({ ...t.box, ref: t });
   }
+  return out;
+}
+
+/** Is this swap block solid right now? Set A on even jump counts, set B on odd ones. A block that
+ * turns solid while you are inside it stays open until you are out (it never traps you). */
+function swapSolid(S, t) { return ((t.def.set === 'b') === (S.swapN % 2 === 1)) && !t.pending; }
+function swapAll(S) {
+  S.swapN++; S.events.push({ type: 'swap' });
+  for (const t of S.traps) if (t.kind === 'swap') t.pending = ((t.def.set === 'b') === (S.swapN % 2 === 1)) && ov(S.p, t.box);
+}
+
+/** Where the shadow is: the player's own position `lag` seconds ago. */
+function shadowAt(S, t) {
+  const h = S.hist; if (!h || !h.length) return null;
+  const e = h[Math.max(0, h.length - 1 - Math.round((t.def.lag || 1) / DT))];
+  return { x: e[0], y: e[1], w: PW, h: PH, face: e[2], frame: e[3] };
+}
+
+/** The spike wall's drawn pixels: solid up to its front edge, then a row of teeth pointing right. */
+function wallPixels(S, t, out = []) {
+  const x = Math.round(t.x);
+  out.push(R(-4 * T, 0, x + 4 * T, S.rows * T));
+  for (let r = 0; r < S.rows; r++) spikePixels(x, r * T, 'right', 1, out);
   return out;
 }
 
@@ -278,6 +311,27 @@ function updateTraps(S) {
       if (out || (t.dist > T * 0.75 && solidPoint(S, nose.x, nose.y))) { t.gone = true; t.boomT = S.time; S.events.push({ type: 'boom', id: t.id }); }
     } else if (t.kind === 'lava') {
       if (t.state === 'active') t.y = Math.max(t.def.stop * T, t.y - t.def.speed * T * DT);
+    } else if (t.kind === 'wall') {
+      if (t.state === 'active') t.x = Math.min(t.def.stop * T, t.x + t.def.speed * T * DT);
+    } else if (t.kind === 'shadow') {
+      if (t.state === 'spring' || t.state === 'active') t.pos = shadowAt(S, t);
+      if (t.state === 'active') { t.on += DT; if (t.def.lasts && t.on >= t.def.lasts) t.gone = true; }
+    } else if (t.kind === 'swap') {
+      if (t.pending && !ov(S.p, t.box)) t.pending = false;
+    } else if (t.kind === 'shard' && t.def.hops && !t.got) {
+      if (t.hop) {
+        if (t.hop.spring > 0) { t.hop.spring -= DT; continue; }     // it trembles for the spring moment, then hops
+        const q = t.hop; q.k = Math.min(1, q.k + DT / q.dur);
+        t.box.x = q.from.x + (q.to.x - q.from.x) * q.k; t.box.y = q.from.y + (q.to.y - q.from.y) * q.k - 4 * q.h * q.k * (1 - q.k);
+        if (q.k >= 1) { t.hop = null; t.hopI++; }
+      } else if (t.hopI < t.def.hops.length) {
+        const p = S.p, near = (t.def.near || 2.5) * T;
+        if (Math.abs(p.x + p.w / 2 - (t.box.x + 4)) < near && Math.abs(p.y + p.h / 2 - (t.box.y + 5)) < 3 * T) {
+          const [c, r] = t.def.hops[t.hopI], to = { x: c * T + 4, y: r * T + 3 }, dist = Math.hypot(to.x - t.box.x, to.y - t.box.y) / T;
+          t.hop = { from: { x: t.box.x, y: t.box.y }, to, k: 0, spring: SPRING, dur: 0.3 + 0.03 * dist, h: (1.5 + Math.max(0, (t.box.y - to.y) / T)) * T };
+          S.events.push({ type: 'spring', id: t.id });
+        }
+      }
     } else if (t.kind === 'pad') {
       if (t.state === 'active' && t.def.path && !t.done) {
         const p = t.def.path[t.pathI], tgt = { x: (p[0] + 0.5) * T, y: (p[1] + 1) * T }, sp = t.def.speed * T * DT;
@@ -518,6 +572,12 @@ function hazards(S) {
     if (t.kind === 'sawPath') {
       if (near(t.pos.x - t.rad - 3, t.pos.y - t.rad - 3, t.rad * 2 + 6, t.rad * 2 + 6) && touches(pix, bound, sawPixels(t.pos.x, t.pos.y, t.rad, -S.time * 14, []))) return kill(S, 'saw', t.id);
     }
+    if (t.kind === 'wall' && t.state === 'active' && bound.x <= Math.round(t.x) + 7) {
+      if (touches(pix, bound, wallPixels(S, t, []))) return kill(S, 'spike', t.id);
+    }
+    if (t.kind === 'shadow' && t.state === 'active' && !t.gone && t.pos && Math.abs(t.pos.x - p.x) < 17 && Math.abs(t.pos.y - p.y) < 17) {
+      if (touches(pix, bound, playerPixels(S, t.pos))) return kill(S, 'shadow', t.id);
+    }
     if (t.kind === 'lava' && bound.y + bound.h > Math.round(t.y) + 1) {
       // the lava's wavy top row starts at t.y; its pixels are what you touch
       if (touches(pix, bound, [R(bound.x - 1, Math.round(t.y) + 1, 18, 40)])) return kill(S, 'lava', t.id);
@@ -602,6 +662,7 @@ function step(S, input) {
   if (p.buffer > 0 && p.coyote > 0) {
     p.vy = -s * PHYS.jumpV; p.buffer = 0; p.coyote = 0; p.grounded = false; p.cutDone = !!fx.autojump; S.justJumped = true;
     S.events.push({ type: 'jump' });
+    if (S.traps.some(t => t.kind === 'swap')) swapAll(S);
   }
   if (!input.j && !p.cutDone && p.vy * s < 0) { p.vy *= PHYS.cut; p.cutDone = true; }
   if (p.vy * s >= 0) p.cutDone = true;
@@ -619,6 +680,7 @@ function step(S, input) {
   checkTriggers(S, input);
   updateFrame(S);
   interact(S);
+  if (S.hist) S.hist.push([p.x, p.y, p.face, p.frame]);
   if (hazards(S)) return;
 
   // goal
@@ -683,7 +745,7 @@ function runScript(def, script, maxT = 25, keepDead, opts) {
   return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
 }
 
-const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels };
+const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels, swapSolid };
 
 export const Engine = API;
 export default API;
