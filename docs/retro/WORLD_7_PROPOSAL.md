@@ -48,7 +48,7 @@ Contrast, next to the lowest and highest of Worlds 1 to 6:
 
 ## How it gets built
 
-- Half a world per round: 7-1 to 7-5 (Door 13), then 7-6 to 7-11 (Door 14 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 7-1 to 7-5 finished Door 13 (FOLLOW ME, TAKE YOUR TIME, GET OVER IT, STEP ON IT, ECHO CHAMBER).
+- Half a world per round: 7-1 to 7-5 (Door 13), then 7-6 to 7-11 (Door 14 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 7-1 to 7-5 finished Door 13 (FOLLOW ME, TAKE YOUR TIME, GET OVER IT, STEP ON IT, ECHO CHAMBER). 7-6 to 7-11 finished Door 14 and the Hell Gate (LEAP OF FAITH, HARD TO GET, THINK TWICE, PLAY CATCH, HEADS UP, ECHO GATE). All 11 are built; the launch is the next round.
 - Its stages go after Mirage's (positions 67 to 77), so existing saves keep their positions.
 - LDtk: enum `Echo`, ground IntGrid value 7, its own auto-tile rule group and tileset row (y 224), levels `W7_1` … at worldX 9800.
 - Launch (map tab, 231 shards for the secret stage, site counts and a world card) is its own round after 7-11.
