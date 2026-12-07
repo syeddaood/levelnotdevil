@@ -1,4 +1,4 @@
-# All 67 stages
+# All 78 stages
 
 Generated from the stage data. Every stage: the recorded solution wins, every recorded careless run dies, idle traps are pixel-identical to plain ground. Open `design/retro/prototype.html` and press E to see any stage with its traps shown.
 
@@ -104,7 +104,7 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **6-10 NO RUSH** | DOOR 12 · THE HEAT | stop and smell the cactus. | flame jets (2): Two honest flame jets on opposite beats: when one goes out, the other is burning.<br>rising lava: Stand still anywhere past the start and the lava comes up. Wait between the jets by hopping in place. |
 | **6-11 NOON GATE** | HELL GATE | it only gets hotter from here. | rising lava: Lava rises from the start. Keep climbing.<br>hidden block: The cliff is too high, and the step up is invisible: jump under it and your head finds a block.<br>collapsing floor: The sand melts from the near end as you reach it. Jump the melting edge and outrun it.<br>flame jet: Honest flame jet on the high ground. Wait for it (the lava stops just below you).<br>fake door: The first door up here bites. The real one is just past it. |
 
-## World 7 · Echo (hidden until launch)
+## World 7 · Echo
 
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|

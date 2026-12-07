@@ -72,10 +72,21 @@
     "fx": "dust"
    },
    {
+    "id": "echo",
+    "name": "Echo",
+    "levels": "68-78",
+    "doors": [
+     "THE ECHO (7-1..7-5)",
+     "THE SHIFT (7-6..7-10)"
+    ],
+    "hellGate": "7-11 ECHO GATE (1.8 screens wide)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 198 shards",
+    "note": "secret, reversed gravity, unlocks at 231 shards",
     "fx": "void"
    }
   ]
