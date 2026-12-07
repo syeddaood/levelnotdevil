@@ -41,7 +41,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Falling ceiling / slab | Mover `Disguise`=Ceiling | 2-6, 2-7, 2-11, 4-11 |
 | Pop-up spikes (floor/ceiling/wall) | Popup | 1-1, 2-1 … 2-5, 3-x, 4-6, 4-8 |
 | Spike wave | Popups with stepped `Delay` | 2-4 |
-| Runaway / climbing / homesick door | Door `Path` | 1-6, 1-7, 1-9, 1-11 |
+| Runaway / climbing / homesick door | Door `Path` | 1-6, 1-7, 1-9, 1-11, 7-3 |
 | Door comes to you | Door `Path`, When=Stop | 1-10 |
 | Fake door | FakeDoor | 1-8, 6-1, 6-4, 6-5, 6-11 |
 | Hidden block | HiddenBlock | 1-2, 6-1, 6-2, 6-11 |
@@ -63,7 +63,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
-| Shadow (keep moving, never turn back) | Shadow | 7-1 |
+| Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3 |
 | Swap blocks (count your jumps) | SwapBlock | not in a stage yet |
 | Spike wall (no time to think) | SpikeWall | 7-2 |
 | Runaway shard (it hops onto the trap) | Shard `Hops` | not in a stage yet |
