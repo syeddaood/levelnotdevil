@@ -5,7 +5,7 @@ export const meta = {
   state: 'map',           // 'map' | 'play' | 'door_close' | 'next' | 'impact' | 'dead_float' | 'reassemble' | 'vanish'
   impactT: 0,             // frames into the brief freeze-and-flash on death, before the shatter (rule A6)
   deathCause: null,       // {x,y,w,h}|{x,y,r}|null — what to flash during 'impact' (see effects.js die())
-  levelIndex: 0,          // 0–66 (44 = secret level, 45–55 = world 5, 56–66 = world 6)
+  levelIndex: 0,          // 0–77 (44 = secret level, 45–55 = world 5, 56–66 = world 6, 67–77 = world 7)
   vanishT: 0,
   floatT: 0,
   playT: 0,               // frames since stage entered play
