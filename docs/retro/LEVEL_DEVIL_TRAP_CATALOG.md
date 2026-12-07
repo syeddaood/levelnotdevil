@@ -32,7 +32,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 ## Level Devil traps → how they're built
 | Trap | Build | Used in |
 |---|---|---|
-| Fake floor | Mover `Fall` | 1-1, 1-6, 1-7, 1-8, 1-9, 2-11, 6-3, Hell Gates |
+| Fake floor | Mover `Fall` | 1-1, 1-6, 1-7, 1-8, 1-9, 2-11, 6-3, 7-7, Hell Gates |
 | Floor slides away | Mover `MoveX` | 1-2, 1-11 |
 | Rising floor into spikes | Mover `MoveY` − | 1-3, 2-10, 1-11 |
 | Rising step | Mover `MoveY` − small | 1-4, 1-11 |
@@ -66,7 +66,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5 |
 | Swap blocks (count your jumps) | SwapBlock | 7-6 |
 | Spike wall (no time to think) | SpikeWall | 7-2, 7-4, 7-5 |
-| Runaway shard (it hops onto the trap) | Shard `Hops` | not in a stage yet |
+| Runaway shard (it hops onto the trap) | Shard `Hops` | 7-7 |
 
 ## Placement rules (what makes a trap "make sense")
 1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.
