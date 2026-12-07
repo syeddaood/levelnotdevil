@@ -53,7 +53,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 ## Our extras
 | Trap | Build | Used in |
 |---|---|---|
-| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11 |
+| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11, 7-2 |
 | Retracting spike field | Popup `Reverse` | 2-5 |
 | Shard bait | Shard + `After` | 2-8 |
 | Rising lava | Lava | 2-11, 6-7, 6-9, 6-10, 6-11 |
@@ -65,7 +65,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
 | Shadow (keep moving, never turn back) | Shadow | 7-1 |
 | Swap blocks (count your jumps) | SwapBlock | not in a stage yet |
-| Spike wall (no time to think) | SpikeWall | not in a stage yet |
+| Spike wall (no time to think) | SpikeWall | 7-2 |
 | Runaway shard (it hops onto the trap) | Shard `Hops` | not in a stage yet |
 
 ## Placement rules (what makes a trap "make sense")

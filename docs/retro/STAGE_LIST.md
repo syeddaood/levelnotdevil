@@ -109,3 +109,4 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
 | **7-1 FOLLOW ME** | DOOR 13 · THE ECHO | keep moving. it is only you. | shadow: Pass the middle of the room and a copy of you wakes up a second behind you and walks your steps. Stop to line up a jump, turn back, or hop in place, and it walks into you. |
+| **7-2 TAKE YOUR TIME** | DOOR 13 · THE ECHO | no rush. none at all. | spike wall: Take one step and a wall of spikes comes in from the left, nearly as fast as you run. Stop for a moment and it reaches you.<br>flame jet (visible): A jet on a beat that looks like you should wait for it. It is low enough to jump over while it burns. |
