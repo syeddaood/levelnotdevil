@@ -103,3 +103,9 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **6-9 MELTDOWN** | DOOR 12 · THE HEAT | the bridge is perfectly safe. | collapsing floor: The bridge melts from the near end as you reach it. Jump over the melting edge and outrun it.<br>rising lava: Once the bridge is going, the lava comes up. No waiting for a second bridge. |
 | **6-10 NO RUSH** | DOOR 12 · THE HEAT | stop and smell the cactus. | flame jets (2): Two honest flame jets on opposite beats: when one goes out, the other is burning.<br>rising lava: Stand still anywhere past the start and the lava comes up. Wait between the jets by hopping in place. |
 | **6-11 NOON GATE** | HELL GATE | it only gets hotter from here. | rising lava: Lava rises from the start. Keep climbing.<br>hidden block: The cliff is too high, and the step up is invisible: jump under it and your head finds a block.<br>collapsing floor: The sand melts from the near end as you reach it. Jump the melting edge and outrun it.<br>flame jet: Honest flame jet on the high ground. Wait for it (the lava stops just below you).<br>fake door: The first door up here bites. The real one is just past it. |
+
+## World 7 · Echo (hidden until launch)
+
+| Stage | Door | Hint | Traps (pattern) |
+|---|---|---|---|
+| **7-1 FOLLOW ME** | DOOR 13 · THE ECHO | keep moving. it is only you. | shadow: Pass the middle of the room and a copy of you wakes up a second behind you and walks your steps. Stop to line up a jump, turn back, or hop in place, and it walks into you. |
