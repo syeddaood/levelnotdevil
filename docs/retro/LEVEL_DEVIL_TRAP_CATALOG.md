@@ -63,9 +63,9 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
-| Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3 |
+| Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5 |
 | Swap blocks (count your jumps) | SwapBlock | not in a stage yet |
-| Spike wall (no time to think) | SpikeWall | 7-2, 7-4 |
+| Spike wall (no time to think) | SpikeWall | 7-2, 7-4, 7-5 |
 | Runaway shard (it hops onto the trap) | Shard `Hops` | not in a stage yet |
 
 ## Placement rules (what makes a trap "make sense")
