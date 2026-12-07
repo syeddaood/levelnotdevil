@@ -349,9 +349,12 @@ function trapBoxes(d, t) {
   return [];
 }
 const inBox = (b, c, r) => c >= b[0] && c < b[0] + b[2] && r >= b[1] && r < b[1] + b[3];
+const LINE_KINDS = { lava: 1, wall: 1, shadow: 1, gclock: 1 };   // shown as a whole row or column, not a body you click
+/** The topmost trap or shard whose own body covers the cell, if any. */
+const trapAtCell = (d, c, r) => d.traps.slice().reverse().find(t => !LINE_KINDS[t.kind] && trapBoxes(d, t).some(b => inBox(b, c, r)));
 
 function trapLabel(t) {
-  const m = { fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: 'SHARD', shadow: 'SHADOW WAKES', wall: 'WALL STOPS' };
+  const m = { fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: t.hops ? 'RUNAWAY SHARD' : 'SHARD', shadow: 'SHADOW WAKES', wall: 'WALL STOPS' };
   if (t.kind === 'swap') return t.set === 'b' ? 'SWAP B' : 'SWAP A';
   if (t.kind === 'mover') return t.fall ? 'FALL' : t.look === 'ceiling' ? 'CRUSH' : t.thenFall ? 'LIFT' : 'SLIDE';
   if (t.kind === 'popup') return t.style === 'flame' ? (t.burst ? 'FIRE' : 'JET') : t.reverse ? 'SHY' : 'POP';
@@ -602,7 +605,7 @@ function refreshPanel() {
     if (t.kind !== 'lava') kids.push(numField('DELAY (s)', t, 'trig.delay', 0, 10, 0.1));
   }
   for (const [label, path, lo, hi, step] of trapFields(t)) kids.push(numField(label, t, path, lo, hi, step));
-  kids.push(h('button', { type: 'button', class: 'bld-btn bld-danger', on: { click: () => deleteTrap(t.id) } }, 'DELETE TRAP'));
+  kids.push(h('button', { type: 'button', class: 'bld-btn bld-danger bld-delete', on: { click: () => deleteTrap(t.id) } }, t.kind === 'shard' ? 'DELETE SHARD' : 'DELETE TRAP'));
   el.panel.replaceChildren(...kids);
 }
 function numField(label, t, path, lo, hi, step) {
@@ -766,6 +769,11 @@ function place(tool, box) {
     const hit = d.traps.slice().reverse().find(t => trapBoxes(d, t).some(b => inBox(b, c, r)));
     B.sel = hit ? hit.id : null; refreshPanel(); return;
   }
+  // a plain click on a trap or shard that is already there opens it (settings, DELETE) instead of stacking a new one on it
+  if (!B.pending && box.w === 1 && box.h === 1 && !['start', 'door', 'flag'].includes(tool)) {
+    const hit = trapAtCell(d, c, r);
+    if (hit) { B.sel = hit.id; refreshPanel(); return; }
+  }
   if (tool === 'start' || tool === 'door') {
     if (solid(d, c, r)) { toast('Pick an empty cell.'); return; }
     snapshot(); if (tool === 'start') d.player = [c, r]; else d.goal = [c, r];
@@ -779,14 +787,14 @@ function place(tool, box) {
     snapshot();
     const shards = d.traps.filter(t => t.kind === 'shard');
     if (shards.length >= 3) d.traps.splice(d.traps.indexOf(shards[0]), 1);
-    d.traps.push({ id: 'shard' + (++d.n), kind: 'shard', at: [c, r] }); changed(); return;
+    const s = { id: 'shard' + (++d.n), kind: 'shard', at: [c, r] }; d.traps.push(s); B.sel = s.id; changed(); refreshPanel(); return;
   }
   if (tool === 'runshard') {
     if (!B.pending || B.pending.mode !== 'runshard') { B.pending = { mode: 'runshard', a: [c, r] }; refreshTray(); return; }
     const a = B.pending.a; B.pending = null; snapshot();
     const shards = d.traps.filter(t => t.kind === 'shard');
     if (shards.length >= 3) d.traps.splice(d.traps.indexOf(shards[0]), 1);
-    d.traps.push({ id: 'shard' + (++d.n), kind: 'shard', at: a, hops: [[c, r]] }); changed(); refreshTray(); return;
+    const s = { id: 'shard' + (++d.n), kind: 'shard', at: a, hops: [[c, r]] }; d.traps.push(s); B.sel = s.id; changed(); refreshTray(); refreshPanel(); return;
   }
   if (tool === 'portal') {
     if (!B.pending || B.pending.mode !== 'portal') { B.pending = { mode: 'portal', a: [c, r] }; refreshTray(); return; }

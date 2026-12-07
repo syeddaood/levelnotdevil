@@ -533,6 +533,8 @@ canvas {
   font-size: 1.8cqh;
 }
 .bld-panel[hidden], .bld-share-panel[hidden], .bld-toast[hidden] { display: none; }
+/* the delete button stays in view when a trap has more settings than fit */
+.bld-panel .bld-delete { position: sticky; bottom: 0; flex: none; box-shadow: 0 1.2cqh 0 var(--b-far, #1F1747); }
 .bld-share-panel { left: 50%; right: auto; transform: translateX(-50%); width: 46cqw; }
 .bld-share-panel p { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; color: var(--b-muted, #aaa); }
 .bld-panel-title { font-size: 2.1cqh; color: var(--b-goal, #ff0); }
