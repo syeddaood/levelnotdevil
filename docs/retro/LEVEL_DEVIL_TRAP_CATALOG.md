@@ -64,9 +64,9 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
 | Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5 |
-| Swap blocks (count your jumps) | SwapBlock | 7-6, 7-8 |
+| Swap blocks (count your jumps) | SwapBlock | 7-6, 7-8, 7-9 |
 | Spike wall (no time to think) | SpikeWall | 7-2, 7-4, 7-5 |
-| Runaway shard (it hops onto the trap) | Shard `Hops` | 7-7 |
+| Runaway shard (it hops onto the trap) | Shard `Hops` | 7-7, 7-9 |
 
 ## Placement rules (what makes a trap "make sense")
 1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.

@@ -116,3 +116,4 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **7-6 LEAP OF FAITH** | DOOR 14 · THE SHIFT | the floor listens when you jump. | swap blocks: Every jump swaps which blocks are solid. The solid stone by the edge is gone the moment you jump for it. |
 | **7-7 HARD TO GET** | DOOR 14 · THE SHIFT | it wants to be caught. just not there. | runaway shard: Walk up to it and it hops ahead, right over a patch of floor that drops when you land on it.<br>dropping floor: The floor under the shard drops when you land. Catch it in the air and land past it. |
 | **7-8 THINK TWICE** | DOOR 14 · THE SHIFT | one for luck. | swap blocks: One solid stone and no dashed one. Jump for it and it is gone; hop once first, and the leap brings it back. |
+| **7-9 PLAY CATCH** | DOOR 14 · THE SHIFT | it goes where you cannot. | runaway shard + swap blocks: It hops onto the solid stone, the one that is gone the moment you jump for it. Take it in the air. |
