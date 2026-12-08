@@ -4,7 +4,7 @@ All 78 stages (Worlds 1–7 plus the secret "?") are designed in **LDtk** and ru
 
 | File | What it is |
 |---|---|
-| `impossible-levels.ldtk` | The LDtk project. One column of levels per world. Ground is an auto-tiled IntGrid (value 1–7 = Dusk/Ember/Toxic/Frost/Dawn/Mirage/Echo tiles). Every trap is an entity with fields. |
+| `impossible-levels.ldtk` | The LDtk project. One column of levels per world. Ground is an auto-tiled IntGrid (value 1–8 = Dusk/Ember/Toxic/Frost/Dawn/Mirage/Echo/Storm tiles). Every trap is an entity with fields. |
 | `tileset-retro.png` | The 16px tileset LDtk uses (ground auto-tiles per world, plus editor icons for traps). |
 | `prototype.html` | Standalone reference build of all stages. Open it in a browser: E = show traps, R = restart, `?camo=1` = camouflage check. |
 | `../../js/retro/levels.js` | Generated from the LDtk file. **Don't hand-edit.** |
