@@ -48,7 +48,7 @@ Contrast, next to the lowest and highest of Worlds 1 to 7:
 
 ## How it gets built
 
-- Half a world per round: 8-1 to 8-5 (Door 15), then 8-6 to 8-11 (Door 16 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged.
+- Half a world per round: 8-1 to 8-5 (Door 15), then 8-6 to 8-11 (Door 16 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 8-1 to 8-5 finished Door 15 (WET FLOOR, SLIP UP, U-TURN, WAIT HERE, HOP TO IT).
 - Its stages go after Echo's (positions 78 to 88), so existing saves keep their positions.
 - LDtk: enum `Storm`, ground IntGrid value 8, its own auto-tile rule group and tileset row (y 240), levels `W8_1` … at worldX 11200.
 - Launch (map tab, 264 shards for the secret stage, site counts and a world card) is its own round after 8-11.
