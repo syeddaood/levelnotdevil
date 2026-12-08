@@ -125,3 +125,4 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|
 | **8-1 WET FLOOR** | DOOR 15 · THE SLICK | mind the puddle. what puddle. | flame jet (visible): Honest flame jet from the ceiling, on a steady beat. Wait for it to go out.<br>rule zone (ice): The floor in front of the jet is wet: stop where you always stop and you slide into the flame. Let go early. If the jet is out, you slide on into the pit behind it. |
+| **8-2 SLIP UP** | DOOR 15 · THE SLICK | catch your breath on the island. | rule zone (ice): The island is wet: land, stop to line up the next jump, and you slide off the far edge into the spikes. Hold back as you land, or jump straight on. |

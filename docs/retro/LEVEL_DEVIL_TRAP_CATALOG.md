@@ -60,7 +60,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Free-fall elevator | Mover `ThenFall` | 2-11 |
 | Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11 |
 | Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11, 6-3, 6-5 |
-| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1 |
+| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1, 8-2 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
 | Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5, 7-11 |
