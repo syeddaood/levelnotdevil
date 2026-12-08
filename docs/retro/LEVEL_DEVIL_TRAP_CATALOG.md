@@ -38,14 +38,14 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Rising step | Mover `MoveY` − small | 1-4, 1-11 |
 | Collapsing run | Collapse | 1-4, 1-11, 6-6, 6-9, 6-11, 8-5 |
 | Stop and drop | Mover `Fall`, When=Stop | 1-5 |
-| Falling ceiling / slab | Mover `Disguise`=Ceiling | 2-6, 2-7, 2-11, 4-11 |
+| Falling ceiling / slab | Mover `Disguise`=Ceiling (8-9: When=Stop) | 2-6, 2-7, 2-11, 4-11, 8-9 |
 | Pop-up spikes (floor/ceiling/wall) | Popup | 1-1, 2-1 … 2-5, 3-x, 4-6, 4-8 |
 | Spike wave | Popups with stepped `Delay` | 2-4 |
 | Runaway / climbing / homesick door | Door `Path` | 1-6, 1-7, 1-9, 1-11, 7-3, 8-3 |
 | Door comes to you | Door `Path`, When=Stop | 1-10, 8-4 |
 | Fake door | FakeDoor | 1-8, 6-1, 6-4, 6-5, 6-11 |
 | Hidden block | HiddenBlock | 1-2, 6-1, 6-2, 6-11, 7-4 |
-| Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8 |
+| Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8, 8-7, 8-11 |
 | Gravity flip, upside-down zones | Rule `Gravity` / `Flip`, GravityClock | 4-6 … 4-11 |
 | Reversed controls | Rule `Mirror` / `MirrorFlip` | 4-1, 4-3, 4-4, 4-11 |
 | Forced jumping | Rule `AutoJump` | 3-5, 4-2 |
@@ -53,14 +53,16 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 ## Our extras
 | Trap | Build | Used in |
 |---|---|---|
-| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11, 7-2, 8-1, 8-5 |
+| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11, 7-2, 8-1, 8-5, 8-9 |
 | Retracting spike field | Popup `Reverse` | 2-5 |
 | Shard bait | Shard + `After` | 2-8 |
 | Rising lava | Lava | 2-11, 6-7, 6-9, 6-10, 6-11 |
 | Free-fall elevator | Mover `ThenFall` | 2-11 |
 | Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11 |
 | Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11, 6-3, 6-5 |
-| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1 … 8-5 |
+| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1 … 8-5, 8-11 |
+| Diving rocket that leads you | Rocket `Dir`=Down `Aim` | 2-6, 2-7, 5-11, 8-6, 8-7, 8-10, 8-11 |
+| Falling sky (the ceiling collapses behind you) | Collapse on the ceiling rows | 8-8, 8-11 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
 | Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5, 7-11 |

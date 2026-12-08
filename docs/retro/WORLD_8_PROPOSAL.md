@@ -11,7 +11,7 @@ Chosen by the improvement loop (the owner decided on 2026-12-05 that new worlds 
 | Door | Idea | Built from |
 |---|---|---|
 | **Door 15 · THE SLICK** (8-1 to 8-5) | Some of the ground is wet and looks exactly like the rest. On it you can't stop where you meant to: let go and you slide about five tiles, and turning round takes a while. Stop early, or brake by holding the other way. | `Rule` `Ice`, with honest flame jets, pits, a runaway door and dropping floors |
-| **Door 16 · THE BOLT** (8-6 to 8-10) | Lightning aims at where you'll be, not where you are. Diving rockets lead you, hail drops and rolls, and the answer is always to change your pace. | `Rocket` `Dir`=Down with `Aim`, `Saw` `Drop`, falling ceilings (`Mover` `Disguise`=Ceiling) |
+| **Door 16 · THE BOLT** (8-6 to 8-10) | Lightning aims at where you'll be, not where you are. Diving rockets lead you, hail drops and rolls, and the answer is always to change your pace. | `Rocket` `Dir`=Down with `Aim`, `Saw` `Drop`, falling ceilings (`Mover` `Disguise`=Ceiling, and `Collapse` on the ceiling rows) |
 | **Hell Gate** (8-11) | Change your pace on ground where you can't. | The above |
 
 ## Palette
@@ -48,7 +48,7 @@ Contrast, next to the lowest and highest of Worlds 1 to 7:
 
 ## How it gets built
 
-- Half a world per round: 8-1 to 8-5 (Door 15), then 8-6 to 8-11 (Door 16 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 8-1 to 8-5 finished Door 15 (WET FLOOR, SLIP UP, U-TURN, WAIT HERE, HOP TO IT).
+- Half a world per round: 8-1 to 8-5 (Door 15), then 8-6 to 8-11 (Door 16 and the Hell Gate), hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. 8-1 to 8-5 finished Door 15 (WET FLOOR, SLIP UP, U-TURN, WAIT HERE, HOP TO IT). 8-6 to 8-11 finished Door 16 and the Hell Gate (STRIKE TWICE, HAILSTONES, ROLLING THUNDER, PACE YOURSELF, STOP AND GO, STORM GATE). All 11 are built; the launch is the next round.
 - Its stages go after Echo's (positions 78 to 88), so existing saves keep their positions.
 - LDtk: enum `Storm`, ground IntGrid value 8, its own auto-tile rule group and tileset row (y 240), levels `W8_1` … at worldX 11200.
 - Launch (map tab, 264 shards for the secret stage, site counts and a world card) is its own round after 8-11.
