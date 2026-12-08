@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://pawive.com/</loc>
     <lastmod>2026-12-07</lastmod>
@@ -11,6 +12,21 @@
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pawive.com/trailer</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <video:video>
+      <video:thumbnail_loc>https://pawive.com/img/gameplay-poster.jpg</video:thumbnail_loc>
+      <video:title>The Impossible Levels — Gameplay Trailer</video:title>
+      <video:description>20 seconds of The Impossible Levels, a free browser troll platformer: floors that drop, doors that bite, rockets, springs, flipped gravity, and a friend falling into a trap made in the stage builder.</video:description>
+      <video:content_loc>https://pawive.com/img/gameplay.mp4</video:content_loc>
+      <video:duration>20</video:duration>
+      <video:publication_date>2026-12-04T00:00:00-06:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
   </url>
   <url>
     <loc>https://pawive.com/about</loc>

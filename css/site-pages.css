@@ -282,6 +282,7 @@ body.site-page {
 }
 
 .home-clip,
+.trailer-clip,
 .home-world-card img,
 .home-builder img {
   display: block;
@@ -401,6 +402,34 @@ body.site-page {
 .faq-item[open] summary::after { content: "\2013"; }
 .faq-item p { margin: 0 0 14px; }
 .faq-back { margin-top: 28px; }
+
+/* Trailer page: the video is the page's main content, right under the heading */
+.trailer-clip { margin: 0 0 20px; }
+.site-main .trailer-play { margin: 4px 0 8px; }
+.trailer-cta {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 2px solid var(--map-acid, #E7F06A);
+  border-radius: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.trailer-cta:hover { background: rgba(231, 240, 106, 0.12); text-decoration: none; }
+.home-clip-link { margin: -12px 0 0; text-align: center; }
+.home-clip-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--map-acid, #63DEF7);
+  text-decoration: none;
+}
+.home-clip-link a:hover { color: var(--map-foam, #D8EDF1); }
 
 /* ── Footer: full sitemap-style, multi-column ───────────── */
 .game-site-footer-wrap {
