@@ -119,3 +119,9 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **7-9 PLAY CATCH** | DOOR 14 · THE SHIFT | it goes where you cannot. | runaway shard + swap blocks: It hops onto the solid stone, the one that is gone the moment you jump for it. Take it in the air. |
 | **7-10 HEADS UP** | DOOR 14 · THE SHIFT | mind your head. it minds you. | swap blocks: The dashed block over the edge turns solid the moment you jump: jump under it and you hit your head and drop into the pit. Jump before it and it is a step. |
 | **7-11 ECHO GATE** | HELL GATE | count your jumps. something else is. | spike wall: Take one step and the spike wall comes in from the left: no time to stand at the edge and count.<br>swap stone: One solid stone and no dashed one, as in THINK TWICE: hop once on the run, then leap.<br>runaway shard: over a floor that drops when you land: take it in the air.<br>shadow: Past the checkpoint your shadow wakes a second behind you: no stopping at the roof to aim.<br>swap roof: jump under it and you hit your head; jump before it and it is a step, as in HEADS UP. |
+
+## World 8 · Storm (hidden until launch)
+
+| Stage | Door | Hint | Traps (pattern) |
+|---|---|---|---|
+| **8-1 WET FLOOR** | DOOR 15 · THE SLICK | mind the puddle. what puddle. | flame jet (visible): Honest flame jet from the ceiling, on a steady beat. Wait for it to go out.<br>rule zone (ice): The floor in front of the jet is wet: stop where you always stop and you slide into the flame. Let go early. If the jet is out, you slide on into the pit behind it. |
