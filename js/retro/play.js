@@ -11,6 +11,7 @@
 // Units: the engine works in 16px art tiles; the game canvas is 24px per tile, so K = 1.5.
 
 import { Engine as E } from './engine.js';
+import { camTarget2, camStart2, camFollow2 } from './camera.js';
 import { RETRO_LEVELS } from './levels.js';
 import { SOLUTIONS } from './solutions.js';
 import { meta, player, world, keys } from '../state.js';
@@ -61,7 +62,7 @@ export function retroLoad() {
   world.fx = wm.fx || null;
   world.ice = false;                    // ice is a rule zone inside the engine now
   world.bounds = { w: base.cols * E.T * K, h: base.rows * E.T * K };
-  world.cameraMode = base.vertical ? 'v' : (base.cols > 40 ? 'h' : null);
+  world.cameraMode = base.vertical ? 'v' : E.twoAxis(base) ? '2d' : (base.cols > 40 ? 'h' : null);
   world.shards = R.S.traps.filter(t => t.kind === 'shard').map(t => ({ taken: false, id: t.id, ref: t }));
   world.portal = null; world.fakePortals = []; world.chunks = []; world.props = [];
   world.trapRuntime = null; world.trapRuntimes = [];
@@ -112,8 +113,9 @@ export function spawnSpriteGeom() {
   const cx = (cell[0] * E.T + E.T / 2) * K, by = (cell[1] + 1) * E.T * K;
   return { x: cx - 8 * SPRITE_CELL, y: by - 16 * SPRITE_CELL, cell: SPRITE_CELL };
 }
-function camTargetX() { const S = R.S; return Math.max(0, Math.min(S.cols * E.T - ART_W, Math.round(S.p.x - ART_W * 0.42))); }
-function camTargetY() { const S = R.S; return Math.max(0, Math.min(S.rows * E.T - ART_H, Math.round(S.p.y - ART_H * 0.55))); }
+// two-axis stages use js/retro/camera.js; everything else keeps the camera it always had
+function camTargetX() { const S = R.S; if (E.twoAxis(S.def)) return camTarget2(S).x; return Math.max(0, Math.min(S.cols * E.T - ART_W, Math.round(S.p.x - ART_W * 0.42))); }
+function camTargetY() { const S = R.S; if (E.twoAxis(S.def)) return camTarget2(S).y; return Math.max(0, Math.min(S.rows * E.T - ART_H, Math.round(S.p.y - ART_H * 0.55))); }
 
 /** Door as a shell "portal" object in game px (what drawDoor / the shutter animation expect). */
 export const DOOR_PX = { w: 30, h: 36 };   // a little bigger than the 24px sprite (fake doors use the same size)
@@ -184,6 +186,7 @@ export function retroUpdate(dt, cb) {
 }
 
 function followCamera(dt) {
+  if (E.twoAxis(R.S.def)) { R.cam2 = camFollow2(R.cam2 || {}, R.S, dt); R.camX = R.cam2.x; R.camY = R.cam2.y; return; }
   R.camX += (camTargetX() - R.camX) * Math.min(1, dt * 8); R.camX = Math.round(R.camX);
   R.camY += (camTargetY() - R.camY) * Math.min(1, dt * 6); R.camY = Math.round(R.camY);
 }
@@ -221,18 +224,21 @@ export function retroTickShowMe(dt) {
     gh.acc -= E.DT;
     if (gh.S.won || gh.S.dead) { gh.endT += E.DT; if (gh.endT > 0.8) { stopShowMe(); return false; } continue; }
     E.step(gh.S, gh.sp.next()); gh.sp.observe();
-    if (gh.S.time > 40) { stopShowMe(); return false; }
+    if (gh.S.time > (E.twoAxis(gh.S.def) ? 90 : 40)) { stopShowMe(); return false; }
   }
   const S = gh.S;
-  R.camX += (Math.max(0, Math.min(S.cols * E.T - ART_W, S.p.x - ART_W * 0.42)) - R.camX) * Math.min(1, dt * 8);
-  R.camY += (Math.max(0, Math.min(S.rows * E.T - ART_H, S.p.y - ART_H * 0.55)) - R.camY) * Math.min(1, dt * 6);
+  if (E.twoAxis(S.def)) { gh.cam = camFollow2(gh.cam || Object.assign(camStart2(S), { fx: R.camX, fy: R.camY }), S, dt); R.camX = gh.cam.x; R.camY = gh.cam.y; }   // the replay glides from where the view was
+  else {
+    R.camX += (Math.max(0, Math.min(S.cols * E.T - ART_W, S.p.x - ART_W * 0.42)) - R.camX) * Math.min(1, dt * 8);
+    R.camY += (Math.max(0, Math.min(S.rows * E.T - ART_H, S.p.y - ART_H * 0.55)) - R.camY) * Math.min(1, dt * 6);
+  }
   world.camera = { x: R.camX * K, y: R.camY * K };
   return true;
 }
 
 export function stopShowMe() {
   R.ghost = null; player.hidden = false; player.locked = false;
-  if (R.S) { R.camX = camTargetX(); R.camY = camTargetY(); syncShell(); }
+  if (R.S) { R.cam2 = null; R.camX = camTargetX(); R.camY = camTargetY(); syncShell(); }
 }
 
 /** For tests: drive the live stage with any input script (see engine scriptPlayer). */

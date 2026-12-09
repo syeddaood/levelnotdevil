@@ -160,6 +160,8 @@ function wallPixels(S, t, out = []) {
 
 function fire(S, t) {
   if (t.state !== 'idle') return;
+  // instant pop-up spikes (new long stages): no wait, no spring moment, fully out this step
+  if (t.kind === 'popup' && t.def.instant && !t.def.trig.delay) { t.state = 'active'; t.rise = 1; onActive(S, t); return; }
   t.state = t.def.trig.delay ? 'wait' : 'spring';
   t.timer = t.def.trig.delay || SPRING;
   if (t.state === 'spring') S.events.push({ type: 'spring', id: t.id });
@@ -691,9 +693,14 @@ function step(S, input) {
     else { S.won = true; S.events.push({ type: 'win' }); }
   }
   // checkpoints
-  for (const cp of (S.def.checkpoints || [])) {
-    const reached = S.def.vertical ? (p.y <= (cp[1] + 1) * T && Math.abs(p.x / T - cp[0]) < 3) : p.x >= cp[0] * T;
-    const newer = !S.checkpoint || (S.def.vertical ? S.checkpoint[1] > cp[1] : S.checkpoint[0] < cp[0]);
+  const both = twoAxis(S.def), cps = S.def.checkpoints || [];
+  const at = S.checkpoint ? cps.findIndex(c => c[0] === S.checkpoint[0] && c[1] === S.checkpoint[1]) : -1;
+  for (const [k, cp] of cps.entries()) {
+    // two-axis stages: you reach a checkpoint by standing at it, and a later one in the list beats an earlier one
+    const reached = both ? (Math.abs((p.x + p.w / 2) / T - (cp[0] + 0.5)) < 1.5 && p.y + p.h > (cp[1] - 3) * T && p.y < (cp[1] + 1) * T)
+      : S.def.vertical ? (p.y <= (cp[1] + 1) * T && Math.abs(p.x / T - cp[0]) < 3) : p.x >= cp[0] * T;
+    const newer = !S.checkpoint || (both ? at < k
+      : S.def.vertical ? S.checkpoint[1] > cp[1] : S.checkpoint[0] < cp[0]);
     if (reached && newer) { S.checkpoint = cp; S.events.push({ type: 'checkpoint' }); }
   }
 }
@@ -733,6 +740,9 @@ function scriptPlayer(S, script) {
 }
 
 // ---- headless run with a step script. Each step: [condition, keys]
+/** A stage bigger than one screen both ways (and not a climb): the camera follows both axes. */
+function twoAxis(def) { return !def.vertical && def.cols > 40 && def.rows > 22; }
+
 function runScript(def, script, maxT = 25, keepDead, opts) {
   const S = build(def, opts);
   const sp = scriptPlayer(S, script);
@@ -745,7 +755,7 @@ function runScript(def, script, maxT = 25, keepDead, opts) {
   return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
 }
 
-const API = { T, PHYS, PW, PH, DT, SPRING, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels, swapSolid };
+const API = { T, PHYS, PW, PH, DT, SPRING, twoAxis, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels, swapSolid };
 
 export const Engine = API;
 export default API;
