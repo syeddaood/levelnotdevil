@@ -19,7 +19,7 @@ import { getTheme } from '../theme.js';
 import { ctx, showMsg, hideMsg } from '../ui.js';
 import { W, H } from '../config.js';
 import { resetPlayer } from '../world.js';
-import { showTitleScreen } from '../titleScreen.js';
+import { showTitleScreen, hideTitleScreen } from '../titleScreen.js';
 
 const T = E.T;
 const ROWS = 22;
@@ -453,6 +453,7 @@ function backToTitle() { closeBuilder(); showTitleScreen(); }
 export function playCustom(def, mode, key) {
   closeBuilder();
   enterFullscreenShell();
+  hideTitleScreen();   // a shared link starts from the title screen: close it, or it keeps the keyboard
   document.getElementById('title-screen')?.setAttribute('hidden', '');
   document.getElementById('wrap')?.classList.remove('on-title', 'on-map');
   meta.custom = {

@@ -170,7 +170,8 @@ export function showTitleScreen() {
   player.animT = 0;
 }
 
-function hideTitleScreen() {
+/** Also used when a single stage starts straight from a link (shared #play= or dev ?stage=). */
+export function hideTitleScreen() {
   open = false;
   if (root) {
     root.hidden = true;
