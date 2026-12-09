@@ -18,7 +18,8 @@ import { tickHints, tickGhostReplay } from './hints.js';
 import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
 import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js';
 import { syncHud } from './ui.js';
-import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink } from './retro/builder.js';
+import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink, playCustom } from './retro/builder.js';
+import { isDevBuild } from './debug.js';
 import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
@@ -268,7 +269,19 @@ function boot() {
   // the end of the intro itself) lands on the title screen.
   // A shared stage link (#play=<code>) goes straight into that stage.
   if (hasSharedLink()) { showTitleScreen(); openSharedLink(); }
+  else if (devStageId()) { showTitleScreen(); openDevStage(devStageId()); }
   else if (hasSeenIntro()) showTitleScreen();
   else startIntro();
+}
+/** Dev only (localhost or ?debug): ?stage=<id> opens one stage directly, e.g. ?stage=DEV-1 or ?stage=8-11. */
+function devStageId() {
+  if (!isDevBuild()) return null;
+  return new URLSearchParams(location.search).get('stage');
+}
+async function openDevStage(id) {
+  const [{ RETRO_DEV_LEVELS }, { RETRO_LEVELS }] = await Promise.all([import('./retro/devLevels.js'), import('./retro/levels.js')]);
+  const def = [...RETRO_DEV_LEVELS, ...RETRO_LEVELS].find(s => s.id === id);
+  if (def) playCustom(JSON.parse(JSON.stringify(def)), 'dev');
+  else console.warn('no stage with id', id);
 }
 boot();
