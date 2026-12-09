@@ -1,4 +1,4 @@
-# All 78 stages
+# All 89 stages
 
 Generated from the stage data. Every stage: the recorded solution wins, every recorded careless run dies, idle traps are pixel-identical to plain ground. Open `design/retro/prototype.html` and press E to see any stage with its traps shown.
 
@@ -120,7 +120,7 @@ Generated from the stage data. Every stage: the recorded solution wins, every re
 | **7-10 LOW BRIDGE** | DOOR 14 · THE SHIFT | mind your head. it minds you. | swap blocks: The dashed block over the edge turns solid the moment you jump: jump under it and you hit your head and drop into the pit. Jump before it and it is a step. |
 | **7-11 ECHO GATE** | HELL GATE | count your jumps. something else is. | spike wall: Take one step and the spike wall comes in from the left: no time to stand at the edge and count.<br>swap stone: One solid stone and no dashed one, as in THINK TWICE: hop once on the run, then leap.<br>runaway shard: over a floor that drops when you land: take it in the air.<br>shadow: Past the checkpoint your shadow wakes a second behind you: no stopping at the roof to aim.<br>swap roof: jump under it and you hit your head; jump before it and it is a step, as in HEADS UP. |
 
-## World 8 · Storm (hidden until launch)
+## World 8 · Storm
 
 | Stage | Door | Hint | Traps (pattern) |
 |---|---|---|---|

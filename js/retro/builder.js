@@ -24,7 +24,7 @@ import { showTitleScreen } from '../titleScreen.js';
 const T = E.T;
 const ROWS = 22;
 const STORE = 'til-builder-v1';
-const WORLDS = [['dusk', 'DUSK'], ['ember', 'EMBER'], ['toxic', 'TOXIC'], ['frost', 'FROST'], ['dawn', 'DAWN'], ['mirage', 'MIRAGE'], ['echo', 'ECHO'], ['void', 'VOID']];
+const WORLDS = [['dusk', 'DUSK'], ['ember', 'EMBER'], ['toxic', 'TOXIC'], ['frost', 'FROST'], ['dawn', 'DAWN'], ['mirage', 'MIRAGE'], ['echo', 'ECHO'], ['storm', 'STORM'], ['void', 'VOID']];
 const WIDTHS = [40, 60, 80];
 const TOP = 46, BOTTOM = 124;                     // toolbar heights, in canvas px (of 540)
 const MAX_STAGES = 30;

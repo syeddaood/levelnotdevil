@@ -83,10 +83,21 @@
     "fx": "dust"
    },
    {
+    "id": "storm",
+    "name": "Storm",
+    "levels": "79-89",
+    "doors": [
+     "THE SLICK (8-1..8-5)",
+     "THE BOLT (8-6..8-10)"
+    ],
+    "hellGate": "8-11 STORM GATE (1.6 screens wide)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 231 shards",
+    "note": "secret, reversed gravity, unlocks at 264 shards",
     "fx": "void"
    }
   ]
