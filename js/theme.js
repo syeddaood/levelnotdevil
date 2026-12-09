@@ -8,7 +8,7 @@ export { FONTS };
 
 export const DEFAULT_WORLD = 'dusk';
 
-/** Full role->hex map for a world id ('dusk'|'ember'|'toxic'|'frost'|'dawn'|'mirage'|'echo'|'void'). */
+/** Full role->hex map for a world id ('dusk'|'ember'|'toxic'|'frost'|'dawn'|'mirage'|'echo'|'storm'|'void'). */
 export function getTheme(worldId) {
   return WORLD_PALETTES[worldId] || WORLD_PALETTES[DEFAULT_WORLD];
 }

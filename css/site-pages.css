@@ -297,10 +297,10 @@ body.site-page {
   box-sizing: content-box;
 }
 
-/* Worlds: one row of seven; a swipeable row on narrow screens */
+/* Worlds: two rows of four; a swipeable row on narrow screens */
 .home-worlds {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .home-world-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
