@@ -78,6 +78,8 @@ The legend lists every letter with the trap kind, its fields (When, Zone, Delay,
 5. **Never up overall.** The door is at most 3 rows above the start.
 6. **A unique shape.** The stage's solid/empty picture, shrunk to 32×16, must overlap less than 80% with every other stage's. The checker names the closest one.
 7. **No blind drops.** When the player leaves the ground on the winning run, the landing must already be on screen. The camera shows about 10 rows below the player (and looks further down once you fall), so keep each drop to about 9 rows or put a ledge on the way down.
+8. **A trap fires where it is.** Its trigger zone sits on the trap, or at most 1 tile from it (a moving block counts its whole path). A trap that fires early shows itself before the player gets there, and then it's no trap at all. Rockets and rolling or dropping balls may fire from up to 6 tiles away along their path, so they have room to travel. Rising lava and spike walls are exempt. Keep ground traps' zones at walking height, so a jump over the trap doesn't set it off.
+9. **Pop-up spikes are instant.** Turn on `Instant` on every pop-up spike. With it, the spikes are fully out on the very step they fire, with no peek first. Flames, shy spikes (`Reverse`) and bursts keep their own timing.
 
 ## 6. Difficulty
 
@@ -163,12 +165,12 @@ A 120×44 stage built in the design order.
 
 | Letter | Trap | Fields | The promise it breaks |
 |---|---|---|---|
-| `p` | Popup spikes, up | When=Enter, Zone col 12 | **Chain, part 1.** The flat run past the first pit: spikes rise in front of you, so you jump... |
+| `p` | Popup spikes, up, Instant | When=Enter, Zone on the spikes | **Chain, part 1.** The flat run past the first pit: walk on and the spikes come up under you, so you jump them... |
 | `c` | Collapse bridge | Rate 8, When=Enter, Zone col 22 | **Chain, part 2.** ...and land on a bridge that crumbles under you. Stop and you fall into the pit. |
 | `F` | Falling floor (`Mover` `Fall`) | When=Land, Delay 0.3 | **Broken promise.** The widest, flattest step on the clifftop is the one that drops 0.3 s after you land. |
 | `h` | Hidden block (`HiddenBlock`) | When=Bump | The obvious full jump over the last pit bonks your head and drops you into it. |
 | `o` | Dropping spike ball (`Saw` `Drop`) | When=Enter, Zone col 109 | Falls into the shaft as you land on a ledge and rolls at you. |
-| `r` | Rocket, left | Speed 10, When=Enter, Zone col 104 | Fires along the ledge you are about to land on. |
+| `r` | Rocket, left | Speed 10, When=Enter, Zone col 111 | Fires along the ledge as you land on it. |
 | `f` | Two flame jets | Up 0.8/1.0, down 0.6/0.9, phase 0.5 | Two beats in the low tunnel. You can't jump in there, only wait. |
 | (lava) | Rising lava | Row 44 → 41, speed 1.5, When=Enter, Zone col 96 | The cave floor floods behind you. No standing still. |
 | `X` | Fake door | When=Touch | **False path.** A door at the end of the obvious floor. It bites. |
@@ -212,7 +214,8 @@ Key every jump on `x>=` or `x<=`.
    - `Spike` on every `^` / `v`, with `Dir`.
    - `Shard` on every `S`.
 4. **Each trap letter** becomes its entity, covering the letter's tiles, with the fields from the legend.
-   - For When=Enter / Jump / Stop, add a `Zone` entity over the trigger area and point the trap's `Zone` field at it.
+   - For When=Enter / Jump / Stop, add a `Zone` entity over the trigger area and point the trap's `Zone` field at it. The zone goes on the trap (rule 8).
+   - Pop-up spikes: tick `Instant` (rule 9).
    - `After` points at another trap. `Delay` is in seconds.
 5. Run `npm run retro-levels`:
    - story stages go to `js/retro/levels.js`;
@@ -245,7 +248,7 @@ The sample stage built by this guide. Open it at `http://localhost:5055/?stage=D
 16 ###############........####.......#################################...##############...................................#
 17 ###############........####.......#################################...##############...................h...............#
 18 ###############........####.......#################################...##############...................................#
-19 ###############^^^^^^^^####^^^^^^^#################################^^^##############....nnn............................#
+19 ###############^^^^^^^^####^^^^^^^#################################^^^##############.....nnn...........................#
 20 ####################################################################################.########..........................#
 21 ####################################################################################.########..........................#
 22 ####################################################################################...................................#
@@ -278,16 +281,16 @@ The sample stage built by this guide. Open it at `http://localhost:5055/?stage=D
 | `c` | Collapse bridge | ...onto a bridge that crumbles from behind you. **(chain)** |
 | `F` | Falling floor, When=Land, Delay 0.3 | **Broken promise:** the widest step drops. Land and leave. |
 | `f` `f` | Flame jets, up and down, two beats | The low tunnel: wait for one, then the other. |
-| `n` (col 73) | Popup spikes, When=Jump over the pit | The landing after the pit. Land short and hop again... |
-| `r` (col 83) | Rocket, left | ...over the rocket coming the other way. |
-| `n` (L1) | Popup spikes as you land in the shaft | No standing on the first ledge. |
-| `h` | Dropping spike ball | Lands on the second ledge and rolls at you. |
+| `n` (col 73) | Instant popup spikes, zone on the spikes | The landing after the pit. Walk on and they come up under you, so land short and hop again... |
+| `r` (col 83) | Rocket, left, fires as you drop into the dip at col 77 | ...into the dip. The rocket flies over the dip, so climb out too early and it hits you. |
+| `n` (L1) | Instant popup spikes on the first shaft ledge | Walk along the ledge and they come up under you. Jump on from the edge. |
+| `h` | Dropping spike ball, fires when you walk under it | Walk along the second ledge and it drops on you. Jump across it. |
 | `r` (col 118) | Rocket, left, speed 12 | Fires when you grab the shard at the end of the third ledge. Jump it off the edge. |
 | `w` (col 98–104) | Half saw on the fourth ledge | Visible; time the drop. |
 | (lava) | Rising lava, row 44 → 39 | Starts as you leave the checkpoint. The low island floods. |
 | `w` (col 66) | Saw going up and down between islands | Visible; wait for it to go low. |
-| `r` (col 44) | Rocket, right, speed 12 | Fires as you cross the third island. The jump to the next island has to clear it. |
-| `n` (col 47) | Popup spike, rises when you take the third shard | The edge you would jump from. Jump early. |
+| `r` (col 44) | Rocket, right, speed 12, fires when you take the third shard | **Greed.** It flies over a standing player, so leave a beat and jump over it, not into it. |
+| `n` (col 47) | Instant popup spike on the island's edge | The edge you would jump from. Step on it and it's out. Jump from before it. |
 | `T` | Ceiling slab, When=Jump | **Late twist:** the wide step before the door is built like the falling floor at the start, so you hop across it. This time the floor holds and the ceiling drops if you jump. Walk across. |
 | `n` (col 5) | Popup spikes in front of the door | The spot right before the door. |
 
@@ -296,6 +299,6 @@ The sample stage built by this guide. Open it at `http://localhost:5055/?stage=D
 | Size and route | 120×44; route about 312 tiles |
 | Traps | 17, of 7 kinds |
 | Checkpoint | at 62% |
-| Jump windows | 1.35 to 2.9 tiles |
+| Jump windows | 1.2 to 2.9 tiles |
 | Winning run | wins in about 25 s with all 3 shards |
-| Careless runs | 9 die, at 4% to 97% of the route |
+| Careless runs | 13 die, at 4% to 97% of the route |

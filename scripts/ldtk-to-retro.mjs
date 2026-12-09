@@ -57,6 +57,7 @@ export function convert(project) {
           if (val(e, 'PeriodOn')) { t.period = [val(e, 'PeriodOn'), val(e, 'PeriodOff')]; t.phase = val(e, 'Phase') || 0; }
           if (val(e, 'Burst')) t.burst = val(e, 'Burst');
           if (val(e, 'Reverse')) { t.reverse = true; if (val(e, 'Back')) t.back = val(e, 'Back'); }
+          if (val(e, 'Instant')) t.instant = true;   // no spring moment: out the instant it fires
           push(t); break;
         }
         case 'HiddenBlock': push({ id: name, kind: 'hblock', rect: rect(e), trig: { when: 'bump' } }); break;

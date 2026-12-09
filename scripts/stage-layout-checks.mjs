@@ -15,6 +15,7 @@ export const RULES = {
   maxClimb: 3,                                      // the door may be at most this many rows above the start
   maxSimilar: 0.8,                                  // silhouette overlap with any other stage
   minTraps: 8, minKinds: 4, perSection: 2, section: 40,
+  triggerNear: 1, triggerShot: 6,                   // a trap's trigger zone sits within this many tiles of it (rockets and rolling/dropping balls: along their path)
   checkpointAfter: 80, checkpointAt: [0.35, 0.75],  // route length (tiles) that needs a checkpoint, and where on the route
   naiveMax: 0.5, naivePlaces: 3, naiveApart: 6,     // careless runs: die within half the route, in 3+ places 6+ tiles apart
   maxT: 90
@@ -136,6 +137,20 @@ export function layoutProblems(def, sol, others) {
   if (kinds.size < R.minKinds) P.push(`${kinds.size} trap kinds (${[...kinds].join(', ')}; need ${R.minKinds}+): mix in other kinds`);
   sol.solution.forEach((st, i) => { if (st[1].includes('J') && !/^x[<>]=/.test(String(st[0])) && !(i > 0 && sol.solution[i - 1][1].includes('J')))
     P.push(`the jump at step ${i} waits for "${st[0]}": key every jump on x>= or x<= so its take-off window can be measured`); });
+
+  // the trap fires where it is: its trigger zone sits on, or right next to, the trap
+  for (const t of traps) {
+    const z = t.trig && t.trig.zone; if (!z || t.kind === 'lava' || t.kind === 'wall') continue;   // lava and spike walls fill the stage
+    let b = t.rect || (t.at && [t.at[0], t.at[1], 1, 1]); if (!b) continue;
+    if (t.move) { const [mx, my] = t.move; b = [Math.min(b[0], b[0] + mx), Math.min(b[1], b[1] + my), b[2] + Math.abs(mx), b[3] + Math.abs(my)]; }   // a moving block is a trap along its whole path
+    const gx = Math.max(0, b[0] - (z[0] + z[2]), z[0] - (b[0] + b[2])), gy = Math.max(0, b[1] - (z[1] + z[3]), z[1] - (b[1] + b[3]));
+    const shot = t.kind === 'rocket' || t.kind === 'saw', vertical = t.kind === 'rocket' && (t.dir === 'up' || t.dir === 'down');
+    const gap = shot ? (vertical ? gy : gx) : Math.max(gx, gy), max = shot ? R.triggerShot : R.triggerNear;
+    if (gap > max) P.push(`${t.id} (${t.kind}) fires from a trigger ${gap} tiles away (max ${max}): move its zone onto the trap, so it fires when the player reaches it, not before`);
+  }
+  // pop-up spikes come out the instant they fire (no spring moment)
+  for (const t of traps) if (t.kind === 'popup' && !t.instant && !t.period && !t.reverse && !t.burst && t.style !== 'flame')
+    P.push(`${t.id} (pop-up spikes) has a spring moment: turn on Instant so the spikes are out the moment they fire`);
 
   const win = playThrough(def, sol.solution);
   if (!win.won) { P.push('the winning run does not win within ' + R.maxT + ' s'); return { problems: P, summary: '' }; }

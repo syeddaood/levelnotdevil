@@ -160,6 +160,8 @@ function wallPixels(S, t, out = []) {
 
 function fire(S, t) {
   if (t.state !== 'idle') return;
+  // instant pop-up spikes (new long stages): no wait, no spring moment, fully out this step
+  if (t.kind === 'popup' && t.def.instant && !t.def.trig.delay) { t.state = 'active'; t.rise = 1; onActive(S, t); return; }
   t.state = t.def.trig.delay ? 'wait' : 'spring';
   t.timer = t.def.trig.delay || SPRING;
   if (t.state === 'spring') S.events.push({ type: 'spring', id: t.id });

@@ -50,5 +50,16 @@ for (const [d, sol] of ALL) {
   if (problems.length) fails++;
   console.log(d.id.padEnd(5), problems.length ? 'FAIL ' + problems.join('\n       ') : `ok  (${r.time}s, ${sol.naive.length} careless runs die, jump windows ${windows.join('/') || '-'})${layout}`);
 }
+// instant pop-up spikes: out on the very step you walk into them (normal ones wait a spring moment)
+if (!only) {
+  const popAt = instant => { const d = { id: 'T-IP', cols: 40, rows: 22, vertical: false, solids: [[0, 15, 39, 21], [0, 0, 0, 14], [39, 0, 39, 14]], holes: [], spikes: [], checkpoints: [], player: [2, 14], goal: [36, 14],
+    traps: [{ id: 'p', kind: 'popup', rect: [6, 14, 2, 1], dir: 'up', instant, trig: { when: 'enter', zone: [6, 14, 2, 1] } }] };
+    const S = E.build(d); for (let k = 0; k < 600 && !S.traps[0].state.match(/active|spring/); k++) E.step(S, { r: true });
+    return { state: S.traps[0].state, rise: E.popupRise(S.traps[0]) }; };
+  const a = popAt(true), b = popAt(false);
+  const ok = a.state === 'active' && a.rise === 1 && b.state === 'spring';
+  if (!ok) fails++;
+  console.log('instant pop-up', ok ? 'ok  (fully out the step it fires; a normal one springs first)' : `FAIL instant ${JSON.stringify(a)}, normal ${JSON.stringify(b)}`);
+}
 console.log(fails ? `\n${fails} stage(s) failed` : '\nall stages pass');
 process.exit(fails ? 1 : 0);
