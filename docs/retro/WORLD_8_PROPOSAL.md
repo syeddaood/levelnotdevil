@@ -52,3 +52,23 @@ Contrast, next to the lowest and highest of Worlds 1 to 7:
 - Its stages go after Echo's (positions 78 to 88), so existing saves keep their positions.
 - LDtk: enum `Storm`, ground IntGrid value 8, its own auto-tile rule group and tileset row (y 240), levels `W8_1` … at worldX 11200.
 - Launch (map tab, 264 shards for the secret stage, site counts and a world card) is its own round after 8-11. Launched on 2026-12-09.
+
+## Rebuilt as long stages (2026-12-09)
+
+The owner found the first World 8 too easy and samey: eleven one-screen boxes. All eleven were rebuilt the same day as long multi-screen stages that follow [STAGE_DESIGN.md](../../STAGE_DESIGN.md) and pass its layout checks (none of them is in `scripts/layout-exempt.json` any more). Ids, titles, doors and positions stay the same, so saves, shards and story order carry over. Each door's idea is still the heart of its stages. Pop-up spikes, falling floors, crumbling bridges, hidden blocks, fake doors, saws, rockets and rising lava fill in around it, so no single rule gets you through.
+
+| Stage | Route shape | Size | Traps (kinds) | Winning run | Careless runs | Narrowest jump |
+|---|---|---|---|---|---|---|
+| 8-1 WET FLOOR | The descent: cliffs and wet landings from the top-left down to the bottom-right | 112×36 | 12 (5) | 15.0 s | 9 | 1.90 |
+| 8-2 SLIP UP | Island hops over a void, wet islands, the door up a hidden step | 110×30 | 12 (7) | 17.9 s | 11 | 1.20 |
+| 8-3 U-TURN | Switchback: the door flies back over your head and down, and you follow it | 104×40 | 18 (8) | 25.5 s | 11 | 1.45 |
+| 8-4 WAIT HERE | Cave mouth: down a hillside, into the cave, back under the entrance as lava rises | 110×44 | 14 (8) | 20.5 s | 10 | 1.45 |
+| 8-5 HOP TO IT | Pillar field: wet pillar tops, let go in the air to land still | 120×32 | 18 (6) | 16.8 s | 9 | 1.25 |
+| 8-6 STRIKE TWICE | Overhang run: aimed bolts out of a jagged ceiling, five times in new terrain | 142×30 | 19 (4) | 18.2 s | 13 | 1.45 |
+| 8-7 HAILSTONES | Canyon: hail rolls down the stairs, jumping it calls the lightning | 125×36 | 11 (6) | 18.6 s | 11 | 1.30 |
+| 8-8 ROLLING THUNDER | Tunnel then pit: the ceiling falls behind you, then toward you | 128×38 | 17 (4) | 21.8 s | 9 | 1.55 |
+| 8-9 PACE YOURSELF | Zig-zag down a tall cave: ceilings drop on anyone waiting for the flames | 64×47 | 15 (5) | 22.6 s | 11 | 2.30 |
+| 8-10 STOP AND GO | Spiral down: rows of aimed bolts, stop and go each time one peeks | 100×46 | 19 (7) | 27.4 s | 18 | 1.85 |
+| 8-11 STORM GATE | Canyon, overhang and a false floor: hail, bolts and falling ceilings on wet ground | 142×40 | 19 (7) | 19.6 s | 15 | 1.05 |
+
+Every stage hides its door at the start and has a checkpoint between 43% and 71% of the route. Its hidden traps are pixel-identical to plain ground before they fire. The trap-by-trap patterns are in [STAGE_LIST.md](STAGE_LIST.md).
