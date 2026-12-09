@@ -4,7 +4,7 @@
 // layoutProblems(def, sol, others) returns { problems: [messages], summary: 'one line' }.
 // Every message says what is wrong and what to change.
 import { Engine as E } from '../js/retro/engine.js';
-import { camTarget2, camFollow2, VIEW_W, VIEW_H } from '../js/retro/camera.js';
+import { camTarget2, camStart2, camFollow2, VIEW_W, VIEW_H } from '../js/retro/camera.js';
 
 const T = E.T;
 export const RULES = {
@@ -50,7 +50,7 @@ const overlap = (a, b) => { let both = 0, any = 0; for (let i = 0; i < a.length;
 function playThrough(def, script, from) {
   const d = cp(def); if (from) d._spawn = from;
   const S = E.build(d), sp = E.scriptPlayer(S, script);
-  const cam = camTarget2(S), trail = [], airs = [], checkpoints = [];
+  const cam = camStart2(S), trail = [], airs = [], checkpoints = [];
   let air = null;
   while (S.time < RULES.maxT && !S.dead && !S.won) {
     const wasGrounded = S.p.grounded;

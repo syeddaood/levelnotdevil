@@ -11,7 +11,7 @@
 // Units: the engine works in 16px art tiles; the game canvas is 24px per tile, so K = 1.5.
 
 import { Engine as E } from './engine.js';
-import { camTarget2, camFollow2 } from './camera.js';
+import { camTarget2, camStart2, camFollow2 } from './camera.js';
 import { RETRO_LEVELS } from './levels.js';
 import { SOLUTIONS } from './solutions.js';
 import { meta, player, world, keys } from '../state.js';
@@ -186,6 +186,7 @@ export function retroUpdate(dt, cb) {
 }
 
 function followCamera(dt) {
+  if (E.twoAxis(R.S.def)) { R.cam2 = camFollow2(R.cam2 || {}, R.S, dt); R.camX = R.cam2.x; R.camY = R.cam2.y; return; }
   R.camX += (camTargetX() - R.camX) * Math.min(1, dt * 8); R.camX = Math.round(R.camX);
   R.camY += (camTargetY() - R.camY) * Math.min(1, dt * 6); R.camY = Math.round(R.camY);
 }
@@ -226,7 +227,7 @@ export function retroTickShowMe(dt) {
     if (gh.S.time > (E.twoAxis(gh.S.def) ? 90 : 40)) { stopShowMe(); return false; }
   }
   const S = gh.S;
-  if (E.twoAxis(S.def)) { const c = camFollow2({ x: R.camX, y: R.camY }, S, dt); R.camX = c.x; R.camY = c.y; }
+  if (E.twoAxis(S.def)) { gh.cam = camFollow2(gh.cam || Object.assign(camStart2(S), { fx: R.camX, fy: R.camY }), S, dt); R.camX = gh.cam.x; R.camY = gh.cam.y; }   // the replay glides from where the view was
   else {
     R.camX += (Math.max(0, Math.min(S.cols * E.T - ART_W, S.p.x - ART_W * 0.42)) - R.camX) * Math.min(1, dt * 8);
     R.camY += (Math.max(0, Math.min(S.rows * E.T - ART_H, S.p.y - ART_H * 0.55)) - R.camY) * Math.min(1, dt * 6);
@@ -237,7 +238,7 @@ export function retroTickShowMe(dt) {
 
 export function stopShowMe() {
   R.ghost = null; player.hidden = false; player.locked = false;
-  if (R.S) { R.camX = camTargetX(); R.camY = camTargetY(); syncShell(); }
+  if (R.S) { R.cam2 = null; R.camX = camTargetX(); R.camY = camTargetY(); syncShell(); }
 }
 
 /** For tests: drive the live stage with any input script (see engine scriptPlayer). */
