@@ -92,10 +92,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "foundry",
+  "name": "Foundry",
+  "levels": "90-100",
+  "doors": [
+   "THE PISTON (9-1..9-5)",
+   "THE POUR (9-6..9-10)"
+  ],
+  "hellGate": "9-11 FOUNDRY GATE (2.5 screens wide)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 264 shards",
+  "note": "secret, reversed gravity, unlocks at 297 shards",
   "fx": "void"
  }
 ];
