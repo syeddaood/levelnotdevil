@@ -89,5 +89,15 @@ if (!only) {
   if (!ok) fails++;
   console.log('instant pop-up', ok ? 'ok  (fully out the step it fires; a normal one springs first)' : `FAIL instant ${JSON.stringify(a)}, normal ${JSON.stringify(b)}`);
 }
+// respawning at a checkpoint after a door has run away: the door must stay where it ran to (8-3 could not be finished)
+for (const d of RETRO_LEVELS) {
+  if ((only && d.id !== only) || !d.checkpoints?.length || !d.traps.some(t => t.kind === 'doorRun' && t.trig.when !== 'now')) continue;
+  const won = E.runScript(d, SOLUTIONS[d.id].solution, 90).S;
+  if (!won.checkpointDoors?.length) continue;           // the door runs after the checkpoint: a respawn replays it
+  const again = E.build({ ...d, _spawn: won.checkpoint, _doors: won.checkpointDoors });
+  const ok = again.door.x === won.door.x && again.door.y === won.door.y;
+  if (!ok) fails++;
+  console.log(d.id.padEnd(5), ok ? 'ok  (respawn keeps the runaway door where it went)' : 'FAIL the runaway door is back at the start after a checkpoint respawn');
+}
 console.log(fails ? `\n${fails} stage(s) failed` : '\nall stages pass');
 process.exit(fails ? 1 : 0);

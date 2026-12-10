@@ -49,7 +49,7 @@ export function retroLoad() {
   const base = meta.custom ? meta.custom.def : RETRO_LEVELS[meta.levelIndex];
   const cp = meta.checkpoint && meta.checkpoint.cell ? meta.checkpoint.cell : null;
   // deep copy so the engine's runtime fields never leak into the shared level data
-  const def = JSON.parse(JSON.stringify(base)); def._spawn = cp;
+  const def = JSON.parse(JSON.stringify(base)); def._spawn = cp; def._doors = cp ? meta.checkpoint.doors : null;
   const opts = meta.custom ? {} : dailyOpts();
   if (opts.shardsBite) moveShardsOffRoute(def);
   R.def = def; R.S = E.build(def, opts); R.acc = 0; R.ghost = null; R.flash = 0; R.autoplay = null;
@@ -167,7 +167,7 @@ export function retroUpdate(dt, cb) {
         cb.shard && cb.shard();
       }
       if (ev.type === 'checkpoint' && S.checkpoint) {
-        const c = S.checkpoint; meta.checkpoint = { cell: c, x: (c[0] + 0.5) * E.T * K - PW / 2, y: (c[1] + 1) * E.T * K - PH };
+        const c = S.checkpoint; meta.checkpoint = { cell: c, doors: S.checkpointDoors, x: (c[0] + 0.5) * E.T * K - PW / 2, y: (c[1] + 1) * E.T * K - PH };
         cb.msg && cb.msg('CHECKPOINT', 800);
       }
       if (ev.type === 'rule' || ev.type === 'flip') R.flash = 0.15;
