@@ -57,7 +57,9 @@ function palette(th) {
     hi: mix(fill, edge, 0.07), low: mix(fill, shade, 0.5),            // the ground darkens with depth: hi, fill, low
     mark: mix(fill, shade, 0.55), deep: mix(shade, sky, 0.25),        // stone marks
     hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5),
-    jetHot: mix(hazard, th['ui/text'], 0.65), jetGlow: mix(hazard, sky, 0.6)   // the jet trap: hot core, dark fringe
+    jetHot: mix(hazard, th['ui/text'], 0.65), jetGlow: mix(hazard, sky, 0.6),  // the jet trap: hot core, dark fringe
+    portalInHole: mix(mix(sky, '#000000', 0.45), th['actor/goal'], 0.14), portalInGlow: mix(th['actor/goal'], sky, 0.62),      // portals: the dark inside, the fringe
+    portalOutHole: mix(mix(sky, '#000000', 0.45), th['ui/muted'], 0.1), portalOutGlow: mix(th['ui/muted'], sky, 0.6)
   };
   palCache.set(th, p);
   return p;
@@ -222,11 +224,33 @@ function pad(t) {
   if (t.def.mimic && t.state !== 'idle') { g.fillStyle = pal.hazard; for (let i = 0; i < 4; i++) g.fillRect(x + 1 + i * 4, y - 10, 2, 4); }
 }
 
-function portalRing(S, p, exit) {
-  const cx = Math.round(p.x), by = Math.round(p.y);
-  g.fillStyle = exit ? pal.muted : pal.edge;
-  for (let a = 0; a < 40; a++) { const an = a / 40 * Math.PI * 2; g.fillRect(cx + Math.round(Math.cos(an) * 6), by - 12 + Math.round(Math.sin(an) * 11), 1, 1); }
-  g.fillStyle = exit ? pal.far : pal.goal; const k = Math.floor(S.time * 8) % 3; g.fillRect(cx - 1, by - 14 + k * 2, 2, 2);
+// A portal: an oval gateway the size of the area that warps you (12 x 26 art px, standing on p).
+// The way in is the world's goal colour: lights run round its rim and motes spiral into a bright
+// core. The way out is the same shape in the muted colour, with its motes drifting outward.
+// Both flash for a moment when something comes through.
+function portalRing(S, p, exit, flash) {
+  const cx = Math.round(p.x), cy = Math.round(p.y) - 13, RX = 6.4, RY = 12.9;
+  const col = exit ? pal.muted : pal.goal, hi = exit ? pal.edge : pal.text;
+  const hole = exit ? pal.portalOutHole : pal.portalInHole, glow = exit ? pal.portalOutGlow : pal.portalInGlow;
+  const spin = S.time * (exit ? -0.7 : 0.7);
+  snapOn();
+  for (let y = -14; y < 14; y++) for (let x = -8; x < 8; x++) {
+    const dx = x + 0.5, dy = y + 0.5, e = (rx, ry) => (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+    if (e(RX + 1, RY + 1) > 1 || y >= 13) continue;                           // nothing below the line it stands on
+    if (e(RX, RY) > 1) g.fillStyle = glow;                                    // a faint fringe outside the rim
+    else if (e(RX - 2, RY - 2) > 1) {                                         // the rim, two px thick, with three lights running round it
+      const turn = Math.atan2(dy / RY, dx / RX) / (Math.PI * 2) + 1;
+      g.fillStyle = flash || ((turn * 3 + spin) % 1 + 1) % 1 < 0.3 ? hi : col;
+    } else g.fillStyle = flash ? glow : hole;
+    px(cx + x, cy + y, 1, 1);
+  }
+  for (let i = 0; i < 7; i++) {                                               // motes: spiralling in, or drifting out
+    const ph = (S.time * 0.55 + i / 7) % 1, rho = exit ? ph : 1 - ph, th = i * 2.4 + (exit ? -1 : 1) * ph * 4.5;
+    g.fillStyle = rho > 0.55 ? col : (exit ? pal.portalOutGlow : pal.portalInGlow);
+    px(cx + Math.floor(Math.cos(th) * rho * (RX - 2.6)), cy + Math.floor(Math.sin(th) * rho * (RY - 2.6)), 1, 1);
+  }
+  if (!exit) { g.fillStyle = Math.floor(S.time * 6) % 2 ? hi : col; px(cx - 1, cy - 1, 2, 2); }   // the core
+  snapOff();
 }
 
 // the swap-block set that isn't solid right now: a dashed outline in the edge colour
@@ -370,7 +394,7 @@ function drawArt(S, camX, camY) {
     if (t.kind === 'popup' && t.def.style === 'flame') flame(S, t);
     if (t.kind === 'shard' && !t.got) shard(S, Math.round(t.box.x + 4 + (t.hop && t.hop.spring > 0 ? ((Math.floor(S.time * 60) % 2) ? 1 : -1) : 0)), Math.round(t.box.y + 5));
     if (t.kind === 'pad') pad(t);
-    if (t.kind === 'portal') { portalRing(S, t.a, false); portalRing(S, t.b, true); }
+    if (t.kind === 'portal') { portalRing(S, t.a, false, t.cool > 0); portalRing(S, t.b, true, t.cool > 0); }
   }
   for (const cp of (S.def.checkpoints || [])) {
     const x = cp[0] * T + 6, y = (cp[1] + 1) * T;
