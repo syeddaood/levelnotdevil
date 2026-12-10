@@ -4,6 +4,9 @@
 //  3. every jump in the winning run has a take-off window of at least MIN_WINDOW tiles
 //  4. new stages (not in scripts/layout-exempt.json) also pass the layout and difficulty
 //     checks of STAGE_DESIGN.md (scripts/stage-layout-checks.mjs)
+//  5. no spike is buried: static spikes and pop-up spikes sit in open air, never inside
+//     solid ground (under a trap that looks like ground is fine: they show once it moves),
+//     and every static spike has ground (or a trap's ground) behind it
 // Dev-only stages (js/retro/devLevels.js) are checked too.
 // Exit code 1 on any failure, so it can run in CI.
 import fs from 'fs';
@@ -15,6 +18,30 @@ import { TRAP_TESTS } from './retro-trap-tests.mjs';
 import { layoutProblems } from './stage-layout-checks.mjs';
 
 const MIN_WINDOW = 0.9;
+
+// spikes inside solid ground are drawn on top of it (visible, but they can never hurt anyone)
+function buriedSpikes(d) {
+  const at = (c, r) => (c < 0 || c >= d.cols || r < 0) ? 1 : (r >= d.rows ? 0 : g[r * d.cols + c]);
+  const g = new Uint8Array(d.cols * d.rows), tg = new Uint8Array(d.cols * d.rows);
+  for (const [a, b, c, e] of d.solids) for (let r = b; r <= e; r++) for (let x = a; x <= c; x++) g[r * d.cols + x] = 1;
+  for (const [a, b, c, e] of (d.holes || [])) for (let r = b; r <= e; r++) for (let x = a; x <= c; x++) g[r * d.cols + x] = 0;
+  for (const t of d.traps) if ((t.kind === 'mover' || t.kind === 'collapse') && t.rect) {
+    const [c, r, w, h] = t.rect; for (let j = Math.max(0, r); j < Math.min(d.rows, r + h); j++) for (let i = Math.max(0, c); i < Math.min(d.cols, c + w); i++) tg[j * d.cols + i] = 1;
+  }
+  const under = (c, r) => c >= 0 && c < d.cols && r >= 0 && r < d.rows && tg[r * d.cols + c];
+  const out = [], BACK = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] };
+  for (const [c, r, dir] of d.spikes) {
+    const [dx, dy] = BACK[dir] || [0, 1];
+    if (r < 0 || r >= d.rows || c < 0 || c >= d.cols) out.push(`spike at ${c},${r} is outside the stage`);
+    else if (at(c, r) && !under(c, r)) out.push(`spike at ${c},${r} is buried in the ground`);
+    else if (!at(c + dx, r + dy) && !under(c + dx, r + dy)) out.push(`spike at ${c},${r} has no ground behind it`);
+  }
+  for (const t of d.traps) if (t.kind === 'popup' && t.style !== 'flame' && t.rect) {
+    const [c, r, w, h] = t.rect;
+    for (let j = r; j < r + h; j++) for (let i = c; i < c + w; i++) if (j >= d.rows || (at(i, j) && !under(i, j))) { out.push(`pop-up spikes ${t.id} at ${i},${j} are buried in the ground`); j = r + h; break; }
+  }
+  return out;
+}
 const EXEMPT = new Set(JSON.parse(fs.readFileSync(new URL('./layout-exempt.json', import.meta.url), 'utf8')).ids);
 const only = process.argv[2];
 let fails = 0;
@@ -45,6 +72,7 @@ for (const [d, sol] of ALL) {
     windows.push(+(hi - lo).toFixed(2));
     if (hi - lo < MIN_WINDOW - 1e-6) problems.push(`jump at ${st[0]} has a ${(hi - lo).toFixed(2)}-tile window`);
   });
+  problems.push(...buriedSpikes(d));
   let layout = '';
   if (!EXEMPT.has(d.id)) { const L = layoutProblems(d, sol, SHAPES); problems.push(...L.problems); layout = L.summary ? `\n       layout: ${L.summary}` : ''; }
   if (problems.length) fails++;

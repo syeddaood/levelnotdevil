@@ -250,7 +250,18 @@ function drawArt(S, camX, camY) {
     if (t.kind === 'collapse') for (const k of t.cols) if (k.falling && k.shake > 0) drawBlock(S, { x: k.box.x + o, y: k.box.y, w: T, h: k.box.h }, { c: k.c, r: k.r, w: 1, h: k.h }, 1, set);
   }
 
-  for (const s of S.spikes) spike(Math.round(s.c * T + s.ox), Math.round(s.r * T + s.oy), s.dir);
+  // spikes under ground that hasn't moved yet (a crumbling floor, a sliding block) stay hidden until it does
+  const covered = (x, y) => {
+    const cx = x + T / 2, cy = y + T / 2, c = Math.floor(cx / T), r = Math.floor(cy / T);
+    if (c >= 0 && c < S.cols && r >= 0 && r < S.rows && set[r * S.cols + c]) return true;
+    const inBox = b => cx > b.x && cx < b.x + b.w && cy > b.y && cy < b.y + b.h;
+    for (const t of S.traps) {
+      if (t.kind === 'mover' && t.state === 'active' && !t.gone && inBox(t.box)) return true;
+      if (t.kind === 'collapse') for (const k of t.cols) if (k.falling && !k.gone && inBox(k.box)) return true;
+    }
+    return false;
+  };
+  for (const s of S.spikes) { const x = Math.round(s.c * T + s.ox), y = Math.round(s.r * T + s.oy); if (!covered(x, y)) spike(x, y, s.dir); }
   for (const t of S.traps) {
     if (t.kind === 'popup' && t.def.style !== 'flame') {
       const rise = E.popupRise(t);   // the same rise the engine kills with
