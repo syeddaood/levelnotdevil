@@ -83,9 +83,10 @@ function fromDef(def, key) {
 // ---- share codes -----------------------------------------------------------------
 // TIL1.<base64url of deflate-raw JSON>; TIL0. is plain JSON for browsers without CompressionStream.
 
-const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'rocket', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard', 'shadow', 'swap', 'wall']);
+const KINDS = new Set(['mover', 'collapse', 'popup', 'hblock', 'saw', 'rocket', 'fakeDoor', 'doorRun', 'doorWarp', 'pad', 'portal', 'lava', 'gclock', 'rule', 'shard', 'shadow', 'swap', 'wall',
+  'pendulum', 'firebar', 'bouncer', 'crawler', 'mortar', 'cloud', 'seeker', 'well', 'countdown', 'sand', 'belt', 'shy', 'bubble', 'gate', 'liarFlag', 'key', 'button', 'twin']);
 const WHENS = new Set(['enter', 'land', 'jump', 'stop', 'now', 'touch', 'bump']);
-const EFFECTS = new Set(['mirror', 'ice', 'autojump', 'gravity', 'freeze', 'speed']);
+const EFFECTS = new Set(['mirror', 'ice', 'autojump', 'gravity', 'freeze', 'speed', 'dark', 'lag']);
 
 function b64url(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64url(str) { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, ch => ch.charCodeAt(0)); }
@@ -128,10 +129,14 @@ function sanitize(def) {
     for (const k of ['at', 'a', 'b', 'to']) if (t[k]) o[k] = cell(t[k]);
     if (t.path) o.path = t.path.slice(0, 8).map(cell);
     if (t.move) o.move = [num(t.move[0], -cols, cols), num(t.move[1], -rows, rows)];
-    if (t.period) o.period = t.kind === 'gclock' ? num(t.period, 0.5, 10) : [num(t.period[0], 0.1, 5), num(t.period[1], 0.1, 5)];
-    if (t.kind === 'shard' && Array.isArray(t.hops)) o.hops = t.hops.slice(0, 4).map(cell);
+    if (t.period) o.period = typeof t.period === 'number' ? num(t.period, 0.5, 10) : [num(t.period[0], 0.1, 5), num(t.period[1], 0.1, 5)];
+    if ((t.kind === 'shard' || t.kind === 'key') && Array.isArray(t.hops)) o.hops = t.hops.slice(0, 4).map(cell);
+    if (Array.isArray(t.vel)) o.vel = [num(t.vel[0], -14, 14), num(t.vel[1], -14, 14)];
+    if (t.swing != null) o.swing = num(t.swing, 10, 85);
+    if (t.pull != null) o.pull = num(t.pull, 20, 400);
     if (t.kind === 'swap') o.set = t.set === 'b' ? 'b' : 'a';
-    for (const k of ['speed', 'backSpeed', 'back', 'cycle', 'thenFall', 'rate', 'power', 'burst', 'phase', 'row', 'stop', 'value', 'times', 'dir', 'lag', 'lasts', 'col'])
+    for (const k of ['speed', 'backSpeed', 'back', 'cycle', 'thenFall', 'rate', 'power', 'burst', 'phase', 'row', 'stop', 'value', 'times', 'dir', 'lag', 'lasts', 'col',
+      'len', 'flight', 'arc', 'warn', 'life', 'show', 'rise', 'hold', 'radius'])
       if (t[k] != null && typeof t[k] !== 'string') o[k] = num(t[k], -60, 60);
     if (typeof t.dir === 'string') o.dir = ['up', 'down', 'left', 'right'].includes(t.dir) ? t.dir : 'up';
     for (const k of ['fall', 'drop', 'reverse', 'nozzle', 'mimic', 'aim']) if (t[k]) o[k] = true;
@@ -140,10 +145,11 @@ function sanitize(def) {
     if (t.kind === 'rule') { if (!EFFECTS.has(t.effect)) continue; o.effect = t.effect; }
     if (t.kind === 'lava') o.row = num(t.row, 0, rows + 50);
     const g = t.trig || {};
-    o.trig = { when: WHENS.has(g.when) ? g.when : 'now' };
+    o.trig = { when: WHENS.has(g.when) ? g.when : (['key', 'button', 'liarFlag'].includes(t.kind) ? 'touch' : 'now') };   // those three wait to be touched
     if (g.zone) o.trig.zone = rect(g.zone);
     if (g.delay) o.trig.delay = num(g.delay, 0, 30);
     if (g.stop) o.trig.stop = num(g.stop, 0.1, 10);
+    if (typeof g.after === 'string') o.trig.after = g.after.slice(0, 12);   // fires only after that trap (a button, a liar flag)
     out.traps.push(o);
   }
   E.build(clone(out));          // throws on anything the engine can't load
@@ -232,12 +238,37 @@ const TOOLS = {
   runshard: { label: 'RUNAWAY SHARD', place: 'two', hidden: 0, tip: 'Click the shard, then where it hops to when you get close.' },
   gclock:   { label: 'GRAVITY CLOCK', place: 'cell', hidden: 1, tip: 'Click where it starts. Gravity flips every 2 s after that.' },
 
+  pendulum: { label: 'PENDULUM BLADE', place: 'cell', hidden: 0, tip: 'Click under a ceiling. A blade swings from it on a chain, just above the floor.' },
+  firebar:  { label: 'FIRE BAR', place: 'cell', hidden: 0, tip: 'Click a block of ground. A bar of fireballs turns round it.' },
+  bouncer:  { label: 'BOUNCING SAW', place: 'cell', hidden: 0, tip: 'Click in the air. A saw that bounces off walls, floor and ceiling.' },
+  crawler:  { label: 'CRAWLER', place: 'rect', hidden: 0, tip: 'Drag over a block of ground. A saw crawls round its outline.' },
+  mortar:   { label: 'MORTAR', place: 'cell', hidden: 0, tip: 'Click the floor. It lobs bombs at where the player stands. A mark shows where each will land.' },
+  cloud:    { label: 'STORM CLOUD', place: 'cell', hidden: 0, tip: 'Click in the sky. It follows the player and strikes straight down every 2 s.' },
+  seeker:   { label: 'SEEKER', place: 'cell', hidden: 0, tip: 'Click where it waits. It hunts the player, but only moves while the player moves.' },
+  well:     { label: 'GRAVITY WELL', place: 'cell', hidden: 0, tip: 'Click where its core sits. It drags the player toward it. The core kills.' },
+
+  vanish:   { label: 'VANISHING TILES', place: 'rect', hidden: 1, tip: 'Drag over ground. Each tile is gone a moment after you step on it.' },
+  sand:     { label: 'QUICKSAND', place: 'rect', hidden: 0, tip: 'Drag over ground. You sink while you stand in it. Hop to stay up.' },
+  belt:     { label: 'CONVEYOR', place: 'rect', hidden: 0, tip: 'Drag along the top of the ground. It carries you the way its arrows point.' },
+  beltliar: { label: 'LYING CONVEYOR', place: 'rect', hidden: 1, tip: 'Drag along the top of the ground. Its arrows point one way; it carries you the other.' },
+  shy:      { label: 'SHY BLOCK', place: 'rect', hidden: 0, tip: 'Drag a block. It is solid only while the player looks away from it.' },
+  bubble:   { label: 'BUBBLE LIFT', place: 'cell', hidden: 0, tip: 'Click where it floats. It carries you up when you stand on it, then pops.' },
+  gate:     { label: 'SLAM GATE', place: 'cell', hidden: 1, tip: 'Click in a doorway under a ceiling. A gate slams down once you are past it.' },
+
+  liarflag: { label: 'LIAR FLAG', place: 'cell', hidden: 1, tip: 'Click the floor. Looks like a checkpoint flag. Reach it and the floor under it drops.' },
+  key:      { label: 'KEY', place: 'cell', hidden: 0, tip: 'The door stays locked until the player picks up every key.' },
+  runkey:   { label: 'RUNAWAY KEY', place: 'two', hidden: 0, tip: 'Click the key, then where it hops to when you get close.' },
+  button:   { label: 'BUTTON', place: 'two', hidden: 0, tip: 'Click the floor for the button, then click the trap it sets off. That trap waits for the button.' },
+  twin:     { label: 'TWIN', place: 'cell', hidden: 0, tip: 'Click where it stands. A second you that copies your moves in mirror. If it dies, you die.' },
+
   mirror:   { label: 'MIRROR ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Left and right swap inside it.', effect: 'mirror' },
   ice:      { label: 'ICE ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Everything is slippery inside it.', effect: 'ice' },
   bounce:   { label: 'BOUNCE ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. You jump nonstop inside it.', effect: 'autojump' },
   upside:   { label: 'UPSIDE-DOWN ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Gravity points up inside it.', effect: 'gravity' },
   freeze:   { label: 'DON\'T-STOP ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Stand still for 1 s inside it and you die.', effect: 'freeze', value: 1 },
-  turbo:    { label: 'TURBO ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. You run much faster inside it.', effect: 'speed', value: 1.7 }
+  turbo:    { label: 'TURBO ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. You run much faster inside it.', effect: 'speed', value: 1.7 },
+  dark:     { label: 'BLACKOUT ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Inside it the player sees only a small circle around themselves.', effect: 'dark' },
+  lag:      { label: 'LAG ZONE', place: 'rect', hidden: 1, tip: 'Drag an area. Inside it your keys arrive a third of a second late.', effect: 'lag', value: 0.33 }
 };
 
 const GROUPS = [
@@ -247,7 +278,10 @@ const GROUPS = [
   ['DOORS', ['fakedoor', 'rundoor', 'warpdoor']],
   ['SPRINGS & MORE', ['pad', 'mimic', 'portal', 'lava', 'gclock']],
   ['CHASERS & BLOCKS', ['shadow', 'wall', 'swapa', 'swapb', 'runshard']],
-  ['INVISIBLE ZONES', ['mirror', 'ice', 'bounce', 'upside', 'freeze', 'turbo']]
+  ['MOVING HAZARDS', ['pendulum', 'firebar', 'bouncer', 'crawler', 'mortar', 'cloud', 'seeker', 'well']],
+  ['TRICK FLOORS', ['vanish', 'sand', 'belt', 'beltliar', 'shy', 'bubble', 'gate']],
+  ['LIARS', ['liarflag', 'key', 'runkey', 'button', 'twin']],
+  ['INVISIBLE ZONES', ['mirror', 'ice', 'bounce', 'upside', 'freeze', 'turbo', 'dark', 'lag']]
 ];
 
 /** Builds the trap for a tool from a click (a = {c, r}) or a box (a = {c, r, w, h}). Returns a trap or an error string. */
@@ -326,6 +360,60 @@ function makeTrap(tool, d, a) {
     case 'swapa': case 'swapb':
       if (anySolid(d, c, r, w, h)) return 'Drag in the air, not over ground.';
       return { kind: 'swap', rect: [c, r, w, h], set: tool === 'swapb' ? 'b' : 'a' };
+    case 'pendulum': {
+      if (solid(d, c, r)) return 'Click in the air under a ceiling.';
+      let top = r; while (top > 0 && !solid(d, c, top - 1)) top--;
+      const len = Math.min(12, floorRow(d, c, top) - top - 1);
+      if (len < 3) return 'Leave more room between the ceiling and the floor.';
+      return { kind: 'pendulum', at: [c, top], len, swing: 55, period: 2.8, phase: 0 };
+    }
+    case 'firebar':
+      if (!solid(d, c, r)) return 'Click a block of ground. The bar turns round it.';
+      return { kind: 'firebar', at: [c, r], len: 5, speed: 0.3, dir: 1 };
+    case 'bouncer':
+      if (solid(d, c, r)) return 'Click in the air.';
+      return { kind: 'bouncer', at: [c, r], vel: [5, 4] };
+    case 'crawler':
+      if (!anySolid(d, c, r, w, h)) return 'Drag over a block of ground.';
+      return { kind: 'crawler', rect: [c, r, w, h], speed: 4, dir: 1 };
+    case 'mortar': {
+      const fl = floorRow(d, c, r); if (solid(d, c, r) || fl >= d.rows) return 'Click in the air above a floor.';
+      return { kind: 'mortar', at: [c, fl - 1], period: 1.6, flight: 1.1, arc: 6, trig: { when: 'now' } };
+    }
+    case 'cloud':
+      if (solid(d, c, r)) return 'Click in the air.';
+      return { kind: 'cloud', at: [c, r], period: 2, warn: 0.6, speed: 5, trig: { when: 'now' } };
+    case 'seeker':
+      if (solid(d, c, r)) return 'Click in the air.';
+      return { kind: 'seeker', at: [c, r], speed: 3.4, trig: { when: 'now' } };
+    case 'well': return { kind: 'well', at: [c, r], radius: 5, pull: 140 };
+    case 'vanish':
+      if (!anySolid(d, c, r, w, 1)) return 'Drag over the ground.';
+      return { kind: 'countdown', rect: [c, r, w, h], life: 0.9 };
+    case 'sand':
+      if (!anySolid(d, c, r, w, 1)) return 'Drag over the ground.';
+      return { kind: 'sand', rect: [c, r, w, Math.max(2, h)] };
+    case 'belt': case 'beltliar': {
+      if (!anySolid(d, c, r, w, 1)) return 'Drag along the top of the ground.';
+      if (w < 2) return 'Drag it at least two tiles long.';
+      return tool === 'belt' ? { kind: 'belt', rect: [c, r, w, 1], speed: 5 } : { kind: 'belt', rect: [c, r, w, 1], speed: -5, show: 1 };
+    }
+    case 'shy': return { kind: 'shy', rect: [c, r, w, h] };
+    case 'bubble':
+      if (solid(d, c, r)) return 'Click in the air.';
+      return { kind: 'bubble', at: [c, r], rise: 5, speed: 3, hold: 0.6, period: 1.5 };
+    case 'gate': {
+      if (solid(d, c, r)) return 'Click in an open doorway.';
+      let top = r; while (top > 0 && !solid(d, c, top - 1)) top--;
+      const fl = floorRow(d, c, r);
+      if (top === 0 || fl >= d.rows) return 'The gate needs a ceiling above it and a floor below.';
+      return { kind: 'gate', rect: [c, top, 1, fl - top], speed: 40, trig: { when: 'enter', zone: [Math.min(d.cols - 2, c + 2), top, 1, fl - top] } };
+    }
+    case 'key': return solid(d, c, r) ? 'Pick an empty cell.' : { kind: 'key', at: [c, r] };
+    case 'twin': {
+      const fl = floorRow(d, c, r); if (solid(d, c, r) || fl >= d.rows) return 'Click in the air above a floor.';
+      return { kind: 'twin', at: [c, fl - 1] };
+    }
     default: {
       const tl = TOOLS[tool];
       if (tl && tl.effect) { const t = { kind: 'rule', rect: [c, r, w, h], effect: tl.effect, trig: { when: 'now' } }; if (tl.value) t.value = tl.value; return t; }
@@ -334,7 +422,7 @@ function makeTrap(tool, d, a) {
   return null;
 }
 
-const ONE_PER_STAGE = { lava: 1, gclock: 1, doorRun: 1, doorWarp: 1, wall: 1, shadow: 1 };
+const ONE_PER_STAGE = { lava: 1, gclock: 1, doorRun: 1, doorWarp: 1, wall: 1, shadow: 1, twin: 1 };
 
 /** Cells a trap occupies (for hit-testing and the builder's outlines). */
 function trapBoxes(d, t) {
@@ -354,16 +442,20 @@ const LINE_KINDS = { lava: 1, wall: 1, shadow: 1, gclock: 1 };   // shown as a w
 const trapAtCell = (d, c, r) => d.traps.slice().reverse().find(t => !LINE_KINDS[t.kind] && trapBoxes(d, t).some(b => inBox(b, c, r)));
 
 function trapLabel(t) {
-  const m = { fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: t.hops ? 'RUNAWAY SHARD' : 'SHARD', shadow: 'SHADOW WAKES', wall: 'WALL STOPS' };
+  const m = { pendulum: 'PENDULUM', firebar: 'FIRE BAR', bouncer: 'BOUNCING SAW', mortar: 'MORTAR', cloud: 'CLOUD', seeker: 'SEEKER', well: 'WELL', countdown: 'VANISHES', sand: 'QUICKSAND', shy: 'SHY', bubble: 'BUBBLE', gate: 'GATE', liarFlag: 'LIAR FLAG', key: t.hops ? 'RUNAWAY KEY' : 'KEY', button: 'BUTTON', twin: 'TWIN',
+    fall: 'FALL', collapse: 'CRUMBLE', rule: (t.effect || '').toUpperCase(), hblock: 'BLOCK', fakeDoor: 'FAKE', doorRun: 'RUN TO', doorWarp: 'SENDS TO', pad: t.mimic ? 'BITE' : 'SPRING', portal: 'PORTAL', lava: 'LAVA STOPS', gclock: 'GRAVITY CLOCK', shard: t.hops ? 'RUNAWAY SHARD' : 'SHARD', shadow: 'SHADOW WAKES', wall: 'WALL STOPS' };
   if (t.kind === 'swap') return t.set === 'b' ? 'SWAP B' : 'SWAP A';
   if (t.kind === 'mover') return t.fall ? 'FALL' : t.look === 'ceiling' ? 'CRUSH' : t.thenFall ? 'LIFT' : 'SLIDE';
   if (t.kind === 'popup') return t.style === 'flame' ? (t.burst ? 'FIRE' : 'JET') : t.reverse ? 'SHY' : 'POP';
   if (t.kind === 'saw') return t.drop ? 'BALL' : 'SAW';
   if (t.kind === 'rocket') return t.dir === 'down' ? 'DIVE' : 'ROCKET';
-  if (t.kind === 'rule') return { autojump: 'BOUNCE', gravity: 'UPSIDE', speed: 'TURBO', freeze: 'DON\'T STOP' }[t.effect] || t.effect.toUpperCase();
+  if (t.kind === 'belt') return t.show && Math.sign(t.show) !== Math.sign(t.speed) ? 'LYING BELT' : 'BELT';
+  if (t.kind === 'rule') return { autojump: 'BOUNCE', gravity: 'UPSIDE', speed: 'TURBO', freeze: 'DON\'T STOP', dark: 'BLACKOUT' }[t.effect] || t.effect.toUpperCase();
   return m[t.kind] || t.kind.toUpperCase();
 }
-const isHidden = t => !(t.kind === 'portal' || t.kind === 'lava' || t.kind === 'wall' || t.kind === 'swap' || t.kind === 'shard' || (t.kind === 'pad' && !t.mimic) || (t.kind === 'popup' && (t.reverse || t.nozzle)));
+const SEEN = { pendulum: 1, firebar: 1, bouncer: 1, crawler: 1, mortar: 1, cloud: 1, seeker: 1, well: 1, sand: 1, shy: 1, bubble: 1, key: 1, button: 1, twin: 1 };   // newer traps the player can see from the start
+const isLiarBelt = t => t.kind === 'belt' && !!t.show && Math.sign(t.show) !== Math.sign(t.speed);
+const isHidden = t => !(SEEN[t.kind] || (t.kind === 'belt' && !isLiarBelt(t)) || t.kind === 'portal' || t.kind === 'lava' || t.kind === 'wall' || t.kind === 'swap' || t.kind === 'shard' || (t.kind === 'pad' && !t.mimic) || (t.kind === 'popup' && (t.reverse || t.nozzle)));
 
 // Settings shown in the panel for the selected trap: [label, path, min, max, step]
 function trapFields(t) {
@@ -383,13 +475,27 @@ function trapFields(t) {
   if (t.kind === 'shadow') f.push(['BEHIND YOU BY (s)', 'lag', 0.4, 3, 0.1]);
   if (t.kind === 'rule' && t.effect === 'freeze') f.push(['STILL FOR (s)', 'value', 0.3, 5, 0.1]);
   if (t.kind === 'rule' && t.effect === 'speed') f.push(['SPEED x', 'value', 0.4, 3, 0.1]);
+  if (t.kind === 'rule' && t.effect === 'lag') f.push(['LATE BY (s)', 'value', 0.1, 1, 0.05]);
+  if (t.kind === 'pendulum') f.push(['CHAIN LENGTH', 'len', 2, 14, 1], ['SWING (degrees)', 'swing', 20, 80, 5], ['TIME PER SWING (s)', 'period', 1, 6, 0.1], ['OFFSET (s)', 'phase', 0, 6, 0.1]);
+  if (t.kind === 'firebar') f.push(['FIREBALLS', 'len', 2, 10, 1], ['TURNS PER SECOND', 'speed', 0.1, 1, 0.05], ['DIRECTION (-1 / 1)', 'dir', -1, 1, 2]);
+  if (t.kind === 'bouncer') f.push(['SPEED ACROSS', 'vel.0', -12, 12, 0.5], ['SPEED DOWN', 'vel.1', -12, 12, 0.5]);
+  if (t.kind === 'crawler') f.push(['SPEED', 'speed', 1, 12, 0.5], ['DIRECTION (-1 / 1)', 'dir', -1, 1, 2]);
+  if (t.kind === 'mortar') f.push(['FIRES EVERY (s)', 'period', 0.6, 6, 0.1], ['FLIGHT TIME (s)', 'flight', 0.5, 3, 0.1]);
+  if (t.kind === 'cloud') f.push(['STRIKES EVERY (s)', 'period', 1, 6, 0.1], ['SPEED', 'speed', 1, 8, 0.5]);
+  if (t.kind === 'seeker') f.push(['SPEED', 'speed', 1, 8, 0.2]);
+  if (t.kind === 'well') f.push(['REACH (tiles)', 'radius', 2, 10, 0.5], ['PULL', 'pull', 40, 300, 10]);
+  if (t.kind === 'countdown') f.push(['GONE AFTER (s)', 'life', 0.2, 5, 0.1], ['BACK AFTER (s, 0 = never)', 'back', 0, 20, 0.5]);
+  if (t.kind === 'belt') f.push(['SPEED (minus = left)', 'speed', -12, 12, 0.5], ['ARROWS POINT (-1 / 1)', 'show', -1, 1, 2]);
+  if (t.kind === 'bubble') f.push(['RISES (tiles)', 'rise', 1, 14, 0.5], ['SPEED', 'speed', 0.5, 8, 0.5], ['POPS AFTER (s)', 'hold', 0, 3, 0.1]);
+  if (t.kind === 'gate') f.push(['SPEED', 'speed', 2, 60, 1]);
   return f;
 }
 function trapWhens(t) {
   if (t.kind === 'mover') return ['enter', 'land', 'jump', 'stop', 'now'];
   if (['collapse', 'popup', 'saw', 'rocket', 'doorRun', 'gclock'].includes(t.kind)) return ['enter', 'jump', 'stop', 'now'];
   if (t.kind === 'lava' || t.kind === 'wall') return ['now', 'enter'];
-  if (t.kind === 'shadow') return ['enter', 'jump', 'stop', 'now'];
+  if (t.kind === 'shadow' || t.kind === 'gate') return ['enter', 'jump', 'stop', 'now'];
+  if (['mortar', 'cloud', 'seeker'].includes(t.kind)) return ['now', 'enter'];
   return [];
 }
 const WHEN_LABEL = { enter: 'WHEN YOU WALK INTO THE AREA', land: 'WHEN YOU LAND ON IT', jump: 'WHEN YOU JUMP IN THE AREA', stop: 'WHEN YOU STAND STILL IN THE AREA', now: 'AS SOON AS THE STAGE STARTS' };
@@ -583,6 +689,8 @@ function refreshTray() {
   el.tip.textContent = (B.pending && B.pending.mode === 'zone') ? 'Drag the area that sets the trap off. Esc to cancel.'
     : (B.pending && B.pending.mode === 'portal') ? 'Now click where the portal comes out.'
     : (B.pending && B.pending.mode === 'runshard') ? 'Now click where the shard hops to.'
+    : (B.pending && B.pending.mode === 'runkey') ? 'Now click where the key hops to.'
+    : (B.pending && B.pending.mode === 'button') ? 'Now click the trap this button sets off. Esc to cancel.'
     : (tl.hidden ? 'HIDDEN TRAP · ' : '') + tl.tip;
 }
 function refreshPanel() {
@@ -614,7 +722,7 @@ function numField(label, t, path, lo, hi, step) {
   inp.value = getPath(t, path) ?? 0;
   inp.addEventListener('change', () => {
     let v = Number(inp.value); if (!Number.isFinite(v)) v = 0;
-    v = Math.max(lo, Math.min(hi, v)); if (path === 'dir') v = v < 0 ? -1 : 1;
+    v = Math.max(lo, Math.min(hi, v)); if (path === 'dir' || path === 'show') v = v < 0 ? -1 : 1;
     snapshot(); setPath(t, path, v); inp.value = v; changed();
   });
   return h('label', { class: 'bld-field' }, h('span', {}, label), inp);
@@ -771,7 +879,7 @@ function place(tool, box) {
     B.sel = hit ? hit.id : null; refreshPanel(); return;
   }
   // a plain click on a trap or shard that is already there opens it (settings, DELETE) instead of stacking a new one on it
-  if (!B.pending && box.w === 1 && box.h === 1 && !['start', 'door', 'flag'].includes(tool)) {
+  if (!B.pending && box.w === 1 && box.h === 1 && !['start', 'door', 'flag'].includes(tool)) {   // (a pending two-click tool keeps its second click)
     const hit = trapAtCell(d, c, r);
     if (hit) { B.sel = hit.id; refreshPanel(); return; }
   }
@@ -801,6 +909,30 @@ function place(tool, box) {
     if (!B.pending || B.pending.mode !== 'portal') { B.pending = { mode: 'portal', a: [c, r] }; refreshTray(); return; }
     const a = B.pending.a; B.pending = null;
     snapshot(); const t = { id: 't' + (++d.n), kind: 'portal', a, b: [c, r] }; d.traps.push(t); B.sel = t.id; changed(); refreshTray(); refreshPanel(); return;
+  }
+  if (tool === 'runkey') {
+    if (!B.pending || B.pending.mode !== 'runkey') { B.pending = { mode: 'runkey', a: [c, r] }; refreshTray(); return; }
+    const a = B.pending.a; B.pending = null; snapshot();
+    const k = { id: 't' + (++d.n), kind: 'key', at: a, hops: [[c, r]] }; d.traps.push(k); B.sel = k.id; changed(); refreshTray(); refreshPanel(); return;
+  }
+  if (tool === 'button') {      // first click: the button; second click: the trap that waits for it
+    if (!B.pending || B.pending.mode !== 'button') {
+      const fl = floorRow(d, c, r); if (solid(d, c, r) || fl >= d.rows) { toast('Click in the air above a floor.'); return; }
+      B.pending = { mode: 'button', a: [c, fl - 1] }; refreshTray(); return;
+    }
+    const hit = trapAtCell(d, c, r);
+    if (!hit || !hit.trig || ['shard', 'key', 'button', 'liarFlag'].includes(hit.kind)) { toast('Click a trap for the button to set off: a falling floor, a sliding wall, spikes...', 3000); return; }
+    const a = B.pending.a; B.pending = null; snapshot();
+    const b = { id: 't' + (++d.n), kind: 'button', at: a }; d.traps.push(b);
+    hit.trig = { when: 'now', after: b.id }; B.sel = b.id; changed(); refreshTray(); refreshPanel(); return;
+  }
+  if (tool === 'liarflag') {    // the flag, and the floor under it that drops when the flag is reached
+    const fl = floorRow(d, c, r); if (solid(d, c, r) || fl >= d.rows) { toast('Click in the air above a floor.'); return; }
+    snapshot();
+    const f = { id: 't' + (++d.n), kind: 'liarFlag', at: [c, fl - 1] };
+    const c0 = Math.max(1, c - 2), w = Math.min(d.cols - 1 - c0, 5);
+    d.traps.push(f, { id: 't' + (++d.n), kind: 'mover', rect: [c0, fl, w, extendDown(d, c0, fl, w, 1)], look: 'ground', fall: true, trig: { when: 'now', after: f.id } });
+    B.sel = f.id; changed(); refreshPanel(); return;
   }
   const t = makeTrap(tool, d, box);
   if (!t) return;
@@ -878,6 +1010,8 @@ export function tickBuilder(dt) {
       const sel = t.id === B.sel, col = isHidden(t) ? th['actor/hazard'] : th['ui/text'];
       trapBoxes(d, t).forEach((b, i) => outline(b, col, true, i === 0 ? trapLabel(t) : 'OUT', sel));
       if (t.kind === 'portal') line(t.a, t.b, col);
+      if (t.kind === 'key' && t.hops) { outline([...t.hops[0], 1, 1], th['ui/text'], true, 'HOPS TO'); line(t.at, t.hops[0], th['ui/text']); }
+      if (t.trig && t.trig.after && (sel || B.sel === t.trig.after)) { const src = d.traps.find(o => o.id === t.trig.after), bx = trapBoxes(d, t)[0]; if (src && src.at && bx) line(src.at, [bx[0] + (bx[2] - 1) / 2, bx[1]], th['actor/goal']); }
       if (sel) {
         if (t.trig && t.trig.zone && t.kind !== 'gclock') outline(t.trig.zone, th['actor/goal'], true, 'TRIGGER', true);
         if (t.kind === 'mover' && t.move) outline([t.rect[0] + t.move[0], t.rect[1] + t.move[1], t.rect[2], t.rect[3]], th['ui/muted'], true, 'MOVES TO');
@@ -893,6 +1027,8 @@ export function tickBuilder(dt) {
   } else if (B.hover) outline([...B.hover, 1, 1], th['ui/text'], false, null, false);
   if (B.pending && B.pending.mode === 'portal') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'IN', true);
   if (B.pending && B.pending.mode === 'runshard') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'SHARD', true);
+  if (B.pending && B.pending.mode === 'runkey') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'KEY', true);
+  if (B.pending && B.pending.mode === 'button') outline([...B.pending.a, 1, 1], th['ui/text'], true, 'BUTTON', true);
   ctx.restore();
 }
 
