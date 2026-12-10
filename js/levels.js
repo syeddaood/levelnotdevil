@@ -29,7 +29,7 @@ export const SECRET_INDEX = 44;
 
 // Worlds still being built: their stages never reach the map, the daily or the shard total.
 // New stages go after "?" in the LDtk project, because saves and RETRO_LEVELS go by position.
-export const HIDDEN_WORLDS = new Set();
+export const HIDDEN_WORLDS = new Set(['foundry']);
 
 const DESIGN_LEVELS = LEVELS_DATA
   .slice()
