@@ -1,4 +1,5 @@
-// Draws a retro stage: minimal 2-color pixel art for the level, then the
+// Draws a retro stage: minimal pixel art for the level (each world's three ground colours and the
+// tones mixed between them), then the
 // game's own door (drawDoor), player sprite, death shatter, particles and
 // title card on top.
 //
@@ -35,48 +36,114 @@ function px(x, y, w, h) {
 }
 
 let pal = null;
+// Each world gives three ground colours (fill, shade, edge). The tones between them are mixed here,
+// so every world keeps its own colours and only the way edges are drawn is shared.
+const mix = (a, b, t) => {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+const palCache = new WeakMap();
 function palette(th) {
-  return {
-    sky: th['bg/sky'], far: th['bg/far'], fill: th['terrain/fill'], shade: th['terrain/shade'], edge: th['terrain/edge'],
-    hazard: th['actor/hazard'], goal: th['actor/goal'], pickup: th['actor/pickup'], text: th['ui/text'], muted: th['ui/muted']
+  let p = palCache.get(th);
+  if (p && p.fill === th['terrain/fill'] && p.edge === th['terrain/edge'] && p.hazard === th['actor/hazard']) return p;
+  const sky = th['bg/sky'], fill = th['terrain/fill'], shade = th['terrain/shade'], edge = th['terrain/edge'], hazard = th['actor/hazard'];
+  p = {
+    sky, far: th['bg/far'], fill, shade, edge,
+    hazard, goal: th['actor/goal'], pickup: th['actor/pickup'], text: th['ui/text'], muted: th['ui/muted'],
+    cap: mix(edge, fill, 0.08), cap2: mix(edge, fill, 0.32),          // the lit top of the ground: two rows
+    capDim: mix(edge, fill, 0.5), cap2Dim: mix(edge, fill, 0.66),     // the same, down in a narrow pit
+    lip: mix(shade, sky, 0.3),                                        // shadow under the cap
+    lit: mix(fill, edge, 0.32), litFar: mix(fill, edge, 0.16),        // edges: walls facing the light (left); walls facing away and undersides
+    hi: mix(fill, edge, 0.07), low: mix(fill, shade, 0.5),            // the ground darkens with depth: hi, fill, low
+    mark: mix(fill, shade, 0.55), deep: mix(shade, sky, 0.25),        // stone marks
+    hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5)
   };
+  palCache.set(th, p);
+  return p;
 }
 
 const hash = (c, r) => { let h = (c * 374761393 + r * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
 
 // ---- art primitives (art px; the surface is pre-scaled) ---------------------
 
-function tile(x, y, c, r, open) {
+// What a ground tile needs to know about its surroundings. `at(c, r)` says whether a cell is ground.
+//   t, b, l, r: that side is open air      d: ground tiles above it (0, 1, or 2 for "2 or more")
+//   pit: its top is the floor of a pit at most PIT tiles wide
+const PIT = 5;
+function pitFloor(at, c, r) {      // (c, r) is ground with air above: is it the floor of a narrow pit?
+  let a = 1, b = 1;
+  while (a <= PIT && !at(c - a, r - 1)) a++;
+  while (b <= PIT && !at(c + b, r - 1)) b++;
+  return a + b - 1 <= PIT;
+}
+function around(at, c, r) {
+  const t = !at(c, r - 1), pit = t && pitFloor(at, c, r);
+  // a pit floor is already deep in the ground, so it and the tile under it skip the lighter top bands
+  const d = t ? (pit ? 2 : 0) : (!at(c, r - 2) ? (pitFloor(at, c, r - 1) ? 2 : 1) : 2);
+  return { t, b: !at(c, r + 1), l: !at(c - 1, r), r: !at(c + 1, r), d, pit };
+}
+
+// One 16x16 ground tile. Light comes from the top left:
+//   top open    -> a two-row lit cap, then a one-row shadow under it
+//   left open   -> a lighter wall edge        right or bottom open -> a fainter edge
+//   outer corners lose one pixel, so blocks are not sharp rectangles
+//   the body darkens in bands with depth below the surface, with a few stone marks
+function tile(x, y, c, r, n) {
   snapOn();
-  g.fillStyle = pal.fill; px(x, y, T, T);
-  g.fillStyle = pal.shade;
-  const h = hash(c, r);
-  if (h % 3 === 0) px(x + 2 + (h >>> 3) % 11, y + 4 + (h >>> 7) % 9, 1, 1);
-  if (h % 5 === 0) px(x + 2 + (h >>> 11) % 11, y + 4 + (h >>> 15) % 9, 2, 1);
-  g.fillStyle = pal.edge;
-  if (open.t) {
-    px(x, y, T, 2);
-    g.fillStyle = pal.shade; for (let i = (c & 1); i < T; i += 2) px(x + i, y + 2, 1, 1);
-    g.fillStyle = pal.edge;
+  const P = pal, d = n.d || 0;
+  const tl = n.t && n.l, tr = n.t && n.r, bl = n.b && n.l, br = n.b && n.r;
+  const band = pd => pd < 12 ? P.hi : pd < 30 ? P.fill : P.low;
+  if (d >= 2 && !bl && !br) { g.fillStyle = P.low; px(x, y, T, T); }
+  else for (let j = 0; j < T; j++) {
+    const x0 = (j === 0 && tl) || (j === T - 1 && bl) ? 1 : 0, x1 = T - ((j === 0 && tr) || (j === T - 1 && br) ? 1 : 0);
+    g.fillStyle = band(d * T + j); px(x + x0, y + j, x1 - x0, 1);
   }
-  if (open.l) px(x, y, 1, T);
-  if (open.r) px(x + T - 1, y, 1, T);
-  if (open.b) px(x, y + T - 1, T, 1);
+  // the line between two bands is ragged: the upper band reaches 0 to 2 px further down, two columns at a time
+  for (const [at, up] of [[12, P.hi], [30, P.fill]]) {
+    const j = at - d * T; if (j < 0 || j >= T) continue;
+    g.fillStyle = up;
+    for (let i = 0; i < T; i += 2) { const k = hash((c * T + i) >> 1, at) % 3; if (k) px(x + i, y + j, 2, Math.min(k, T - j)); }
+  }
+  const h = hash(c, r);
+  if (h % 4 === 0) {                                        // a stone mark, a step darker than the ground around it
+    const mx = 3 + (h >>> 3) % 9, my = 6 + (h >>> 7) % 7, pd = d * T + my;
+    g.fillStyle = pd < 28 ? P.mark : P.deep;
+    px(x + mx, y + my, 3, 1); px(x + mx + 1, y + my + 1, 2, 1);
+  } else if (h % 9 === 1) {
+    const mx = 2 + (h >>> 5) % 11, my = 7 + (h >>> 9) % 7, pd = d * T + my;
+    g.fillStyle = pd < 28 ? P.mark : P.deep;
+    px(x + mx, y + my, 2, 1);
+  }
+  if (n.l) { g.fillStyle = P.lit; px(x, y + (n.t ? 2 : 0), 1, T - (n.t ? 2 : 0) - (bl ? 1 : 0)); }
+  if (n.r) { g.fillStyle = P.litFar; px(x + T - 1, y + (n.t ? 2 : 0), 1, T - (n.t ? 2 : 0) - (br ? 1 : 0)); }
+  if (n.b) { g.fillStyle = P.litFar; px(x + (n.l ? 1 : 0), y + T - 1, T - (n.l ? 1 : 0) - (n.r ? 1 : 0), 1); }
+  if (n.t) {
+    const c1 = n.pit ? P.capDim : P.cap, c2 = n.pit ? P.cap2Dim : P.cap2;
+    g.fillStyle = c1; px(x + (tl ? 1 : 0), y, T - (tl ? 1 : 0) - (tr ? 1 : 0), 1);
+    g.fillStyle = c2; px(x, y + 1, T, 1);
+    if (tl) { g.fillStyle = c1; px(x, y + 1, 1, 1); }
+    g.fillStyle = P.lip; px(x + (n.l ? 1 : 0), y + 2, T - (n.l ? 1 : 0) - (n.r ? 1 : 0), 1);
+  }
   snapOff();
 }
 
+// The same shape as before; the far half of each spike is a shade darker
+// and the base row darker still, so spikes look planted in the ground.
 function spike(x, y, dir, rise = 1) {
   snapOn();
-  g.fillStyle = pal.hazard;
   const d = Math.round(7 * rise);
   for (let k = 0; k < 2; k++) for (let i = 0; i < d; i++) {
-    const w = i + 1, off2 = k * 8 + Math.floor((8 - w) / 2);
-    if (dir === 'up') px(x + off2, y + T - d + i, w, 1);
-    else if (dir === 'down') px(x + off2, y + d - 1 - i, w, 1);
-    else if (dir === 'left') px(x + T - d + i, y + off2, 1, w);
-    else px(x + d - 1 - i, y + off2, 1, w);
+    const w = i + 1, off2 = k * 8 + Math.floor((8 - w) / 2), a = Math.ceil(w / 2);
+    for (let part = 0; part < 2; part++) {
+      const o = part ? a : 0, len = part ? w - a : a; if (!len) continue;
+      g.fillStyle = part ? pal.hazardDark : pal.hazard;
+      if (dir === 'up') px(x + off2 + o, y + T - d + i, len, 1);
+      else if (dir === 'down') px(x + off2 + o, y + d - 1 - i, len, 1);
+      else if (dir === 'left') px(x + T - d + i, y + off2 + o, 1, len);
+      else px(x + d - 1 - i, y + off2 + o, 1, len);
+    }
   }
-  if (rise >= 1) { if (dir === 'up') px(x, y + T - 1, T, 1); else if (dir === 'down') px(x, y, T, 1); }
+  if (rise >= 1) { g.fillStyle = pal.hazardBase; if (dir === 'up') px(x, y + T - 1, T, 1); else if (dir === 'down') px(x, y, T, 1); }
   snapOff();
 }
 
@@ -158,46 +225,51 @@ function solidSetIdle(S) {
 // tiles whose idle/solid state changed (a trap just fired, or reset) and their
 // neighbours are redrawn, instead of thousands of fillRects every frame.
 let cache = null;   // { S, canvas, cg, set }
+// Ground below the last row repeats the last row, and everything outside the stage counts as ground.
+const groundAt = (S, set) => (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : set[Math.min(rr, S.rows - 1) * S.cols + cc];
 function cacheTile(S, set, c, r) {
-  const at = (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : (rr >= S.rows ? 1 : set[rr * S.cols + cc]);
+  const at = groundAt(S, set);
   const x = c * T, y = r * T;
   cache.cg.clearRect(x, y, T, T);
-  const rr = Math.min(r, S.rows - 1);
-  if (!set[rr * S.cols + c]) return;
+  if (!at(c, r)) return;
   const saveG = g; g = cache.cg;
-  tile(x, y, c, r, { t: r < S.rows && !at(c, r - 1), b: r < S.rows - 1 && !at(c, r + 1), l: !at(c - 1, rr), r: !at(c + 1, rr) });
+  tile(x, y, c, r, around(at, c, r));
   g = saveG;
 }
 function terrain(S) {
   const set = solidSetIdle(S);
-  if (!cache || cache.S !== S) {
+  if (!cache || cache.S !== S || cache.pal !== pal) {
     const canvas = (cache && cache.canvas) || document.createElement('canvas');
     canvas.width = Math.ceil(S.cols * T * SC); canvas.height = Math.ceil((S.rows + 1) * T * SC);
     const cg = canvas.getContext('2d'); cg.imageSmoothingEnabled = false; cg.setTransform(SC, 0, 0, SC, 0, 0);
-    cache = { S, canvas, cg, set };
+    cache = { S, canvas, cg, set, pal };
     for (let r = 0; r <= S.rows; r++) for (let c = 0; c < S.cols; c++) cacheTile(S, set, c, r);
     return;
   }
   const old = cache.set; cache.set = set;
+  // A tile's look depends on its four neighbours, the two tiles above it (depth) and, for a pit
+  // floor and the tile under it, the air row above the floor up to PIT tiles to each side:
+  // redraw everything a change can reach.
+  const dirty = new Set();
+  const mark = (cc, rr) => { if (cc >= 0 && cc < S.cols && rr >= 0 && rr <= S.rows) dirty.add(rr * S.cols + cc); };
   for (let i = 0; i < set.length; i++) if (set[i] !== old[i]) {
     const c = i % S.cols, r = (i / S.cols) | 0;
-    for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const cc = c + dc, rr = r + dr;
-      if (cc >= 0 && cc < S.cols && rr >= 0 && rr <= S.rows) cacheTile(S, set, cc, rr);
-    }
-    if (r === S.rows - 1) cacheTile(S, set, c, S.rows);   // the extended bottom row follows the last row
+    mark(c, r); mark(c - 1, r); mark(c + 1, r); mark(c, r - 1); mark(c, r + 2);
+    for (let k = -PIT; k <= PIT; k++) { mark(c + k, r + 1); mark(c + k, r + 2); }
+    if (r === S.rows - 1) { mark(c - 1, S.rows); mark(c + 1, S.rows); }   // the extended bottom row follows the last row
   }
+  for (const i of dirty) cacheTile(S, set, i % S.cols, (i / S.cols) | 0);
 }
 
 function drawBlock(S, box, cells, springing, set) {
   const { c, r, w, h } = cells; const ox = box.x - c * T, oy = box.y - r * T;
-  const inSet = (cc, rr) => (cc < 0 || cc >= S.cols || rr < 0) ? 1 : (rr >= S.rows ? 1 : set[rr * S.cols + cc]);
+  const inBlock = (cc, rr) => cc >= c && cc < c + w && rr >= r && rr < r + h;
+  // a block shaking in place still looks joined to the ground around it; a block on the move stands alone
+  const ground = springing ? groundAt(S, set) : null;
+  const at = springing ? (cc, rr) => inBlock(cc, rr) || ground(cc, rr) : inBlock;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (r + j >= S.rows + 2) continue;
-    const open = springing
-      ? { t: j === 0 && !inSet(c + i, r + j - 1), b: j === h - 1 && !inSet(c + i, r + j + 1), l: i === 0 && !inSet(c + i - 1, r + j), r: i === w - 1 && !inSet(c + i + 1, r + j) }
-      : { t: j === 0, b: j === h - 1, l: i === 0, r: i === w - 1 };
-    tile(Math.round((c + i) * T + ox), Math.round((r + j) * T + oy), c + i, r + j, open);
+    tile(Math.round((c + i) * T + ox), Math.round((r + j) * T + oy), c + i, r + j, around(at, c + i, r + j));
   }
 }
 
@@ -446,6 +518,6 @@ export function drawGroundStrip(c2d, x, y, w, h, th) {
   c2d.beginPath(); c2d.rect(0, 0, w / K, h / K); c2d.clip();
   const cols = Math.ceil(w / (T * K)), rows = Math.max(1, Math.round(h / (T * K)));
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    tile(c * T, r * T, c, r, { t: r === 0, b: false, l: c === 0, r: c === cols - 1 });
+    tile(c * T, r * T, c, r, { t: r === 0, b: false, l: c === 0, r: c === cols - 1, d: Math.min(r, 2), pit: false });
   c2d.restore(); g = saveG;
 }
