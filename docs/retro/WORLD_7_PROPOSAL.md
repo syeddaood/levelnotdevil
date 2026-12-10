@@ -52,3 +52,23 @@ Contrast, next to the lowest and highest of Worlds 1 to 6:
 - Its stages go after Mirage's (positions 67 to 77), so existing saves keep their positions.
 - LDtk: enum `Echo`, ground IntGrid value 7, its own auto-tile rule group and tileset row (y 224), levels `W7_1` … at worldX 9800.
 - Launch (map tab, 231 shards for the secret stage, site counts and a world card) is its own round after 7-11. Launched on 2026-12-07.
+
+## Rebuilt as long stages (2026-12-10)
+
+The owner asked for Worlds 5 to 7 to be rebuilt the way World 8 was: all eleven Echo stages are now long multi-screen stages that follow [STAGE_DESIGN.md](../../STAGE_DESIGN.md) and pass its layout checks (none of them is in `scripts/layout-exempt.json` any more). Ids, titles, doors and positions stay the same, so saves, shards and story order carry over. Each stage keeps the trick of the one it replaces as its heart, grown into a journey with a late twist.
+
+| Stage | Route shape | Size | Traps (kinds) | Winning run | Careless runs | Narrowest jump |
+|---|---|---|---|---|---|---|
+| 7-1 FOLLOW ME | Overhang run: your shadow follows, and near the end you have to turn back under your own trail | 128×34 | 14 (8) | 19.3 s | 14 | 1.60 |
+| 7-2 TAKE YOUR TIME | Tunnel then pit: the spike wall is behind you, so jump the flames instead of waiting | 136×42 | 17 (6) | 20.1 s | 9 | 1.35 |
+| 7-3 GET OVER IT | Switchback: the door flies back, and the way to it goes through your own shadow | 100×42 | 23 (8) | 29.7 s | 16 | 1.35 |
+| 7-4 STEP ON IT | Canyon: the steps up are invisible, and the wall gives you about one try | 140×34 | 15 (6) | 18.0 s | 12 | 1.50 |
+| 7-5 ECHO CHAMBER | Cave mouth: the wall chases you in, then your shadow does | 128×44 | 20 (7) | 23.8 s | 10 | 1.25 |
+| 7-6 SWITCHEROO | Pillar field: every jump swaps which stones are there | 142×36 | 24 (4) | 20.8 s | 11 | 1.65 |
+| 7-7 HARD TO GET | Island hops: runaway shards lure you onto stones that drop | 140×36 | 13 (5) | 18.8 s | 13 | 1.65 |
+| 7-8 THINK TWICE | False floor: some stones need a lucky hop first, and some punish it | 118×38 | 19 (7) | 18.5 s | 12 | 1.65 |
+| 7-9 PLAY CATCH | Zig-zag shafts (tall): the shards go where a jump cannot | 64×58 | 20 (5) | 26.6 s | 15 | 1.85 |
+| 7-10 LOW BRIDGE | The underpass: bridges that turn solid as you jump | 116×42 | 22 (5) | 26.1 s | 15 | 1.60 |
+| 7-11 ECHO GATE | The descent: spike wall, stones to count, then your shadow | 144×48 | 16 (6) | 26.9 s | 14 | 1.50 |
+
+Every hint is unchanged.

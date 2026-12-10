@@ -77,7 +77,7 @@ export const WORLDS = [
    "THE ECHO (7-1..7-5)",
    "THE SHIFT (7-6..7-10)"
   ],
-  "hellGate": "7-11 ECHO GATE (1.8 screens wide)",
+  "hellGate": "7-11 ECHO GATE (3.6 screens wide)",
   "fx": "dust"
  },
  {
