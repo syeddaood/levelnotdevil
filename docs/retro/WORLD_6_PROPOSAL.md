@@ -52,3 +52,23 @@ Contrast, next to the lowest and highest of Worlds 1 to 5:
 - Its stages go after Dawn's (positions 56 to 66), so existing saves keep their positions.
 - LDtk: enum `Mirage`, ground IntGrid value 6, its own auto-tile rule group and tileset row (y 208), levels `W6_1` … at worldX 8400.
 - Launch (map tab, 198 shards for the secret stage, site counts and a world card) is its own round after 6-11. Launched on 2026-12-06.
+
+## Rebuilt as long stages (2026-12-10)
+
+The owner asked for Worlds 5 to 7 to be rebuilt the way World 8 was: all eleven Mirage stages are now long multi-screen stages that follow [STAGE_DESIGN.md](../../STAGE_DESIGN.md) and pass its layout checks (none of them is in `scripts/layout-exempt.json` any more). Ids, titles, doors and positions stay the same, so saves, shards and story order carry over. Each stage keeps the trick of the one it replaces as its heart, grown into a journey with a late twist.
+
+| Stage | Route shape | Size | Traps (kinds) | Winning run | Careless runs | Narrowest jump |
+|---|---|---|---|---|---|---|
+| 6-1 THE OASIS | False floor: doors in plain sight bite; the way on is a step nobody can see | 126×32 | 16 (5) | 20.5 s | 15 | 1.20 |
+| 6-2 HEAT HAZE | Pillar field: invisible blocks hang over the gaps, and later one is the only way across | 127×34 | 18 (5) | 21.3 s | 11 | 1.15 |
+| 6-3 STILL THIRSTY | Switchback: the door sends you back, and the floors you crossed have changed | 100×46 | 30 (9) | 32.8 s | 13 | 1.25 |
+| 6-4 KNOCK KNOCK | Zig-zag shafts (tall): identical doors all the way down, and most of them bite | 60×62 | 21 (7) | 20.5 s | 15 | 1.00 |
+| 6-5 THE OTHER DOOR | Cave mouth: the door you can reach sends you to the one you couldn't | 104×44 | 27 (6) | 24.5 s | 16 | 1.50 |
+| 6-6 HOT SAND | Tunnel then pit: wait for the flames, but only on rock | 106×28 | 17 (6) | 22.8 s | 8 | 2.20 |
+| 6-7 LOW ROAD | Canyon: the easy low road floods, again and again | 128×34 | 14 (7) | 25.2 s | 13 | 1.95 |
+| 6-8 BACKDRAFT | Overhang run: fire comes out of the pit as you run up to it | 119×32 | 18 (5) | 21.4 s | 12 | 2.35 |
+| 6-9 MELTDOWN | Island hops: sand bridges melt behind you and the lava comes up with each one | 134×28 | 19 (5) | 23.2 s | 13 | 1.60 |
+| 6-10 NO RUSH | The underpass: flames make you want to wait, and the lava rises when you stand still | 104×40 | 23 (5) | 24.1 s | 9 | 1.75 |
+| 6-11 NOON GATE | The descent: lava below, steps you can't see, melting sand and lying doors | 140×44 | 18 (6) | 25.3 s | 14 | 1.20 |
+
+Every hint is unchanged.
