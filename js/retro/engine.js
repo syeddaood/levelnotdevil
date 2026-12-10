@@ -468,17 +468,18 @@ function sawPixels(cx, cy, rad, ang, out) {
   return out;
 }
 
-// The rocket's shape: a bullet with swept fins (draw.js shades it and adds the flame). Pointing left;
-// turned for right / down / up. 16x8 (8x16 when it dives).
+// The rocket's shape: a long pointed nose that widens into the body, swept fins and a nozzle
+// (draw.js shades it and adds the flame). Pointing left; turned for right / down / up.
+// 16x8 (8x16 when it dives).
 const ROCKET = [
-  '............XXXX',
-  '...XXXXXXXXXXXXX',
-  '.XXXXXXXXXXXXXX.',
-  'XXXXXXXXXXXXXXX.',
-  'XXXXXXXXXXXXXXX.',
-  '.XXXXXXXXXXXXXX.',
-  '...XXXXXXXXXXXXX',
-  '............XXXX'
+  '............XXX.',
+  '......XXXXXXXXX.',
+  '...XXXXXXXXXXXX.',
+  'XXXXXXXXXXXXXXXX',
+  'XXXXXXXXXXXXXXXX',
+  '...XXXXXXXXXXXX.',
+  '......XXXXXXXXX.',
+  '............XXX.'
 ];
 const ROCKET_VEL = { left: [-1, 0], right: [1, 0], down: [0, 1], up: [0, -1] };
 const ROCKET_RUNS = (() => {
