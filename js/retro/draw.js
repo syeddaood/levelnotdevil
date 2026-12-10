@@ -225,18 +225,18 @@ function pad(t) {
 }
 
 // The rocket. Every pixel the engine kills with (rocketPixels) is drawn, shaded by where it sits on
-// the rocket: a hot nose, a lit top, a pale band, a shaded belly and dark fins and tail. The flame,
+// the rocket: a hot pointed nose, a lit top, a pale band, a shaded belly, dark fins and a nozzle. The flame,
 // the smoke behind it and the burst when it breaks are only light and do not kill.
 // The map is the rocket pointing left, the same 16x8 shape as the engine's.
 const ROCKET_TONES = [
-  '............hbbb',
-  '...hhhhhhhhhbbbb',
-  '.nnbwwbbbbbbbsd.',
-  'nnnbwwbbbbbbbsd.',
-  'nnnbwwbbbbbbbsd.',
-  '.nsswwssssssssd.',
-  '...sssssssssdddd',
-  '............dddd'
+  '............hbb.',
+  '......hhhhhhbbb.',
+  '...nbbwwbbbbbbs.',
+  'nnnnbbwwbbbbbbsd',
+  'nnnnbbwwbbbbbbsd',
+  '...nsswwsssssss.',
+  '......ssssssddd.',
+  '............ddd.'
 ];
 function rocket(S, t) {
   const dir = ['left', 'right', 'down', 'up'].includes(t.def.dir) ? t.def.dir : 'left', side = dir === 'left' || dir === 'right';
@@ -258,8 +258,8 @@ function rocket(S, t) {
     };
     const f = Math.floor(S.time * 20) % 3;
     g.fillStyle = pal.jetGlow; back(4 + f, -1, 2, 2);                        // the flame: glow at its end,
-    g.fillStyle = pal.hazard; back(-1, -2, 3, 4); back(2, -1, 2 + f, 2);     // a flickering body (it starts in the notch between the fins),
-    g.fillStyle = pal.jetHot; back(-1, -1, 3 + (f === 1 ? 1 : 0), 2);        // and a hot core
+    g.fillStyle = pal.hazard; back(0, -2, 2, 4); back(2, -1, 2 + f, 2);      // a flickering body,
+    g.fillStyle = pal.jetHot; back(0, -1, 2 + (f === 1 ? 1 : 0), 2);         // and a hot core
     const drift = (S.time * 30) % 5;
     for (let i = 0; i < 4; i++) {                                            // smoke thinning out behind
       g.fillStyle = i < 2 ? pal.jetGlow : pal.far;
