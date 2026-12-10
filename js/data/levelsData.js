@@ -55,7 +55,7 @@ export const WORLDS = [
    "THE RHYTHM (5-1..5-5)",
    "THE RUSH (5-6..5-10)"
   ],
-  "hellGate": "5-11 DAWN GATE (2.6 screens wide)",
+  "hellGate": "5-11 DAWN GATE (2.5 screens wide)",
   "fx": "dust"
  },
  {
