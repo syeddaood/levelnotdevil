@@ -468,7 +468,7 @@ function sawPixels(cx, cy, rad, ang, out) {
   return out;
 }
 
-// The rocket: a bullet with swept fins, one solid colour, no flame. Drawn pointing left;
+// The rocket's shape: a bullet with swept fins (draw.js shades it and adds the flame). Pointing left;
 // turned for right / down / up. 16x8 (8x16 when it dives).
 const ROCKET = [
   '............XXXX',

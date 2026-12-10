@@ -56,7 +56,7 @@ function palette(th) {
     lit: mix(fill, edge, 0.32), litFar: mix(fill, edge, 0.16),        // edges: walls facing the light (left); walls facing away and undersides
     hi: mix(fill, edge, 0.07), low: mix(fill, shade, 0.5),            // the ground darkens with depth: hi, fill, low
     mark: mix(fill, shade, 0.55), deep: mix(shade, sky, 0.25),        // stone marks
-    hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5),
+    hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5), hazardLit: mix(hazard, th['ui/text'], 0.3),
     jetHot: mix(hazard, th['ui/text'], 0.65), jetGlow: mix(hazard, sky, 0.6),  // the jet trap: hot core, dark fringe
     portalInHole: mix(mix(sky, '#000000', 0.45), th['actor/goal'], 0.14), portalInGlow: mix(th['actor/goal'], sky, 0.62),      // portals: the dark inside, the fringe
     portalOutHole: mix(mix(sky, '#000000', 0.45), th['ui/muted'], 0.1), portalOutGlow: mix(th['ui/muted'], sky, 0.6)
@@ -222,6 +222,64 @@ function pad(t) {
   g.fillStyle = pal.edge; g.fillRect(x + 2, y - 2, 10, 2); g.fillRect(x + 4, y - 4, 6, 1); g.fillRect(x + 2, y - 3, 1, 1); g.fillRect(x + 11, y - 3, 1, 1);
   g.fillStyle = pal.text; g.fillRect(x, y - 6, 14, 2);
   if (t.def.mimic && t.state !== 'idle') { g.fillStyle = pal.hazard; for (let i = 0; i < 4; i++) g.fillRect(x + 1 + i * 4, y - 10, 2, 4); }
+}
+
+// The rocket. Every pixel the engine kills with (rocketPixels) is drawn, shaded by where it sits on
+// the rocket: a hot nose, a lit top, a pale band, a shaded belly and dark fins and tail. The flame,
+// the smoke behind it and the burst when it breaks are only light and do not kill.
+// The map is the rocket pointing left, the same 16x8 shape as the engine's.
+const ROCKET_TONES = [
+  '............hbbb',
+  '...hhhhhhhhhbbbb',
+  '.nnbwwbbbbbbbsd.',
+  'nnnbwwbbbbbbbsd.',
+  'nnnbwwbbbbbbbsd.',
+  '.nsswwssssssssd.',
+  '...sssssssssdddd',
+  '............dddd'
+];
+function rocket(S, t) {
+  const dir = ['left', 'right', 'down', 'up'].includes(t.def.dir) ? t.def.dir : 'left', side = dir === 'left' || dir === 'right';
+  const tone = { n: pal.jetHot, h: pal.hazardLit, b: pal.hazard, w: pal.jetHot, s: pal.hazardDark, d: pal.hazardBase };
+  const x0 = Math.round(t.pos.x - (side ? 8 : 4)), y0 = Math.round(t.pos.y - (side ? 4 : 8));
+  snapOn();
+  for (const q of E.rocketPixels(t, [])) for (let i = 0; i < q.w; i++) {
+    const lx = q.x + i - x0, ly = q.y - y0;                       // where this pixel is on the rocket as drawn...
+    const sx = dir === 'left' ? lx : dir === 'right' ? 15 - lx : dir === 'down' ? 15 - ly : ly, sy = side ? ly : lx;   // ...and on the left-pointing map
+    g.fillStyle = tone[(ROCKET_TONES[sy] || '')[sx]] || pal.hazard;
+    px(q.x + i, q.y, 1, 1);
+  }
+  if (t.state === 'active' && !t.gone) {
+    // behind the tail: u px back from it, v px across from the centre line; nothing is drawn further back than the rocket has flown
+    const back = (u, v, len, wid) => {
+      if (u + len > (t.dist || 0)) return;
+      if (dir === 'left') px(x0 + 16 + u, y0 + 4 + v, len, wid); else if (dir === 'right') px(x0 - u - len, y0 + 4 + v, len, wid);
+      else if (dir === 'down') px(x0 + 4 + v, y0 - u - len, wid, len); else px(x0 + 4 + v, y0 + 16 + u, wid, len);
+    };
+    const f = Math.floor(S.time * 20) % 3;
+    g.fillStyle = pal.jetGlow; back(4 + f, -1, 2, 2);                        // the flame: glow at its end,
+    g.fillStyle = pal.hazard; back(-1, -2, 3, 4); back(2, -1, 2 + f, 2);     // a flickering body (it starts in the notch between the fins),
+    g.fillStyle = pal.jetHot; back(-1, -1, 3 + (f === 1 ? 1 : 0), 2);        // and a hot core
+    const drift = (S.time * 30) % 5;
+    for (let i = 0; i < 4; i++) {                                            // smoke thinning out behind
+      g.fillStyle = i < 2 ? pal.jetGlow : pal.far;
+      const sz = i < 2 ? 2 : 1; back(Math.round(9 + i * 5 + drift), (i % 2 ? 0 : -2) + (i > 1 ? 1 : 0), sz, sz);
+    }
+  }
+  if (t.gone && t.boomT != null && S.time - t.boomT < 0.3) {                 // it bursts: a flash, shards flying out, a ring of smoke
+    const k = (S.time - t.boomT) / 0.3, cx = Math.round(t.pos.x), cy = Math.round(t.pos.y);
+    g.fillStyle = pal.jetGlow;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = 5 + 11 * k; px(cx + Math.round(Math.cos(a) * r), cy + Math.round(Math.sin(a) * r), 1, 1); }
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + 0.4, r = 3 + 15 * k, sz = k < 0.6 ? 2 : 1;
+      g.fillStyle = i % 2 ? pal.hazard : pal.hazardDark;
+      px(cx + Math.round(Math.cos(a) * r) - 1, cy + Math.round(Math.sin(a) * r * 0.8) - 1, sz, sz);
+    }
+    const core = Math.round(5 * (1 - k));                                    // the flash: a diamond that shrinks
+    g.fillStyle = k < 0.25 ? pal.text : pal.jetHot;
+    for (let dy = -core; dy <= core; dy++) { const half = core - Math.abs(dy); px(cx - half, cy + dy, half * 2 + 1, 1); }
+  }
+  snapOff();
 }
 
 // A portal: an oval gateway the size of the area that warps you (12 x 26 art px, standing on p).
@@ -394,14 +452,7 @@ function drawArt(S, camX, camY) {
       if (t.state === 'active' && !t.gone) saw(t.pos.x, t.pos.y, Math.max(1, Math.round(t.rad * t.emerge)), t.def.drop && !t.landed ? 0 : -S.time * 14 * (t.def.dir || 0));
     }
     if (t.kind === 'sawPath' && !t.def.half) saw(t.pos.x, t.pos.y, t.rad, -S.time * 14);
-    if (t.kind === 'rocket') {
-      g.fillStyle = pal.hazard;
-      snapOn(); for (const r of E.rocketPixels(t, [])) px(r.x, r.y, r.w, r.h); snapOff();   // the exact pixels that kill
-      if (t.gone && t.boomT != null && S.time - t.boomT < 0.3) {               // it breaks into a few chunks
-        const k = (S.time - t.boomT) / 0.3, n = { x: Math.round(t.pos.x), y: Math.round(t.pos.y) };
-        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4]]) g.fillRect(n.x + dx * 14 * k - 1, n.y + dy * 10 * k - 1, 3, 3);
-      }
-    }
+    if (t.kind === 'rocket') rocket(S, t);
     if (t.kind === 'popup' && t.def.style === 'flame') flame(S, t);
     if (t.kind === 'shard' && !t.got) shard(S, Math.round(t.box.x + 4 + (t.hop && t.hop.spring > 0 ? ((Math.floor(S.time * 60) % 2) ? 1 : -1) : 0)), Math.round(t.box.y + 5));
     if (t.kind === 'pad') pad(t);
