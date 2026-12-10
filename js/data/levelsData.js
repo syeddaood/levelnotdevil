@@ -66,7 +66,7 @@ export const WORLDS = [
    "THE MIRAGE (6-1..6-5)",
    "THE HEAT (6-6..6-10)"
   ],
-  "hellGate": "6-11 NOON GATE (1.3 screens wide)",
+  "hellGate": "6-11 NOON GATE (3.5 screens wide)",
   "fx": "dust"
  },
  {
