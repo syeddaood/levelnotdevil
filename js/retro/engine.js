@@ -520,7 +520,8 @@ function flamePixels(S, t, out) {
   const k = t.rise || 0; if (k <= 0) return out;
   const len = (d === 'up' || d === 'down') ? Hd : Wd;
   for (let i = 0; i < len * k; i += 2) {
-    const wob = ((hash(i, Math.floor(S.time * 24)) % 5) - 2), wide = 8 - Math.floor(i / len * 5) + (hash(i, 3) % 2);
+    // the jet sways like a flame: steady at the mouth, up to 2 px either way at the tip, in a wave that travels outward
+    const wob = Math.round(Math.sin(i * 0.42 - S.time * 15) * (0.5 + 1.5 * i / len)), wide = 8 - Math.floor(i / len * 5) + (hash(i, 3) % 2);
     if (d === 'up') out.push(R(x0 + 8 - wide / 2 + wob, y0 + Hd - 3 - i, wide, 2));
     else if (d === 'down') out.push(R(x0 + 8 - wide / 2 + wob, y0 + 3 + i, wide, 2));
     else if (d === 'right') out.push(R(x0 + 3 + i, y0 + 8 - wide / 2 + wob, 2, wide));
@@ -755,7 +756,7 @@ function runScript(def, script, maxT = 25, keepDead, opts) {
   return { S, trail, won: S.won, dead: S.dead, killer: S.killer, time: +S.time.toFixed(2), x: +(S.p.x / T).toFixed(2), y: +(S.p.y / T).toFixed(2), step: sp.index, shards: S.shards || 0 };
 }
 
-const API = { T, PHYS, PW, PH, DT, SPRING, twoAxis, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels, swapSolid };
+const API = { T, PHYS, PW, PH, DT, SPRING, twoAxis, build, step, runScript, scriptPlayer, solidAt, tr, ov, popupRise, playerPixels, rocketPixels, flamePixels, swapSolid };
 
 export const Engine = API;
 export default API;

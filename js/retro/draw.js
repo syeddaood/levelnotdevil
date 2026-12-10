@@ -56,7 +56,8 @@ function palette(th) {
     lit: mix(fill, edge, 0.32), litFar: mix(fill, edge, 0.16),        // edges: walls facing the light (left); walls facing away and undersides
     hi: mix(fill, edge, 0.07), low: mix(fill, shade, 0.5),            // the ground darkens with depth: hi, fill, low
     mark: mix(fill, shade, 0.55), deep: mix(shade, sky, 0.25),        // stone marks
-    hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5)
+    hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5),
+    jetHot: mix(hazard, th['ui/text'], 0.65), jetGlow: mix(hazard, sky, 0.6)   // the jet trap: hot core, dark fringe
   };
   palCache.set(th, p);
   return p;
@@ -158,28 +159,53 @@ function saw(cx, cy, rad, ang) {
   snapOff();
 }
 
+// The jet trap (fire, steam, lightning: one shape in each world's hazard colour).
+// The slabs drawn in the hazard colour are exactly the ones the engine kills with (flamePixels):
+// a column that narrows to its tip and sways. Inside them a hot core fades out toward the tip.
+// The thin dark fringe, the tip and the sparks are only light and do not kill.
 function flame(S, t) {
   const { c, r, w, h } = t.cells, d = t.def.dir, x0 = c * T, y0 = r * T, Wd = w * T, Hd = h * T;
+  const vert = d === 'up' || d === 'down', len = vert ? Hd : Wd;
+  // a rectangle given from the mouth: u px along the jet, v px across it (0 = the centre line)
+  const L = (u, v, ul, vl) => {
+    if (d === 'up') px(x0 + 8 + v, y0 + Hd - u - ul, vl, ul); else if (d === 'down') px(x0 + 8 + v, y0 + u, vl, ul);
+    else if (d === 'right') px(x0 + u, y0 + 8 + v, ul, vl); else px(x0 + Wd - u - ul, y0 + 8 + v, ul, vl);
+  };
+  const k = t.rise || 0, blink = Math.floor(S.time * 20) % 2;
+  snapOn();
   if (t.def.nozzle) {
-    g.fillStyle = pal.edge;
-    if (d === 'up') g.fillRect(x0 + 3, y0 + Hd - 3, 10, 3); else if (d === 'down') g.fillRect(x0 + 3, y0, 10, 3);
-    else if (d === 'right') g.fillRect(x0, y0 + 3, 3, 10); else g.fillRect(x0 + Wd - 3, y0 + 3, 3, 10);
-    if (t.warn && Math.floor(S.time * 20) % 2) {
-      g.fillStyle = pal.hazard;
-      const sx = d === 'up' ? x0 + 6 : d === 'right' ? x0 + 4 : d === 'left' ? x0 + Wd - 6 : x0 + 6, sy = d === 'up' ? y0 + Hd - 6 : y0 + 6;
-      g.fillRect(sx, sy, 2, 2);
+    g.fillStyle = pal.cap; L(0, -7, 1, 14);                        // base plate
+    g.fillStyle = pal.cap; L(1, -5, 3, 7);                         // collar, lit side
+    g.fillStyle = pal.cap2; L(1, 2, 3, 3);                         // collar, far side
+    g.fillStyle = k > 0 ? pal.jetHot : (t.warn && blink) ? pal.hazard : pal.lip; L(3, -3, 1, 6);   // the mouth
+    if (t.warn && k <= 0) {                                        // about to fire: a pilot light flickers over the mouth
+      g.fillStyle = pal.jetGlow; L(4, -2, 2, 4);
+      g.fillStyle = blink ? pal.hazard : pal.jetHot; L(4, -1, 2 + blink, 2);
     }
   }
-  const k = t.rise || 0; if (k <= 0) return;
-  const len = (d === 'up' || d === 'down') ? Hd : Wd;
-  for (let i = 0; i < len * k; i += 2) {
-    const wob = ((hash(i, Math.floor(S.time * 24)) % 5) - 2), wide = 8 - Math.floor(i / len * 5) + (hash(i, 3) % 2);
-    g.fillStyle = i % 6 < 2 ? pal.text : pal.hazard;
-    if (d === 'up') g.fillRect(x0 + 8 - wide / 2 + wob, y0 + Hd - 3 - i, wide, 2);
-    else if (d === 'down') g.fillRect(x0 + 8 - wide / 2 + wob, y0 + 3 + i, wide, 2);
-    else if (d === 'right') g.fillRect(x0 + 3 + i, y0 + 8 - wide / 2 + wob, 2, wide);
-    else g.fillRect(x0 + Wd - 3 - i, y0 + 8 - wide / 2 + wob, 2, wide);
+  if (k <= 0) { snapOff(); return; }
+  const slabs = E.flamePixels(S, t, []);
+  const across = q => vert ? q.w : q.h;
+  // one slab, narrowed by `inset` px on each side (a negative inset widens it)
+  const slab = (q, inset) => vert ? px(q.x + inset, q.y, q.w - 2 * inset, q.h) : px(q.x, q.y + inset, q.w, q.h - 2 * inset);
+  g.fillStyle = pal.jetGlow; for (const q of slabs) slab(q, -1);
+  const tip = slabs[slabs.length - 1];
+  if (tip && k >= 1) {                                             // the tip tapers to a point past the last slab
+    const cx = vert ? tip.x + tip.w / 2 : tip.y + tip.h / 2, far = d === 'up' ? tip.y : d === 'down' ? tip.y + tip.h : d === 'left' ? tip.x : tip.x + tip.w;
+    const sgn = (d === 'up' || d === 'left') ? -1 : 1, fl = Math.floor(S.time * 12) % 2;
+    for (const [o, wd] of [[0, 2], [2, 1 + fl]]) {
+      if (vert) px(cx - wd / 2, sgn < 0 ? far - o - 2 : far + o, wd, 2); else px(sgn < 0 ? far - o - 2 : far + o, cx - wd / 2, 2, wd);
+    }
   }
+  g.fillStyle = pal.hazard; for (const q of slabs) slab(q, 0);
+  g.fillStyle = pal.jetHot; for (const q of slabs) if (across(q) >= 5) slab(q, 2);
+  g.fillStyle = pal.text; for (const q of slabs) if (across(q) >= 7) slab(q, 3);
+  if (k >= 1) for (let n = 0; n < 3; n++) {                        // sparks drift off the upper half
+    const hn = hash(c * 7 + n, r), ph = (S.time * (1.3 + (hn % 5) / 10) + (hn % 97) / 97) % 1;
+    const u = len * (0.45 + 0.7 * ph), v = ((hn >>> 4) % 2 ? 1 : -1) * (3 + ph * (2 + (hn >>> 6) % 4));
+    g.fillStyle = ph < 0.5 ? pal.hazard : pal.jetGlow; L(Math.round(u), Math.round(v), 1, 1);
+  }
+  snapOff();
 }
 
 function shard(S, cx, cy) {
