@@ -24,6 +24,21 @@ Chosen by the improvement loop (the owner decided on 2026-12-05 that new worlds 
 | 9-4 CLOCKING OFF | The machines watch you: stop on a floor and it moves. Keep working, and learn where you may stop. | Switchback |
 | 9-5 ASSEMBLY LINE | Floors that carry you deliver you into danger unless you get off at the right spot. The door's finale. | Island hops |
 
+## Stages of Door 18 and the Hell Gate
+
+The metal never goes back down, and the stages only go down, so each pour is planned: it fills what the route has already left, or it races you to a door just above where it stops. Every pour starts below the stage (lava kills below its start row even before it fires).
+
+| Stage | Idea | Route shape |
+|---|---|---|
+| 9-6 FIRST POUR | First meeting: the canyon floods once you've crossed it, and the catwalks you climb out on crumble behind you. Late on, the last catwalk crumbles from the far end, toward you. | Canyon |
+| 9-7 CATWALK | Every catwalk that falls lets the metal up a step, so the slow way across raises the danger. The wide, sturdy catwalk drops; the thin one holds. Late on, the same fork the other way round. | Pillar field |
+| 9-8 SLAG HEAP | A race downhill toward the rising metal. Slag steps give way if you stand on them, and the shortcut drop lands on a shelf the metal floods. Late on, the only way into the door is to stand still on its roof. | The descent |
+| 9-9 SLOW BURN | The metal only rises while you stand still, so you wait for the flames and saws by hopping in place. Late on, a niche with spikes in its roof where hopping kills, and a ferry that only moves while you stand. | Zig-zag shafts (tall) |
+| 9-10 CRUCIBLE | The door's finale: the pour starts at the cave mouth and follows you a row at a time, catwalks crumble, and a bait shard sits where the metal comes first. Late on, the high road you kept to all stage falls, and the low road along the metal is the way out. | Cave mouth |
+| 9-11 FOUNDRY GATE | Hell Gate: ride the Door 17 machines (shuttles, presses, rams, carriers, a ferry, a lift) over the Door 18 pour while catwalks crumble. Late on, you must stand still at the last gap: it starts the pour and slides out the bridge, so cross before the metal reaches it. | Spiral down |
+
+![Stage 9-10 CRUCIBLE before anything fires](w9/9-10-crucible.png)
+
 ## Palette
 
 A soot-black sky with a furnace glow. The ground is warm grey iron with pale copper edges. Hazards are molten orange, the door is cool cyan and shards are lime.
