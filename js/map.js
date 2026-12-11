@@ -568,4 +568,27 @@ export function initMap() {
   document.getElementById('gy-edge-prev')?.addEventListener('click', e => { e.preventDefault(); switchWorld(-1); });
   document.getElementById('gy-edge-next')?.addEventListener('click', e => { e.preventDefault(); switchWorld(1); });
   playEl?.addEventListener('click', e => { e.preventDefault(); enterSelected(); });
+  initParallax();
+}
+
+/** Scenery shifts a few pixels with the pointer (--px/--py, -1 to 1) so the 2.5D
+ * graveyard has depth. Not on touch screens, not with reduced motion. */
+function initParallax() {
+  if (!screenEl || !stageEl) return;
+  const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  let raf = 0, nx = 0, ny = 0;
+  const apply = () => {
+    raf = 0;
+    stageEl.style.setProperty('--px', nx.toFixed(3));
+    stageEl.style.setProperty('--py', ny.toFixed(3));
+  };
+  screenEl.addEventListener('pointermove', e => {
+    if (reduce.matches || e.pointerType === 'touch') return;
+    const r = screenEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+    ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+  screenEl.addEventListener('pointerleave', () => { nx = 0; ny = 0; if (!raf) raf = requestAnimationFrame(apply); });
 }
