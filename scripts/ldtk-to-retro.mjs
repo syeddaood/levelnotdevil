@@ -81,6 +81,12 @@ export function convert(project) {
           const t = { id: name, kind: 'rule', rect: rect(e), effect: eff, trig: trig(e) }; if (eff === 'freeze' || eff === 'speed') t.value = val(e, 'Value');
           push(t); break;
         }
+        case 'Gadget': {   // the newer traps: settings as JSON, position from where the entity sits
+          const t = { id: name, ...JSON.parse(val(e, 'Json')) };
+          if (t.at) t.at = [c, r];
+          if (t.rect) t.rect = rect(e);
+          push(t); break;
+        }
         case 'GravityClock': push({ id: name, kind: 'gclock', period: val(e, 'Period'), trig: trig(e) }); break;
         case 'Lava': push({ id: name, kind: 'lava', row: val(e, 'StartRow'), stop: val(e, 'StopRow'), speed: val(e, 'Speed'), trig: trig(e) }); break;
       }
