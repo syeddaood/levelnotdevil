@@ -32,3 +32,10 @@ sits sets the trap's position.
 
 ## Door 19 stages
 
+| Stage | Hint | Size | Start of stage |
+|---|---|---|---|
+| 10-1 TICK TOCK | wait for it. not there. | 112×44 | [screenshot](w10/10-1-tick-tock.png) |
+| 10-2 ROUND ABOUT | what goes around. | 120×32 | [screenshot](w10/10-2-round-about.png) |
+| 10-3 BAD BOUNCE | it'll be back. | 68×52 | [screenshot](w10/10-3-bad-bounce.png) |
+| 10-4 CLOSING TIME | we're closing. hurry up. | 134×46 | [screenshot](w10/10-4-closing-time.png) |
+| 10-5 CLOCK TOWER | all the parts still work. | 100×46 | [screenshot](w10/10-5-clock-tower.png) |
