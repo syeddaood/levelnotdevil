@@ -73,7 +73,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Runaway shard (it hops onto the trap) | Shard `Hops` | 7-7, 7-9, 7-11 |
 
 ## Twenty newer traps
-These work in the engine, have Stage Builder tools, and each has a test room in `scripts/retro-trap-tests.mjs`. In LDtk each one is a `Gadget` entity whose `Json` field holds the trap as JSON (`kind` below); where the entity sits sets its position. Used in story stages so far: pendulum blade (10-1, 10-4, 10-5), fire bar (10-2, 10-4, 10-5), bouncing saw (10-3, 10-4, 10-5), crawler (10-5), slam gate (10-3, 10-4, 10-5).
+These work in the engine, have Stage Builder tools, and each has a test room in `scripts/retro-trap-tests.mjs`. In LDtk each one is a `Gadget` entity whose `Json` field holds the trap as JSON (`kind` below); where the entity sits sets its position. Used in story stages so far: pendulum blade (10-1, 10-4, 10-5, 10-8, 10-9, 10-11); fire bar (10-2, 10-4, 10-5, 10-11); bouncing saw (10-3, 10-4, 10-5, 10-11); crawler (10-5); slam gate (10-3, 10-4, 10-5); vanishing tiles (10-8, 10-10, 10-11); bubble lift (10-9); liar flag (10-10, 10-11); key and lock (10-7, 10-11); button (10-6, 10-8, 10-10, 10-11).
 
 | Trap | `kind` and main fields | What it does | Looks like before it acts |
 |---|---|---|---|
