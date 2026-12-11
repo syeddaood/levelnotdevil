@@ -72,6 +72,36 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Spike wall (no time to think) | SpikeWall | 7-2, 7-4, 7-5, 7-11 |
 | Runaway shard (it hops onto the trap) | Shard `Hops` | 7-7, 7-9, 7-11 |
 
+## Twenty newer traps
+These work in the engine, have Stage Builder tools, and each has a test room in `scripts/retro-trap-tests.mjs`. They are **not LDtk entities yet**, so no story stage uses them; a stage file can carry them as plain trap JSON (`kind` below).
+
+| Trap | `kind` and main fields | What it does | Looks like before it acts |
+|---|---|---|---|
+| Pendulum blade | `pendulum`: `at` (pivot under a ceiling), `len`, `swing`, `period`, `phase` | A crescent blade swings on a chain. Pass under while it is out to one side | Visible |
+| Fire bar | `firebar`: `at` (a ground block), `len`, `speed` (turns per second), `dir` | A bar of fireballs turns round its block | Visible |
+| Bouncing saw | `bouncer`: `at`, `vel` [across, down] in tiles per second | A saw that bounces off walls, floor and ceiling | Visible |
+| Crawler | `crawler`: `rect` (the block), `speed`, `dir`, `phase` | A saw that crawls round the outline of its block, underneath too | Visible |
+| Mortar | `mortar`: `at`, `period`, `flight`, `arc`; `targets` (cells) or aimed | Lobs bombs at where you stand when it fires (or at fixed cells). A blinking mark shows where each will land. The bomb and its blast kill | Visible |
+| Storm cloud | `cloud`: `at`, `period`, `warn`, `speed` | Follows you, stops for `warn` seconds with red eyes, then strikes straight down. Nothing shows where the bolt will land | Visible |
+| Seeker | `seeker`: `at`, `speed` | Flies at you, but only while you move or are in the air. Stand still and it freezes | Visible (eye shut) |
+| Gravity well | `well`: `at`, `radius`, `pull` | Drags you sideways toward it and bends your jumps toward its core. The core kills | Visible |
+| Vanishing tiles | `countdown`: `rect`, `life` (seconds, default 0.9), `back` | Each tile is gone `life` seconds after you first step on it. No number or shake is shown | Ground |
+| Quicksand | `sand`: `rect` | You move at half speed and sink; you die when your head goes under. You can always hop out | Visible |
+| Conveyor | `belt`: `rect` (one row), `speed` (minus = left), `show` (the way the arrows point) | Carries you while you stand on it. With `show` opposite to `speed` the arrows lie | Visible (a lying one looks honest) |
+| Shy block | `shy`: `rect` | Solid only while you face away from its middle | A block with eyes, or a dashed outline |
+| Bubble lift | `bubble`: `at`, `rise`, `speed`, `hold`, `period` | Rises when you stand on it, shakes for `hold` seconds at the top, pops, and comes back | Visible |
+| Slam gate | `gate`: `rect` (the doorway), `speed` | A shutter drops from the ceiling and crushes. Fast, it seals the way back; slow, it is a door to race | Nothing |
+| Liar flag | `liarFlag`: `at` | A checkpoint flag, pixel for pixel. Reaching it saves nothing and sets off every trap with `After` = the flag | A checkpoint flag |
+| Key and lock | `key`: `at`, `hops` | The door stays shut (padlock) until every key is picked up. With `hops` the key runs away like a runaway shard | Visible |
+| Button | `button`: `at` | Stepping on it sets off every trap with `After` = the button. Good and bad buttons look the same | Visible |
+| Twin | `twin`: `at` | A second you, driven by your keys with left and right swapped. Anything that kills it kills you | Visible |
+| Blackout zone | `rule` with `effect: 'dark'` | Inside it you see only a small circle round yourself | Nothing |
+| Lag zone | `rule` with `effect: 'lag'`, `value` (seconds, default 0.33) | Inside it your keys arrive late. A faint echo shows where they still are | Nothing |
+
+A button or a liar flag that stands on a floor which falls or moves goes with it.
+
+![The twenty newer traps, one test room each](traps/twenty-newer-traps.png)
+
 ## Placement rules (what makes a trap "make sense")
 1. **Each trap is on the natural route.** It hits what a first-time player does: runs, jumps the visible danger, walks to the door, uses the obvious spring or warp.
 2. **Each death teaches one thing.** At most one trap per ~5 tiles of route.

@@ -59,7 +59,10 @@ function palette(th) {
     hazardDark: mix(hazard, sky, 0.3), hazardBase: mix(hazard, sky, 0.5), hazardLit: mix(hazard, th['ui/text'], 0.3),
     jetHot: mix(hazard, th['ui/text'], 0.65), jetGlow: mix(hazard, sky, 0.6),  // the jet trap: hot core, dark fringe
     portalInHole: mix(mix(sky, '#000000', 0.45), th['actor/goal'], 0.14), portalInGlow: mix(th['actor/goal'], sky, 0.62),      // portals: the dark inside, the fringe
-    portalOutHole: mix(mix(sky, '#000000', 0.45), th['ui/muted'], 0.1), portalOutGlow: mix(th['ui/muted'], sky, 0.6)
+    portalOutHole: mix(mix(sky, '#000000', 0.45), th['ui/muted'], 0.1), portalOutGlow: mix(th['ui/muted'], sky, 0.6),
+    sand: mix(fill, edge, 0.3), sandLit: mix(edge, fill, 0.35), sandDark: mix(fill, shade, 0.3),                         // quicksand
+    cloud: mix(th['ui/muted'], th['ui/text'], 0.12), cloudLit: mix(th['ui/muted'], th['ui/text'], 0.55), cloudDark: mix(th['ui/muted'], sky, 0.38),   // the storm cloud
+    goalLit: mix(th['actor/goal'], th['ui/text'], 0.45), goalDim: mix(th['actor/goal'], sky, 0.45)                        // buttons
   };
   palCache.set(th, p);
   return p;
@@ -319,11 +322,325 @@ function swapGhost(t) {
   snapOff();
 }
 
+// ---- twenty more traps ---------------------------------------------------------------
+// Each hazard is drawn from the same pixels the engine kills with; glows, marks, chains and
+// smoke are only light and do not kill.
+
+// A saw with a lit side, a dark side, a hub and bright teeth (the bouncing saw and the crawler).
+function saw2(cx, cy, rad, ang) {
+  snapOn(); const X = Math.round(cx), Y = Math.round(cy);
+  for (const q of E.sawPixels(cx, cy, rad, ang, [])) for (let i = 0; i < q.w; i++) {
+    const dx = q.x + i - X + 0.5, dy = q.y - Y + 0.5, d = Math.hypot(dx, dy);
+    g.fillStyle = d > rad ? pal.jetHot : d < 3.6 ? pal.hazardBase : dx + dy < -rad * 0.45 ? pal.hazardLit : dx + dy > rad * 0.6 ? pal.hazardDark : pal.hazard;
+    px(q.x + i, q.y, 1, 1);
+  }
+  snapOff();
+}
+
+function pendulum(S, t) {
+  snapOn();
+  const ux = Math.sin(t.ang), uy = Math.cos(t.ang), X = Math.round(t.pos.x), Y = Math.round(t.pos.y);
+  g.fillStyle = pal.cap2; px(t.pivot.x - 4, t.pivot.y, 8, 2); g.fillStyle = pal.lip; px(t.pivot.x - 2, t.pivot.y + 2, 4, 2);     // the bracket
+  for (let s = 5, i = 0; s < t.len + 2; s += 4, i++) { g.fillStyle = i % 2 ? pal.muted : pal.edge; px(Math.round(t.pivot.x + ux * s) - 1, Math.round(t.pivot.y + uy * s) - 1, 2, 2); }   // the chain
+  for (const q of E.bladePixels(t)) for (let i = 0; i < q.w; i++) {
+    const dx = q.x + i - X + 0.5, dy = q.y - Y + 0.5, rim = Math.hypot(dx, dy), back = Math.hypot(dx + ux * 7, dy + uy * 7);
+    g.fillStyle = rim > 8.6 ? pal.jetHot : back < 11 ? pal.hazardDark : pal.hazard;        // a bright cutting edge, a dark back
+    px(q.x + i, q.y, 1, 1);
+  }
+  snapOff();
+}
+
+function firebar(S, t) {
+  snapOn();
+  const X = Math.round(t.pos.x), Y = Math.round(t.pos.y), n = t.def.len || 5, fl = Math.floor(S.time * 14) % 2;
+  const at = i => [Math.round(t.pos.x + Math.cos(t.ang) * i * 8), Math.round(t.pos.y + Math.sin(t.ang) * i * 8)];
+  g.fillStyle = pal.jetGlow; for (let i = 1; i <= n; i++) { const [x, y] = at(i); px(x - 4, y - 2, 8, 4); px(x - 2, y - 4, 4, 8); }
+  g.fillStyle = pal.hazard; for (const q of E.firebarPixels(t)) px(q.x, q.y, q.w, q.h);
+  for (let i = 1; i <= n; i++) { const [x, y] = at(i); g.fillStyle = (i + fl) % 2 ? pal.jetHot : pal.text; px(x - 1, y - 1, 2, 2); }
+  g.fillStyle = pal.cap2; px(X - 3, Y - 3, 6, 6); g.fillStyle = pal.cap; px(X - 3, Y - 3, 6, 1); px(X - 3, Y - 3, 1, 6); g.fillStyle = pal.lip; px(X - 1, Y - 1, 2, 2);   // the hub
+  snapOff();
+}
+
+function mortar(S, t) {
+  snapOn();
+  const X = Math.round(t.pos.x), y0 = Math.round(t.pos.y) + 7, kick = t.fireT != null && S.time - t.fireT < 0.1 ? 1 : 0;
+  g.fillStyle = pal.cap2; px(X - 7, y0 - 8 + kick, 14, 8 - kick);                           // the pot
+  g.fillStyle = pal.cap; px(X - 7, y0 - 8 + kick, 2, 8 - kick); px(X - 8, y0 - 11 + kick, 16, 3);
+  g.fillStyle = pal.lip; px(X - 7, y0 - 4, 14, 1); px(X + 5, y0 - 8 + kick, 2, 8 - kick); g.fillStyle = pal.deep; px(X - 5, y0 - 11 + kick, 10, 2);
+  g.fillStyle = pal.cap2; px(X - 9, y0 - 1, 18, 1);
+  if (kick) { g.fillStyle = pal.jetHot; px(X - 3, y0 - 15, 6, 4); g.fillStyle = pal.jetGlow; px(X - 4, y0 - 18, 8, 3); }
+  for (const q of t.shots) {
+    const tx = Math.round(q.to.x), ty = Math.round(q.to.y) + 4;
+    if (q.boom == null) {
+      if (Math.floor(S.time * (5 + 12 * q.k)) % 2) {                                          // the landing mark blinks faster as the bomb comes down
+        g.fillStyle = pal.text; px(tx - 7, ty, 3, 1); px(tx - 1, ty, 2, 1); px(tx + 4, ty, 3, 1);
+        px(tx - 2, ty - 8, 5, 1); px(tx - 1, ty - 7, 3, 1); px(tx, ty - 6, 1, 1);
+      }
+      const a = E.shotAt(q), x = Math.round(a.x), y = Math.round(a.y);
+      g.fillStyle = pal.hazard; for (const b of E.mortarPixels({ shots: [q] })) px(b.x, b.y, b.w, b.h);
+      g.fillStyle = pal.hazardDark; px(x - 1, y + 1, 4, 2); px(x - 2, y + 2, 5, 1);
+      g.fillStyle = Math.floor(S.time * 16) % 2 ? pal.jetHot : pal.text; px(x - 2, y - 2, 2, 2);
+    } else if (q.boom < 0.12) {
+      g.fillStyle = pal.jetHot; for (const b of E.mortarPixels({ shots: [q] })) px(b.x, b.y, b.w, b.h);
+      g.fillStyle = pal.text; for (let dy = -7; dy <= 3; dy++) { const half = Math.floor(Math.sqrt(52 - dy * dy)); px(tx - half, ty - 4 + dy, half * 2 + 1, 1); }
+    } else {
+      const k = (q.boom - 0.12) / 0.33;                                                        // smoke rolling away
+      for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6, r = 9 + 12 * k, sz = k < 0.5 ? 3 : 2; g.fillStyle = i % 2 ? pal.jetGlow : pal.far; px(tx + Math.round(Math.cos(a) * r) - 1, ty - 4 + Math.round(Math.sin(a) * r * 0.8), sz, sz); }
+    }
+  }
+  snapOff();
+}
+
+function cloud(S, t) {
+  snapOn();
+  const X = Math.round(t.pos.x), Y = Math.round(t.pos.y), fl = Math.floor(S.time * 18) % 2, charge = t.lock || t.bolt > 0;
+  if (t.bolt > 0) {
+    const sh = E.boltPixels(t);
+    g.fillStyle = pal.jetGlow; for (const q of sh) px(q.x - 1, q.y, q.w + 2, q.h);
+    g.fillStyle = pal.jetHot; for (const q of sh) px(q.x, q.y, q.w, q.h);
+    g.fillStyle = pal.text; for (const q of sh) px(q.x + 1, q.y, 1, q.h);
+    g.fillStyle = pal.jetHot; for (let i = 0; i < 5; i++) px(X - 8 + i * 4 + (fl ? 1 : 0), t.end - 2 - (i % 2) * 2, 1, 1);
+  }
+  g.fillStyle = pal.cloud;                                                                    // three puffs on a flat-bottomed body
+  px(X - 12, Y - 9, 10, 3); px(X - 3, Y - 11, 12, 5); px(X + 8, Y - 8, 8, 2); px(X - 17, Y - 6, 35, 9); px(X - 15, Y + 3, 31, 3);
+  px(X - 13, Y - 10, 8, 1); px(X - 2, Y - 12, 10, 1); px(X - 18, Y - 4, 1, 5); px(X + 18, Y - 4, 1, 5);
+  g.fillStyle = pal.cloudLit; px(X - 12, Y - 10, 6, 1); px(X - 13, Y - 9, 9, 1); px(X - 2, Y - 12, 9, 1); px(X - 3, Y - 11, 11, 1); px(X + 9, Y - 8, 6, 1); px(X - 17, Y - 6, 5, 1); px(X - 18, Y - 4, 1, 3);
+  g.fillStyle = pal.cloudDark; px(X - 16, Y + 2, 33, 1); px(X - 15, Y + 3, 31, 3); px(X + 16, Y - 2, 2, 4);
+  g.fillStyle = pal.sky; px(X - 15, Y + 5, 2, 1); px(X + 14, Y + 5, 2, 1); px(X - 5, Y + 5, 3, 1); px(X + 5, Y + 5, 2, 1);                     // a ragged belly
+  g.fillStyle = pal.sky; px(X - 9, Y - 3, 4, 4); px(X + 4, Y - 3, 4, 4); px(X - 10, Y - 5, 3, 1); px(X - 8, Y - 4, 3, 1); px(X + 6, Y - 5, 3, 1); px(X + 4, Y - 4, 3, 1);   // angry eyes
+  g.fillStyle = charge ? (fl ? pal.jetHot : pal.hazard) : pal.cloudLit; px(X - 8, Y - 2, 2, 2); px(X + 5, Y - 2, 2, 2);
+  if (charge) { g.fillStyle = pal.jetHot; px(X - 6 + (fl ? 4 : 0), Y + 4, 2, 1); px(X + 6 - (fl ? 4 : 0), Y + 3, 2, 1); }
+  snapOff();
+}
+
+function seeker(S, t) {
+  snapOn();
+  const x0 = Math.round(t.pos.x) - 8, y0 = Math.round(t.pos.y) - 7, on = t.state === 'active' && t.awake, p = S.p;
+  for (const q of E.seekerPixels(t)) {
+    const j = q.y - y0;
+    g.fillStyle = on ? (j < 4 ? pal.hazardLit : j > 10 ? pal.hazardDark : pal.hazard) : (j < 4 ? pal.hazardDark : pal.hazardBase);
+    px(q.x, q.y, q.w, q.h);
+  }
+  if (on) {                                                                                   // its eye is open, and on you
+    const lx = Math.sign(Math.round((p.x + p.w / 2 - t.pos.x) / 12)), ly = Math.sign(Math.round((p.y + p.h / 2 - t.pos.y) / 12));
+    g.fillStyle = pal.text; px(x0 + 4, y0 + 4, 8, 6); px(x0 + 5, y0 + 3, 6, 8);
+    g.fillStyle = pal.sky; px(x0 + 6 + lx * 2, y0 + 5 + ly, 4, 4);
+    g.fillStyle = pal.hazard; px(x0 + 7 + lx * 2, y0 + 6 + ly, 2, 2);
+  } else { g.fillStyle = pal.sky; px(x0 + 4, y0 + 7, 8, 1); g.fillStyle = pal.hazardDark; px(x0 + 4, y0 + 8, 8, 1); }   // shut while you stand still
+  snapOff();
+}
+
+// Countdown tiles show nothing: they are plain ground until the moment they are gone.
+function countdown(S, t) {
+  for (const k of t.cols) {
+    if (!k.gone) continue;
+    const a = S.time - (k.goneT || 0);
+    if (a < 0.25) { snapOn(); g.fillStyle = pal.cap2; for (let i = 0; i < 5; i++) px(k.box.x + 1 + i * 3, k.box.y + 2 + a * (60 + i * 25) + (i % 2) * 3, 2, 2); snapOff(); }
+  }
+}
+
+function sand(S, t) {
+  snapOn();
+  const { x, y, w, h } = t.rect;
+  g.fillStyle = pal.sand; px(x, y + 1, w, h - 1);
+  g.fillStyle = pal.sandDark; px(x, y + Math.round(h * 0.6), w, h - Math.round(h * 0.6));
+  for (let i = 0; i < w; i += 2) { const k = hash(i >> 1, 5) % 3; if (k) { g.fillStyle = pal.sand; px(x + i, y + Math.round(h * 0.6), 2, k); } }
+  for (let i = 0; i < w; i += 2) {                                                            // the surface ripples
+    const up = Math.sin(i * 0.5 + S.time * 3) > 0.3 ? 0 : 1;
+    g.fillStyle = pal.sandLit; px(x + i, y + up, 2, 2 - up);
+  }
+  for (let c = 0; c < w / 4; c++) {                                                           // grains trickle down
+    const hh = hash(c, 11), gy = ((hh % 97) / 97 * h + S.time * (5 + hh % 6)) % (h - 4);
+    g.fillStyle = (hh >>> 3) % 2 ? pal.sandLit : pal.sandDark; px(x + c * 4 + (hh >>> 5) % 3, y + 3 + Math.floor(gy), 1, 1);
+  }
+  snapOff();
+}
+
+function belt(S, t) {
+  snapOn();
+  const { x, y, w } = t.rect, v = t.def.speed || 4, show = t.def.show || Math.sign(v) || 1;
+  const off = ((S.time * Math.abs(v) * T * show) % 12 + 12) % 12;
+  g.fillStyle = pal.deep; px(x, y, w, 8);
+  g.fillStyle = pal.cap; px(x, y, w, 1);
+  g.fillStyle = pal.lip; px(x, y + 7, w, 1);
+  g.fillStyle = pal.sky; for (let i = -12; i < w; i += 4) { const tx = Math.round(x + i + (off % 4)); if (tx >= x && tx + 1 <= x + w) px(tx, y, 1, 1); }   // gaps in the tread
+  g.fillStyle = pal.text;
+  for (let i = -12; i < w; i += 12) {                                                         // painted arrows ride along
+    const ax = Math.round(x + i + off); if (ax < x + 3 || ax + 4 > x + w - 3) continue;
+    for (let k = 0; k < 5; k++) { const d = k < 3 ? k : 4 - k; px(ax + (show > 0 ? d : 2 - d), y + 1 + k, 2, 1); }
+  }
+  g.fillStyle = pal.cap2; px(x, y + 1, 2, 6); px(x + w - 2, y + 1, 2, 6);                     // rollers at each end
+  g.fillStyle = pal.cap; px(x, y + 1, 1, 6); px(x + w - 2, y + 1, 1, 6);
+  snapOff();
+}
+
+function shy(S, t) {
+  const b = t.box, ex = Math.round(b.x + b.w / 2), ey = Math.round(b.y + Math.min(b.h / 2, 8)), look = S.p.x + S.p.w / 2 < ex ? -1 : 1;
+  if (t.solid) {
+    drawBlock(S, b, t.cells, 0);
+    snapOn(); g.fillStyle = pal.text; px(ex - 6, ey - 3, 4, 5); px(ex + 2, ey - 3, 4, 5);      // it watches you while your back is turned
+    g.fillStyle = pal.sky; px(ex - 5 + look, ey - 2, 2, 3); px(ex + 3 + look, ey - 2, 2, 3); snapOff();
+  } else {
+    swapGhost(t);
+    snapOn(); g.fillStyle = pal.edge; px(ex - 6, ey, 4, 1); px(ex + 2, ey, 4, 1); snapOff();   // and hides when you look
+  }
+}
+
+const BUBBLE = (() => {                       // a soft cushion 24 x 16: its outline, drawn once
+  const on = (x, y) => Math.abs((x - 11.5) / 12) ** 3 + Math.abs((y - 7.5) / 8) ** 3 <= 1, rim = [];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 24; x++) if (on(x, y) && !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) rim.push([x, y]);
+  return { rim, shine: [[4, 4], [5, 3], [6, 3], [7, 2], [4, 5], [3, 6]], low: [[18, 12], [19, 11], [20, 10], [17, 13], [16, 13]] };
+})();
+function bubble(S, t) {
+  snapOn();
+  if (t.mode === 'gone') {
+    const a = t.popAt ? S.time - t.popAt.time : 9;
+    if (a < 0.25) { g.fillStyle = pal.text; for (let i = 0; i < 10; i++) { const an = i * Math.PI / 5, r = 9 + a * 70; px(t.popAt.x + 12 + Math.round(Math.cos(an) * r), t.popAt.y + 8 + Math.round(Math.sin(an) * r * 0.75), i % 2 ? 2 : 1, i % 2 ? 2 : 1); } }
+    snapOff(); return;
+  }
+  const warn = t.mode === 'pop', fl = Math.floor(S.time * 22) % 2, x = Math.round(t.box.x) + (warn && fl ? 1 : 0), y = Math.round(t.box.y);
+  g.fillStyle = warn && fl ? pal.jetHot : pal.text; for (const [i, j] of BUBBLE.rim) px(x + i, y + j, 1, 1);
+  g.fillStyle = pal.text; for (const [i, j] of BUBBLE.shine) px(x + i, y + j, 1, 1);
+  g.fillStyle = pal.muted; for (const [i, j] of BUBBLE.low) px(x + i, y + j, 1, 1);
+  snapOff();
+}
+
+// The slam gate: a heavy shutter with a row of teeth along its bottom edge. Only the part that has
+// come down out of the ceiling is drawn.
+function gate(S, t) {
+  const top = t.cells.r * T, bot = Math.round(t.box.y + t.box.h); if (bot <= top) return;
+  snapOn();
+  const x = t.box.x, w = t.box.w, by = Math.round(t.box.y), h = t.box.h;
+  const clip = (cx, cy, cw, ch) => { const y0 = Math.max(cy, top), y1 = Math.min(cy + ch, bot); if (y1 > y0) px(cx, y0, cw, y1 - y0); };
+  g.fillStyle = pal.low; clip(x, by, w, h - 4);
+  g.fillStyle = pal.cap2; clip(x, by, 2, h - 4); g.fillStyle = pal.cap; clip(x, by, 1, h - 4);                 // lit edge
+  g.fillStyle = pal.deep; clip(x + w - 2, by, 2, h - 4); clip(x + w / 2 - 1, by, 2, h - 4);                    // far edge and the seam down the middle
+  for (let j = h - 14; j > 0; j -= 16) {                                                                       // a band of rivets on every plate
+    g.fillStyle = pal.lip; clip(x + 2, by + j + 3, w - 4, 1);
+    g.fillStyle = pal.cap; clip(x + 4, by + j, 2, 2); clip(x + w - 6, by + j, 2, 2);
+  }
+  for (let i = 0; i < w; i += 8) for (let k = 0; k < 4; k++) { g.fillStyle = k ? pal.cap2 : pal.cap; clip(x + i + k, by + h - 4 + k, 8 - 2 * k, 1); }   // the teeth
+  g.fillStyle = pal.text; for (let i = 2; i < w - 5; i += 6) { clip(x + i, by + h - 8, 3, 1); clip(x + i + 1, by + h - 7, 3, 1); clip(x + i + 2, by + h - 6, 3, 1); }   // warning stripes
+  snapOff();
+}
+
+function liarFlag(S, t) {
+  const x = t.at[0] * T + 6, y = (t.at[1] + 1) * T + Math.round(t.drop || 0);                 // once touched it goes down, with its floor if that falls
+  g.fillStyle = pal.muted; g.fillRect(x, y - 18, 1, 18);
+  if (t.state === 'idle') { g.fillRect(x + 1, y - 18, 7, 5); return; }                        // until you touch it: a checkpoint flag, pixel for pixel
+  g.fillStyle = S.time - t.t0 < 0.15 ? pal.text : pal.hazard; g.fillRect(x + 1, y - 18, 7, 5);
+  g.fillStyle = pal.sky; g.fillRect(x + 2, y - 17, 2, 2); g.fillRect(x + 5, y - 17, 2, 2); g.fillRect(x + 3, y - 14, 1, 1); g.fillRect(x + 5, y - 14, 1, 1);
+}
+
+const KEY = ['.XXXX........', 'XX..XX.......', 'X....XXXXXXXX', 'X....XXXXXXXX', 'XX..XX..XX.XX', '.XXXX...XX.XX'];
+function key(S, t) {
+  if (t.got) return;
+  const bob = Math.floor(S.time * 3) % 2, tre = t.hop && t.hop.spring > 0 ? ((Math.floor(S.time * 60) % 2) ? 1 : -1) : 0;
+  const x = Math.round(t.box.x) + tre, y = Math.round(t.box.y) + 2 + bob;
+  snapOn(); g.fillStyle = pal.pickup;
+  KEY.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'X') px(x + i, y + j, 1, 1); }));
+  g.fillStyle = pal.text; px(x + 1, y, 3, 1); px(x, y + 1, 1, 2); px(x + 5, y + 2, 8, 1);
+  snapOff();
+}
+
+function button(S, t) {
+  const x = Math.round(t.box.x) - 2, y = Math.round(t.box.y) + 5;
+  snapOn();
+  g.fillStyle = pal.cap2; px(x, y - 1, 16, 1); g.fillStyle = pal.cap; px(x, y - 1, 3, 1);
+  if (t.state === 'idle') {
+    g.fillStyle = pal.goal; px(x + 3, y - 5, 10, 4); px(x + 2, y - 4, 12, 3);
+    g.fillStyle = pal.goalLit; px(x + 4, y - 5, 8, 1); px(x + 3, y - 4, 2, 1);
+    g.fillStyle = pal.goalDim; px(x + 2, y - 2, 12, 1);
+  } else { g.fillStyle = pal.goalDim; px(x + 2, y - 2, 12, 1); }
+  snapOff();
+}
+
+function well(S, t) {
+  snapOn();
+  const X = Math.round(t.pos.x), Y = Math.round(t.pos.y), R0 = t.reach;
+  g.fillStyle = pal.muted;                                                                    // a dashed ring marks how far it reaches
+  for (let i = 0; i < 48; i++) if (i % 2) { const a = i * Math.PI / 24 + S.time * 0.3; px(X + Math.round(Math.cos(a) * R0), Y + Math.round(Math.sin(a) * R0), 1, 1); }
+  for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 12; i++) {                            // three arms of dust wind into the core
+    const rho = (i + 1 - (S.time * 3) % 1) / 12, a = arm * Math.PI * 2 / 3 - S.time * 1.6 + rho * 4.2, r = 7 + rho * (R0 * 0.72);
+    g.fillStyle = rho < 0.3 ? pal.jetHot : rho < 0.6 ? pal.hazard : pal.jetGlow;
+    const sz = rho < 0.45 ? 2 : 1; px(X + Math.round(Math.cos(a) * r), Y + Math.round(Math.sin(a) * r), sz, sz);
+  }
+  g.fillStyle = pal.jetGlow; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - S.time * 5; px(X + Math.round(Math.cos(a) * 8), Y + Math.round(Math.sin(a) * 8), 1, 1); }
+  g.fillStyle = pal.hazard; for (const q of E.wellPixels(t)) px(q.x, q.y, q.w, q.h);          // the core kills
+  g.fillStyle = pal.hazardBase; px(X - 2, Y - 3, 5, 7); px(X - 3, Y - 2, 7, 5);
+  g.fillStyle = Math.floor(S.time * 10) % 2 ? pal.jetHot : pal.hazardLit; px(X, Y, 1, 1);
+  snapOff();
+}
+
+function drawNew(S, t) {
+  switch (t.kind) {
+    case 'pendulum': pendulum(S, t); break;
+    case 'firebar': firebar(S, t); break;
+    case 'bouncer': saw2(t.pos.x, t.pos.y, t.rad, -S.time * 10); break;
+    case 'crawler': {                                                                          // a rail round the block, and the saw riding it
+      const b = t.track; snapOn(); g.fillStyle = pal.deep;
+      px(b.x, b.y, b.w, 1); px(b.x, b.y + b.h - 1, b.w, 1); px(b.x, b.y, 1, b.h); px(b.x + b.w - 1, b.y, 1, b.h); snapOff();
+      saw2(t.pos.x, t.pos.y, t.rad, -S.time * 12 * (t.def.dir || 1)); break;
+    }
+    case 'mortar': mortar(S, t); break;
+    case 'cloud': cloud(S, t); break;
+    case 'seeker': seeker(S, t); break;
+    case 'countdown': countdown(S, t); break;
+    case 'sand': sand(S, t); break;
+    case 'belt': belt(S, t); break;
+    case 'shy': shy(S, t); break;
+    case 'bubble': bubble(S, t); break;
+    case 'gate': gate(S, t); break;
+    case 'liarFlag': liarFlag(S, t); break;
+    case 'key': key(S, t); break;
+    case 'button': button(S, t); break;
+    case 'well': well(S, t); break;
+  }
+}
+
+/** Quicksand is drawn again over the character, so the part of you that has sunk is hidden. */
+function sandFront(S, camX, camY) {
+  if (!S.traps.some(t => t.kind === 'sand')) return;
+  g = ctx; g.save(); g.setTransform(SC * VIEW.s, 0, 0, SC * VIEW.s, VIEW.x, VIEW.y); g.translate(-camX, -camY);
+  for (const t of S.traps) if (t.kind === 'sand') sand(S, t);
+  g.restore();
+}
+
+/** The door's padlock while a key is still out (game px, over the door). */
+function doorLock(S, portal, th) {
+  if (!portal || !S.traps.some(t => t.kind === 'key' && !t.got)) return;
+  const shake = S.lockT != null && S.time - S.lockT < 0.25 ? ((Math.floor(S.time * 40) % 2) ? 2 : -2) : 0;
+  const cx = Math.round(portal.x + portal.w / 2) + shake, cy = Math.round(portal.y + portal.h / 2) + 2, u = 1.5;
+  const f = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(cx + x * u), Math.round(cy + y * u), Math.round(w * u), Math.round(h * u)); };
+  f(th['ui/muted'], -10, -3, 20, 2); f(th['ui/muted'], -10, 3, 20, 2);                         // two bars across the door
+  f(th['ui/text'], -3, -8, 1.4, 5); f(th['ui/text'], 1.6, -8, 1.4, 5); f(th['ui/text'], -3, -9, 6, 1.4);   // the shackle
+  f(th['actor/pickup'], -5, -4, 10, 8); f(th['ui/text'], -5, -4, 10, 1); f(th['bg/sky'], -1, -2, 2, 2); f(th['bg/sky'], -0.5, 0, 1, 2.4);
+}
+
+let darkK = 0;
+/** Blackout zone: everything goes dark except a small circle round you (blocky, like the rest). */
+function blackout(S, camX, camY, th) {
+  darkK += ((S.fx && S.fx.dark ? 1 : 0) - darkK) * 0.14; if (darkK < 0.02) { darkK = 0; return; }
+  const cx = (S.p.x + S.p.w / 2 - camX) * K, cy = (S.p.y + S.p.h / 2 - camY) * K, B = 6;
+  const r = 78 + (1 - darkK) * 900, col = mix(th['bg/sky'], '#000000', 0.8);
+  const ring = (rad, alpha) => {
+    ctx.globalAlpha = alpha; ctx.fillStyle = col;
+    for (let y = 0; y < H; y += B) {
+      const dy = y + B / 2 - cy;
+      if (Math.abs(dy) >= rad) { ctx.fillRect(0, y, W, B); continue; }
+      const half = Math.sqrt(rad * rad - dy * dy), x0 = Math.floor((cx - half) / B) * B, x1 = Math.ceil((cx + half) / B) * B;
+      if (x0 > 0) ctx.fillRect(0, y, x0, B); if (x1 < W) ctx.fillRect(x1, y, W - x1, B);
+    }
+  };
+  ctx.save(); ring(r, 1); ring(r * 0.78, 0.55); ring(r * 0.6, 0.3); ctx.restore();
+}
+
 function solidSetIdle(S) {
   const set = new Uint8Array(S.grid);
   for (const t of S.traps) {
     if (t.kind === 'mover' && t.state !== 'active') { const { c, r, w, h } = t.cells; for (let j = Math.max(0, r); j < Math.min(S.rows, r + h); j++) for (let i = c; i < c + w; i++) set[j * S.cols + i] = 1; }
     if (t.kind === 'collapse') for (const k of t.cols) if (!k.falling) for (let j = k.r; j < Math.min(S.rows, k.r + k.h); j++) set[j * S.cols + k.c] = 1;
+    if (t.kind === 'countdown') for (const k of t.cols) if (!k.gone) for (let j = k.r; j < Math.min(S.rows, k.r + k.h); j++) set[j * S.cols + k.c] = 1;
   }
   return set;
 }
@@ -457,6 +774,7 @@ function drawArt(S, camX, camY) {
     if (t.kind === 'shard' && !t.got) shard(S, Math.round(t.box.x + 4 + (t.hop && t.hop.spring > 0 ? ((Math.floor(S.time * 60) % 2) ? 1 : -1) : 0)), Math.round(t.box.y + 5));
     if (t.kind === 'pad') pad(t);
     if (t.kind === 'portal') { portalRing(S, t.a, false, t.cool > 0); portalRing(S, t.b, true, t.cool > 0); }
+    drawNew(S, t);
   }
   for (const cp of (S.def.checkpoints || [])) {
     const x = cp[0] * T + 6, y = (cp[1] + 1) * T;
@@ -517,6 +835,11 @@ export function drawRetro() {
   const portal = ghost ? doorPortal(S.door.x, S.door.y, S.door.ceil) : world.portal;
   const closing = !ghost && portal && portal.closing && !portal.gone;
   if (portal && !portal.gone) drawDoor(portal, th, { skipPanels: closing, cosmetic: true, t });
+  if (portal && !portal.gone) doorLock(S, portal, th);
+  // the twin: your sprite in the muted colour, facing the other way
+  for (const tr of S.traps) if (tr.kind === 'twin') drawSpriteAt(spriteGeom(tr.body, S.g), tr.body.face, pickFrame(tr.body), 1, th['ui/muted']);
+  // lag zone: a faint echo of you where your keys still are
+  if (S.fx && S.fx.lag && S.hist && !S.dead) for (const [lag, a] of [[S.fx.lag, 0.4], [S.fx.lag / 2, 0.22]]) { const e = S.hist[Math.max(0, S.hist.length - 1 - Math.round(lag / E.DT))]; if (e) drawSpriteAt(spriteGeom({ x: e[0], y: e[1], w: E.PW, h: E.PH }, S.g), e[2], e[3] === 'A' ? FRAME_A : FRAME_B, a); }
 
   // the shadow: your own sprite in the hazard colour, flickering in during its spring moment
   for (const tr of S.traps) if (tr.kind === 'shadow' && tr.pos && !tr.gone && (tr.state === 'active' || Math.floor(S.time * 30) % 2)) {
@@ -538,6 +861,7 @@ export function drawRetro() {
   }
 
   if (closing) drawDoorShutters(portal, th);
+  ctx.restore(); sandFront(S, camX, camY); ctx.save(); ctx.translate(-camX * K, -camY * K);
 
   // death shatter chunks (effects.js) and particles
   ctx.fillStyle = activeFragmentColor() || th['actor/player'];
@@ -569,6 +893,7 @@ export function drawRetro() {
     ctx.fillStyle = th['terrain/edge'];
     ctx.fillRect(0, 0, W, 3); ctx.fillRect(0, H - 3, W, 3); ctx.fillRect(0, 0, 3, H); ctx.fillRect(W - 3, 0, 3, H);
   }
+  blackout(S, camX, camY, th);
   if (ghost) {
     ctx.save(); ctx.font = 'bold 14px "Silkscreen", "Courier New", monospace'; ctx.fillStyle = th['ui/text']; ctx.textAlign = 'center';
     ctx.fillText('SHOW ME · WATCH THE GHOST', W / 2, H - 24); ctx.restore();

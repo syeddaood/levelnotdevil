@@ -171,6 +171,8 @@ export function retroUpdate(dt, cb) {
         cb.msg && cb.msg('CHECKPOINT', 800);
       }
       if (ev.type === 'rule' || ev.type === 'flip') R.flash = 0.15;
+      if (ev.type === 'zap' || ev.type === 'boom') R.flash = 0.06;      // lightning, a mortar blast
+      if (ev.type === 'locked') cb.msg && cb.msg('LOCKED. FIND THE KEY.', 900);
       if (ev.type === 'warp') {
         R.flash = 0.1;
         const t = S.traps.find(t => t.id === ev.id);

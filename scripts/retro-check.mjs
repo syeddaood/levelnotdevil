@@ -43,6 +43,7 @@ function buriedSpikes(d) {
   return out;
 }
 const EXEMPT = new Set(JSON.parse(fs.readFileSync(new URL('./layout-exempt.json', import.meta.url), 'utf8')).ids);
+const TESTS = new Set(Object.values(TRAP_TESTS).map(t => t.def.id));   // trap test rooms are not story stages: no layout checks
 const only = process.argv[2];
 let fails = 0;
 
@@ -74,7 +75,7 @@ for (const [d, sol] of ALL) {
   });
   problems.push(...buriedSpikes(d));
   let layout = '';
-  if (!EXEMPT.has(d.id)) { const L = layoutProblems(d, sol, SHAPES); problems.push(...L.problems); layout = L.summary ? `\n       layout: ${L.summary}` : ''; }
+  if (!EXEMPT.has(d.id) && !TESTS.has(d.id)) { const L = layoutProblems(d, sol, SHAPES); problems.push(...L.problems); layout = L.summary ? `\n       layout: ${L.summary}` : ''; }
   if (problems.length) fails++;
   console.log(d.id.padEnd(5), problems.length ? 'FAIL ' + problems.join('\n       ') : `ok  (${r.time}s, ${sol.naive.length} careless runs die, jump windows ${windows.join('/') || '-'})${layout}`);
 }
@@ -88,6 +89,21 @@ if (!only) {
   const ok = a.state === 'active' && a.rise === 1 && b.state === 'spring';
   if (!ok) fails++;
   console.log('instant pop-up', ok ? 'ok  (fully out the step it fires; a normal one springs first)' : `FAIL instant ${JSON.stringify(a)}, normal ${JSON.stringify(b)}`);
+}
+// newer traps: three rules no test room can show by winning or dying
+if (!only) {
+  const room = traps => ({ id: 'T-X', cols: 40, rows: 22, vertical: false, solids: [[0, 15, 39, 21], [0, 0, 0, 14], [39, 0, 39, 14]], holes: [], spikes: [], checkpoints: [], player: [2, 14], goal: [20, 14], traps });
+  // the lock: the door stays shut until the key is picked up
+  const shut = E.runScript(room([{ id: 'k', kind: 'key', at: [30, 14] }]), [[0, 'R'], ['x>=19.8', '']], 5), open = E.runScript(room([{ id: 'k', kind: 'key', at: [10, 14] }]), [[0, 'R']], 5);
+  // vanishing tiles are still solid 0.8 s after the first step on them and gone by 1 s (life 0.9)
+  const S = E.build(room([{ id: 'cd', kind: 'countdown', rect: [3, 15, 1, 1], life: 0.9 }])); const col = S.traps[0].cols[0]; let at08 = null;
+  for (let k = 0; k < 400; k++) { E.step(S, { r: S.p.x < 3 * 16 }); if (col.left != null && at08 == null && col.left <= 0.1) at08 = !col.gone; }
+  // a button and a liar flag go down with the floor they stand on
+  const F = E.build(room([{ id: 'B', kind: 'button', at: [4, 14] }, { id: 'f', kind: 'mover', rect: [3, 15, 4, 7], look: 'ground', fall: true, trig: { when: 'now', after: 'B' } }]));
+  const y0 = F.traps[0].box.y; for (let k = 0; k < 200; k++) E.step(F, { r: true });
+  const ok = !shut.won && !shut.dead && open.won && at08 === true && col.gone && F.traps[0].box.y > y0 + 40;
+  if (!ok) fails++;
+  console.log('newer traps  ', ok ? 'ok  (door locked until the key is taken; tiles last their time; a button rides its falling floor)' : `FAIL lock ${!shut.won && open.won}, tiles ${at08 === true && col.gone}, button ${F.traps[0].box.y > y0 + 40}`);
 }
 // respawning at a checkpoint after a door has run away: the door must stay where it ran to (8-3 could not be finished)
 for (const d of RETRO_LEVELS) {
