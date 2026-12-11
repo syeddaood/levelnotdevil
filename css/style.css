@@ -806,3 +806,230 @@ canvas {
   .gy-card-title { white-space: normal; }
   .gy-controls-hint { display: none; }
 }
+
+/* ---- 2.5D graveyard (every world except the secret one) ------------------------------------------
+ * The yard is tilted back like a floor seen from a little above, the stones
+ * stand up straight on it (counter-rotated), every stone has a thick side face
+ * and a cast shadow, the ground has a receding grid, and the scenery shifts a
+ * few pixels with the pointer. Landscape only; portrait keeps the flat layout. */
+.gy-stage:not([data-world="void"]) {
+  --tilt: 30deg;
+  --sh: color-mix(in srgb, var(--world-fill, #3A2D86) 45%, #000);
+  --ext: 1px -1px 0 var(--sh), 2px -2px 0 var(--sh), 3px -3px 0 var(--sh), 4px -4px 0 var(--sh), 5px -5px 0 var(--sh), 6px -6px 0 var(--sh), 7px -7px 0 var(--sh), 8px -8px 0 var(--sh);
+  --ext-big: 1px -1px 0 var(--sh), 2px -2px 0 var(--sh), 3px -3px 0 var(--sh), 4px -4px 0 var(--sh), 5px -5px 0 var(--sh), 6px -6px 0 var(--sh), 7px -7px 0 var(--sh), 8px -8px 0 var(--sh), 9px -9px 0 var(--sh), 10px -10px 0 var(--sh), 11px -11px 0 var(--sh), 12px -12px 0 var(--sh);
+}
+/* the floor: a grid that runs away to the horizon */
+.gy-floor { display: none; }
+.gy-stage:not([data-world="void"]) .gy-floor {
+  display: block; position: absolute; left: 0; top: 51.67%; width: 100%; height: 48.33%; overflow: hidden;
+  border-top: 2px solid var(--world-edge, #A99BFF);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--world-fill, #3A2D86) 45%, var(--world-panel, #0B0820)) 0%, var(--world-panel, #0B0820) 80%);
+}
+.gy-stage:not([data-world="void"]) .gy-floor::before {
+  content: ""; position: absolute; left: -80%; right: -80%; top: 0; height: 300%;
+  transform-origin: 50% 0;
+  transform: translate3d(calc(var(--px, 0) * 18px), 0, 0) perspective(420px) rotateX(70deg);
+  --line: color-mix(in srgb, var(--world-edge, #A99BFF) 38%, transparent);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 90px), repeating-linear-gradient(0deg, var(--line) 0 3px, transparent 3px 90px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 25%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 25%);
+  transition: transform 0.3s ease-out;
+}
+/* scenery shifts with the pointer: far things a little, near things more */
+.gy-stage:not([data-world="void"]) .gy-hills, .gy-stage:not([data-world="void"]) .gy-fence { left: -4%; width: 108%; }
+.gy-stage:not([data-world="void"]) .gy-moon, .gy-stage:not([data-world="void"]) .gy-moon-halo { transition: transform 0.3s ease-out; transform: translate3d(calc(var(--px, 0) * -3px), calc(var(--py, 0) * -2px), 0); }
+.gy-stage:not([data-world="void"]) .gy-hills { transition: transform 0.3s ease-out; transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -3px), 0); }
+.gy-stage:not([data-world="void"]) .gy-trees { transition: transform 0.3s ease-out; transform: translate3d(calc(var(--px, 0) * -14px), 0, 0); }
+.gy-stage:not([data-world="void"]) .gy-fence { transition: transform 0.3s ease-out; transform: translate3d(calc(var(--px, 0) * -20px), 0, 0); }
+/* dark things in front of everything, moving the other way */
+.gy-stage:not([data-world="void"])::before, .gy-stage:not([data-world="void"])::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  background: color-mix(in srgb, var(--world-sky, #120E2B) 35%, #000); opacity: 0.92;
+  transition: transform 0.3s ease-out;
+}
+.gy-stage:not([data-world="void"])::before {   /* a leaning headstone, bottom left */
+  left: -2%; bottom: 17%; width: 7%; height: 22%;
+  border-radius: 46% 46% 0 0 / 30% 30% 0 0;
+  transform: translate3d(calc(var(--px, 0) * 26px), 0, 0);
+}
+.gy-stage:not([data-world="void"])::after {    /* a dead tree, right */
+  right: 0; bottom: 16%; width: 9%; height: 44%;
+  clip-path: polygon(44% 100%, 47% 62%, 20% 40%, 24% 36%, 48% 52%, 46% 30%, 30% 8%, 35% 5%, 50% 24%, 58% 0, 62% 2%, 54% 34%, 52% 58%, 80% 38%, 84% 42%, 56% 66%, 58% 100%);
+  transform: translate3d(calc(var(--px, 0) * 30px), 0, 0);
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .gy-stage:not([data-world="void"]) .gy-yard { perspective: 760px; perspective-origin: 50% 130%; }
+  .gy-stage:not([data-world="void"]) .gy-doors, .gy-stage:not([data-world="void"]) .gy-door, .gy-stage:not([data-world="void"]) .gy-graves { transform-style: preserve-3d; }
+  .gy-stage:not([data-world="void"]) .gy-doors { transform: rotateX(var(--tilt)); transform-origin: 50% 100%; }
+  .gy-stage:not([data-world="void"]) .gy-graves { position: relative; }
+  /* a worn path runs under each row of stones */
+  .gy-stage:not([data-world="void"]) .gy-graves::before {
+    content: ""; position: absolute; left: -1%; right: -1%; bottom: 0.4cqh; height: 3.6cqh; border-radius: 999px; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--world-edge, #A99BFF) 60%, transparent) 0 8px, transparent 8px 22px) center / 100% 3px no-repeat,
+      color-mix(in srgb, var(--world-edge, #A99BFF) 13%, transparent);
+  }
+  /* the row names lie on the floor in front of each path, not behind the stones */
+  .gy-stage:not([data-world="void"]) .gy-door { grid-template-rows: minmax(0, 1fr) auto; }
+  .gy-stage:not([data-world="void"]) .gy-door-label { order: 2; margin-top: 0.3cqh; }
+  /* stones stand up straight on the tilted floor */
+  .gy-stage:not([data-world="void"]) .gy-grave { transform: rotateX(calc(var(--tilt) * -1)); transform-origin: 50% 100%; }
+  .gy-stage:not([data-world="void"]) .gy-grave.is-denied { animation-name: gy-deny-3d; }
+}
+@keyframes gy-deny-3d {
+  0%, 100% { transform: rotateX(calc(var(--tilt) * -1)) translateX(0); }
+  25% { transform: rotateX(calc(var(--tilt) * -1)) translateX(-5px); }
+  75% { transform: rotateX(calc(var(--tilt) * -1)) translateX(5px); }
+}
+/* every stone is a block: thick side, cast shadow */
+.gy-stage:not([data-world="void"]) .gy-stone { box-shadow: var(--ext), 0 10px 14px rgba(0, 0, 0, 0.35); }
+.gy-stage:not([data-world="void"]) .gy-grave.is-locked .gy-stone { box-shadow: var(--ext); filter: brightness(0.8); }
+.gy-stage:not([data-world="void"]) .gy-grave.is-selected .gy-stone { box-shadow: var(--ext), 0 0 0 3px var(--world-goal, #3EF0C0), 0 0 22px var(--world-goal, #3EF0C0); }
+.gy-stage:not([data-world="void"]) .gy-grave:hover:not(.is-locked) .gy-stone { transform: translateY(-5px); }
+.gy-stage:not([data-world="void"]) .gy-grave::before {
+  content: ""; position: absolute; left: 50%; bottom: 1.5cqh; width: calc(min(100%, 13cqh) * 1.5); height: 3cqh; transform: translateX(-34%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55) 0%, transparent 68%); pointer-events: none; transition: opacity 0.15s ease;
+}
+.gy-stage:not([data-world="void"]) .gy-grave.is-locked::before { opacity: 0.55; }
+.gy-stage:not([data-world="void"]) .gy-grave:hover:not(.is-locked)::before { opacity: 0.6; }
+/* the chosen stone lights the ground around it */
+.gy-stage:not([data-world="void"]) .gy-grave.is-selected::after {
+  content: ""; position: absolute; left: 50%; bottom: 0.4cqh; width: 170%; height: 7cqh; transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 65%, color-mix(in srgb, var(--world-goal, #3EF0C0) 38%, transparent), transparent 70%);
+}
+/* the Hell Gate: a thick crypt with a red glow and chains across its door */
+.gy-stage:not([data-world="void"]) .gy-crypt-body { box-shadow: var(--ext-big), 0 0 32px color-mix(in srgb, var(--world-hazard, #FF4D6D) 38%, transparent); }
+.gy-stage:not([data-world="void"]) .gy-crypt-door { position: relative; box-shadow: inset 0 0 16px color-mix(in srgb, var(--world-hazard, #FF4D6D) 45%, transparent); }
+.gy-stage:not([data-world="void"]) .gy-crypt.is-locked .gy-crypt-body { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gy-stage:not([data-world="void"]) * , .gy-stage:not([data-world="void"])::before, .gy-stage:not([data-world="void"])::after { transition: none !important; }
+}
+
+/* Dusk background pass: real silhouettes, a lighter floor, moon out of the tab row */
+.gy-stage:not([data-world="void"]) {
+  --m-tree: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='xMidYMax meet'%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M50 200 L52 82' stroke-width='10'/%3E%3Cpath d='M51 128 L22 96 L8 62' stroke-width='5'/%3E%3Cpath d='M51 106 L80 74 L92 40' stroke-width='5'/%3E%3Cpath d='M52 84 L40 44 L47 8' stroke-width='5'/%3E%3Cpath d='M22 96 L6 100' stroke-width='3'/%3E%3Cpath d='M80 74 L97 80' stroke-width='3'/%3E%3Cpath d='M40 44 L24 30' stroke-width='3'/%3E%3Cpath d='M8 62 L16 48' stroke-width='3'/%3E%3Cpath d='M92 40 L84 26' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+  --m-ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 200' preserveAspectRatio='none'%3E%3Cpath d='M0 140 L90 110 L200 128 L330 86 L450 122 L600 74 L720 116 L860 96 L1000 126 L1150 90 L1300 120 L1450 100 L1600 126 V200 H0Z' fill='%23000'/%3E%3Cg stroke='%23000' stroke-width='5' fill='none'%3E%3Cpath d='M250 124 v-30 M238 106 h24'/%3E%3Cpath d='M520 106 v-26 M510 92 h20'/%3E%3Cpath d='M980 126 v-30 M968 108 h24'/%3E%3Cpath d='M1380 112 v-26 M1370 98 h20'/%3E%3C/g%3E%3C/svg%3E");
+  --m-fg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='xMinYMax meet'%3E%3Cg fill='%23000'%3E%3Cpath d='M30 200 L36 70 L52 70 L58 200Z' transform='rotate%28-9 44 200%29'/%3E%3Cpath d='M8 100 L22 86 L82 96 L78 112Z' transform='rotate%28-9 44 200%29'/%3E%3Cpath d='M70 200 L74 160 L80 200Z'/%3E%3Cpath d='M82 200 L90 150 L96 200Z'/%3E%3Cpath d='M96 200 L108 164 L112 200Z'/%3E%3Cpath d='M0 200 L6 168 L12 200Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.gy-stage:not([data-world="void"]) .gy-trees::before, .gy-stage:not([data-world="void"]) .gy-trees::after { content: none; }
+.gy-stage:not([data-world="void"]) .gy-trees {
+  top: 13%; height: 40%; width: 9%; opacity: 1;
+  background: var(--world-near, #2A1F5E);
+  -webkit-mask: var(--m-tree) center bottom / contain no-repeat; mask: var(--m-tree) center bottom / contain no-repeat;
+}
+.gy-stage:not([data-world="void"]) .gy-trees-l { left: 3%; }
+.gy-stage:not([data-world="void"]) .gy-trees-r { left: 55%; height: 30%; top: 23%; width: 7%; }
+.gy-stage:not([data-world="void"]) .gy-hills {
+  top: 33%; height: 19%; clip-path: none;
+  background: var(--world-far, #1F1747);
+  -webkit-mask: var(--m-ridge) 0 0 / 100% 100% no-repeat; mask: var(--m-ridge) 0 0 / 100% 100% no-repeat;
+}
+.gy-stage:not([data-world="void"]) .gy-moon-halo { left: 57%; top: 15%; width: 22%; height: 38%; }
+.gy-stage:not([data-world="void"]) .gy-moon {
+  left: 63.5%; top: 22%; width: 9.2%; height: 16.4%;
+  background:
+    radial-gradient(circle at 34% 38%, rgba(0, 0, 0, 0.13) 0 9%, transparent 10%),
+    radial-gradient(circle at 63% 64%, rgba(0, 0, 0, 0.11) 0 7%, transparent 8%),
+    radial-gradient(circle at 62% 26%, rgba(0, 0, 0, 0.1) 0 5%, transparent 6%),
+    var(--world-star, #6E5FD6);
+}
+.gy-stage:not([data-world="void"]) .gy-floor {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--world-fill, #3A2D86) 85%, var(--world-panel, #0B0820)) 0%, color-mix(in srgb, var(--world-fill, #3A2D86) 40%, var(--world-panel, #0B0820)) 45%, var(--world-panel, #0B0820) 100%);
+  box-shadow: inset 0 18px 26px -14px color-mix(in srgb, var(--world-edge, #A99BFF) 40%, transparent);
+}
+.gy-stage:not([data-world="void"]) .gy-floor::before {
+  --line: color-mix(in srgb, var(--world-edge, #A99BFF) 55%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%);
+}
+.gy-stage:not([data-world="void"])::before {
+  left: 0; bottom: 14%; width: 9%; height: 30%; border-radius: 0; opacity: 1;
+  background: color-mix(in srgb, var(--world-sky, #120E2B) 30%, #000);
+  -webkit-mask: var(--m-fg) left bottom / contain no-repeat; mask: var(--m-fg) left bottom / contain no-repeat;
+}
+.gy-stage:not([data-world="void"])::after {
+  right: -1%; bottom: 14%; width: 11%; height: 46%; clip-path: none; opacity: 1;
+  background: color-mix(in srgb, var(--world-sky, #120E2B) 30%, #000);
+  -webkit-mask: var(--m-tree) right bottom / contain no-repeat; mask: var(--m-tree) right bottom / contain no-repeat;
+}
+.gy-stage:not([data-world="void"]) .gy-moon { height: auto; aspect-ratio: 1 / 1; }
+.gy-stage:not([data-world="void"]) .gy-moon-halo { height: auto; aspect-ratio: 1 / 1; }
+@container (max-aspect-ratio: 1 / 1) {
+  .gy-stage:not([data-world="void"]) .gy-moon { left: 64%; top: 17%; width: 26%; }
+  .gy-stage:not([data-world="void"]) .gy-moon-halo { left: 52%; top: 13%; width: 50%; }
+  .gy-stage:not([data-world="void"]) .gy-trees-l { top: 18%; height: 28%; width: 18%; left: 2%; }
+  .gy-stage:not([data-world="void"]) .gy-trees-r { display: none; }
+}
+
+/* fence: a few dark iron posts with pointed tops and two rails, instead of 22px stripes */
+.gy-stage:not([data-world="void"]) .gy-fence {
+  height: 6.2%; top: 45.4%; opacity: 1; background-image: none;
+  background: color-mix(in srgb, var(--world-sky, #120E2B) 25%, #000);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='15' width='56' height='3'/%3E%3Crect x='0' y='29' width='56' height='3'/%3E%3Cpath d='M8 40 V12 L11 4 L14 12 V40Z'/%3E%3Cpath d='M36 40 V12 L39 4 L42 12 V40Z'/%3E%3C/g%3E%3C/svg%3E") 0 bottom / 56px 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40' preserveAspectRatio='none'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='15' width='56' height='3'/%3E%3Crect x='0' y='29' width='56' height='3'/%3E%3Cpath d='M8 40 V12 L11 4 L14 12 V40Z'/%3E%3Cpath d='M36 40 V12 L39 4 L42 12 V40Z'/%3E%3C/g%3E%3C/svg%3E") 0 bottom / 56px 100% repeat-x;
+}
+/* floor: only the lines across the ground, no lines running toward you */
+.gy-stage:not([data-world="void"]) .gy-floor::before {
+  background-image: repeating-linear-gradient(0deg, var(--line) 0 3px, transparent 3px 90px);
+}
+/* no dotted or dashed lines in Dusk: solid worn path, solid borders, solid chains */
+@container (min-aspect-ratio: 1 / 1) {
+  .gy-stage:not([data-world="void"]) .gy-graves::before {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--world-edge, #A99BFF) 26%, transparent) 0, color-mix(in srgb, var(--world-edge, #A99BFF) 12%, transparent) 100%);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--world-edge, #A99BFF) 30%, transparent);
+  }
+}
+.gy-stage:not([data-world="void"]) .gy-grave.is-locked .gy-stone { border-style: solid; border-color: color-mix(in srgb, var(--world-muted, #8C82C9) 40%, transparent); }
+.gy-stage:not([data-world="void"]) .gy-crypt.is-locked .gy-crypt-body { border-style: solid; }
+
+/* ---- Hell Gate as a basement gate (Dusk): slanted double doors set in a stone
+ * frame in the ground, iron bands, a padlock, red light leaking from the seam. */
+@container (min-aspect-ratio: 1 / 1) {
+  .gy-stage:not([data-world="void"]) .gy-crypt-roof { display: none; }
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-body, .gy-stage:not([data-world="void"]) .gy-crypt.is-locked .gy-crypt-body {
+    flex: none; height: 27cqh; max-height: none; border: none; background: none; box-shadow: none; padding: 0;
+    justify-content: space-between; align-items: stretch;
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--world-hazard, #FF4D6D) 55%, transparent));
+  }
+  .gy-stage:not([data-world="void"]) .gy-crypt.is-selected .gy-crypt-body {
+    border: none; box-shadow: none;
+    filter: drop-shadow(0 0 3px var(--world-goal, #3EF0C0)) drop-shadow(0 0 14px var(--world-goal, #3EF0C0));
+  }
+  .gy-stage:not([data-world="void"]) .gy-crypt-label { text-align: center; }
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-num, .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-body > .gy-num { text-align: center; }
+  /* the stone frame, wider at the bottom like a slope seen from above */
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-door, .gy-stage:not([data-world="void"]) .gy-crypt.is-locked .gy-crypt-door, .gy-stage:not([data-world="void"]) .gy-crypt.is-cleared .gy-crypt-door {
+    position: relative; width: 100%; height: 15cqh; max-height: none; flex: none; margin: 0; border: none; border-radius: 0; box-shadow: none;
+    clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--world-edge, #A99BFF) 35%, var(--world-fill, #3A2D86)) 0 9%, var(--world-fill, #3A2D86) 9% 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* the two doors, split down the middle, red light in the gap */
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-door::before {
+    content: ""; position: absolute; left: 10%; right: 10%; top: 17%; bottom: 0; height: auto; pointer-events: none;
+    clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%);
+    background:
+      linear-gradient(90deg, transparent 48.6%, var(--world-hazard, #FF4D6D) 48.6% 51.4%, transparent 51.4%),
+      repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 16px),
+      color-mix(in srgb, var(--world-panel, #0B0820) 80%, #000);
+  }
+  /* iron bands across both doors */
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-door::after {
+    content: ""; position: absolute; left: 10%; right: 10%; top: 17%; bottom: 0; height: auto; pointer-events: none;
+    clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%);
+    background:
+      linear-gradient(180deg, #B9B3D6 0 1px, #6F6990 1px 5px, #3E3960 5px 6px) 0 28% / 100% 6px no-repeat,
+      linear-gradient(180deg, #B9B3D6 0 1px, #6F6990 1px 5px, #3E3960 5px 6px) 0 72% / 100% 6px no-repeat;
+  }
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-crypt-door .gy-lock {
+    position: relative; z-index: 2; width: 3cqh; height: 3.6cqh; min-width: 14px; min-height: 17px; margin-top: 2cqh;
+    color: var(--world-pickup, #FFD84D); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+  }
+  /* beaten: the doors stand open on a lit stairwell */
+  .gy-stage:not([data-world="void"]) .gy-crypt.is-cleared .gy-crypt-door::before {
+    background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--world-goal, #3EF0C0) 85%, #fff) 0 7px, color-mix(in srgb, var(--world-goal, #3EF0C0) 50%, #000) 7px 14px);
+  }
+  .gy-stage:not([data-world="void"]) .gy-crypt .gy-new { top: auto; bottom: calc(2.8cqh + 27cqh + 3.2cqh); }
+  .gy-stage:not([data-world="void"]) .gy-crypt.is-cleared .gy-crypt-door::after { display: none; }
+}
+
+.gy-stage:not([data-world="void"]) .gy-grave[data-shape="tilted"]:hover:not(.is-locked) .gy-stone { transform: rotate(-4deg) translateY(-5px); }
