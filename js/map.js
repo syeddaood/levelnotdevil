@@ -19,13 +19,13 @@ import {
 import { noteLeavingLevel, exportStageStats } from './stageStats.js';
 import { FRAME_B } from './sprite.js';
 
-const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'dawn', 'mirage', 'echo', 'storm', 'void'];
-const WORLD_LABELS = { dusk: 'DUSK', ember: 'EMBER', toxic: 'TOXIC', frost: 'FROST', dawn: 'DAWN', mirage: 'MIRAGE', echo: 'ECHO', storm: 'STORM', void: 'VOID' };
+const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'dawn', 'mirage', 'echo', 'storm', 'foundry', 'void'];
+const WORLD_LABELS = { dusk: 'DUSK', ember: 'EMBER', toxic: 'TOXIC', frost: 'FROST', dawn: 'DAWN', mirage: 'MIRAGE', echo: 'ECHO', storm: 'STORM', foundry: 'FOUNDRY', void: 'VOID' };
 const YARD_NAMES = {
   dusk: 'THE CEMETERY OF BAD IDEAS', ember: 'THE BURNING YARD',
   toxic: 'THE SINKING PLOTS', frost: 'THE FROZEN GROUND',
   dawn: 'THE EARLY GRAVES', mirage: 'THE SHALLOW GRAVES',
-  echo: 'THE HOLLOW GRAVES', storm: 'THE SOAKED GRAVES'
+  echo: 'THE HOLLOW GRAVES', storm: 'THE SOAKED GRAVES', foundry: 'THE MOLTEN GRAVES'
 };
 
 function worldLevels(worldId) { return levelsInWorld(worldId); }

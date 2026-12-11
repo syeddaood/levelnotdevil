@@ -100,11 +100,17 @@ function build(def, opts) {
   }
   const door = { x: (def.goal[0] + 0.5) * T, y: (def.goal[1] + 1) * T, ceil: !!def.goalCeil }; // bottom-center (top-center when it hangs from the ceiling)
   if (door.ceil) door.y = def.goal[1] * T;
+  // respawning at a checkpoint: a door that had already run away stays where it ran to (its trigger may be behind you)
+  let doorPathI = 0;
+  if (def._spawn && def._doors) for (const t of traps) if (t.kind === 'doorRun' && def._doors.includes(t.id)) {
+    const end = t.def.path[t.def.path.length - 1];
+    door.x = (end[0] + 0.5) * T; door.y = (end[1] + 1) * T; doorPathI = t.def.path.length; t.state = 'active'; t.done = true;
+  }
   const spawn = def._spawn || def.player;
   const p = { x: spawn[0] * T + (T - PW) / 2, y: (spawn[1] + 1) * T - PH, w: PW, h: PH, vx: 0, vy: 0,
     grounded: false, coyote: 0, buffer: 0, jumpHeld: false, cutDone: true, groundRef: null, face: 1, lock: 0 };
 
-  return { def, cols, rows, grid, traps, spikes, door, doorPathI: 0, p, time: 0, dead: false, won: false, killer: null,
+  return { def, cols, rows, grid, traps, spikes, door, doorPathI, p, time: 0, dead: false, won: false, killer: null,
     deadT: 0, events: [], lastJump: false, checkpoint: def._spawn ? def._spawn : null, gflip: false, g: 1, fx: {}, opts: opts || {},
     swapN: 0, hist: traps.some(t => t.kind === 'shadow' || (t.kind === 'rule' && t.def.effect === 'lag')) ? [] : null,
     inq: traps.some(t => t.kind === 'rule' && t.def.effect === 'lag') ? [] : null };
@@ -730,7 +736,11 @@ function step(S, input) {
       : S.def.vertical ? (p.y <= (cp[1] + 1) * T && Math.abs(p.x / T - cp[0]) < 3) : p.x >= cp[0] * T;
     const newer = !S.checkpoint || (both ? at < k
       : S.def.vertical ? S.checkpoint[1] > cp[1] : S.checkpoint[0] < cp[0]);
-    if (reached && newer) { S.checkpoint = cp; S.events.push({ type: 'checkpoint' }); }
+    if (reached && newer) {
+      S.checkpoint = cp;
+      S.checkpointDoors = S.traps.filter(t => t.kind === 'doorRun' && t.def.trig.when !== 'now' && t.state !== 'idle').map(t => t.id);
+      S.events.push({ type: 'checkpoint' });
+    }
   }
 }
 

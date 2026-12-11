@@ -75,7 +75,7 @@ Contrast, next to the lowest and highest of Worlds 1 to 8:
 
 ## How it gets built
 
-- Half a world per round: 9-1 to 9-5 (Door 17), then 9-6 to 9-11 (Door 18 and the Hell Gate). The world stays hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. The launch is its own round after 9-11.
+- Half a world per round: 9-1 to 9-5 (Door 17), then 9-6 to 9-11 (Door 18 and the Hell Gate). The world stays hidden by `HIDDEN_WORLDS` in `js/levels.js` until all 11 are merged. The launch is its own round after 9-11. Launched on 2026-12-10.
 - Every stage follows STAGE_DESIGN.md and passes the layout checks in `npm run retro-check`, as World 8 does since its rebuild.
 - Its stages go after Storm's (positions 89 to 99), so existing saves keep their positions.
 - LDtk: enum `Foundry`, ground IntGrid value 9, its own auto-tile rule group and tileset row (y 256), levels `W9_1` … at worldX 16800.
