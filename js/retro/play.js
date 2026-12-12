@@ -18,6 +18,7 @@ import { meta, player, world, keys } from '../state.js';
 import { getTheme } from '../theme.js';
 import { worldMeta } from '../levels.js';
 import { PW, PH } from '../config.js';
+import { sfxDeath } from '../sfx.js';
 
 export const K = 1.5;                 // art px -> game px
 export const ART_W = 640, ART_H = 360; // what the 960x540 canvas shows, in art px
@@ -179,7 +180,7 @@ export function retroUpdate(dt, cb) {
         if (t && t.kind === 'doorWarp') cb.msg && cb.msg('HA! ALMOST.', 900);
       }
     }
-    if (S.dead) { R.acc = 0; cb.die(causeRect(S)); break; }
+    if (S.dead) { R.acc = 0; if (!R.autoplay) sfxDeath(); cb.die(causeRect(S)); break; }
     if (S.won) { R.acc = 0; cb.win(); break; }
   }
   R.flash = Math.max(0, R.flash - dt);
