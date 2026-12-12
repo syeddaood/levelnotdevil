@@ -9,7 +9,7 @@ import { LEVELS } from './levels.js';
 import { tileRect, tileXY, tileOrb } from './tileUtil.js';
 import { sessionDeathsFor } from './stageStats.js';
 import { areHintsEnabled, noteHintUsed } from './progress.js';
-import { FRAME_A } from './sprite.js';
+import { poseOf, drawRunner } from './character.js';
 
 const TELL_GLOW_AT = 3;
 const GHOST_HINT_AT = 6;
@@ -145,12 +145,7 @@ function drawGhostReplay(ctx) {
   if (!p) return;
   ctx.save();
   ctx.globalAlpha = 0.45;
-  ctx.translate(p.x + (16 * SPX) / 2, 0);
-  ctx.scale(p.face || 1, 1);
-  ctx.translate(-(16 * SPX) / 2, 0);
-  ctx.fillStyle = '#FFFFFF';
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
-    if (FRAME_A[y][x] === 'X') ctx.fillRect(Math.round(x * SPX), Math.round(p.y + y * SPX), Math.ceil(SP), Math.ceil(SP));
+  { const t = performance.now() / 1000; drawRunner(ctx, p.x + 8 * SPX, p.y + 16 * SPX, 16 * SPX, poseOf({ phase: p.x / 68 }, t), t * 9, p.face || 1); }
   ctx.restore();
 }
 

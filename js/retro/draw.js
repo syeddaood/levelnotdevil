@@ -14,7 +14,7 @@
 import { W, H, SPRITE } from '../config.js';
 import { meta, player, world } from '../state.js';
 import { ctx } from '../ui.js';
-import { FRAME_A, FRAME_B } from '../sprite.js';
+import { poseOf, drawRunner, CHAR_COLORS, tintColors } from '../character.js';
 import { drawDoor, drawDoorShutters, drawTitleCard } from '../render.js';
 import { activeFragmentColor } from '../cosmetics.js';
 import { R, K, ART_W, ART_H, spriteGeom, doorPortal } from './play.js';
@@ -796,19 +796,15 @@ function drawArt(S, camX, camY) {
 
 // ---- sprite (the game's own character, 16x16 cells, 1 tile tall) ------------
 
-function drawSpriteAt(geo, face, frame, alpha = 1, color = SPRITE) {
+function drawSpriteAt(geo, face, who, alpha = 1, color = SPRITE) {
+  // `who` is the entity whose motion picks the pose (an engine player, the twin's body, ...), or null to stand still
+  const t = performance.now() / 1000, size = 16 * geo.cell;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = color;
-  const s = geo.cell;
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const fx = face < 0 ? 15 - x : x, fy = geo.flipV ? 15 - y : y;
-    if (frame[fy][fx] === 'X') ctx.fillRect(Math.round(geo.x + x * s), Math.round(geo.y + y * s), Math.ceil(s), Math.ceil(s));
-  }
+  drawRunner(ctx, geo.x + size / 2, geo.flipV ? geo.y : geo.y + size, size, poseOf(who, t, geo.flipV ? -1 : 1), t * 9, face,
+    color === SPRITE ? CHAR_COLORS : tintColors(color), !!geo.flipV);
   ctx.restore();
 }
-// the engine decides the frame (it also uses it for pixel-exact hazard contact)
-function pickFrame(p) { return p.frame === 'A' ? FRAME_A : FRAME_B; }
 
 // ---- main entry ---------------------------------------------------------------
 
@@ -837,17 +833,17 @@ export function drawRetro() {
   if (portal && !portal.gone) drawDoor(portal, th, { skipPanels: closing, cosmetic: true, t });
   if (portal && !portal.gone) doorLock(S, portal, th);
   // the twin: your sprite in the muted colour, facing the other way
-  for (const tr of S.traps) if (tr.kind === 'twin') drawSpriteAt(spriteGeom(tr.body, S.g), tr.body.face, pickFrame(tr.body), 1, th['ui/muted']);
+  for (const tr of S.traps) if (tr.kind === 'twin') drawSpriteAt(spriteGeom(tr.body, S.g), tr.body.face, tr.body, 1, th['ui/muted']);
   // lag zone: a faint echo of you where your keys still are
-  if (S.fx && S.fx.lag && S.hist && !S.dead) for (const [lag, a] of [[S.fx.lag, 0.4], [S.fx.lag / 2, 0.22]]) { const e = S.hist[Math.max(0, S.hist.length - 1 - Math.round(lag / E.DT))]; if (e) drawSpriteAt(spriteGeom({ x: e[0], y: e[1], w: E.PW, h: E.PH }, S.g), e[2], e[3] === 'A' ? FRAME_A : FRAME_B, a); }
+  if (S.fx && S.fx.lag && S.hist && !S.dead) for (const [lag, a] of [[S.fx.lag, 0.4], [S.fx.lag / 2, 0.22]]) { const e = S.hist[Math.max(0, S.hist.length - 1 - Math.round(lag / E.DT))]; if (e) drawSpriteAt(spriteGeom({ x: e[0], y: e[1], w: E.PW, h: E.PH }, S.g), e[2], { phase: e[0] / 45 }, a); }
 
   // the shadow: your own sprite in the hazard colour, flickering in during its spring moment
   for (const tr of S.traps) if (tr.kind === 'shadow' && tr.pos && !tr.gone && (tr.state === 'active' || Math.floor(S.time * 30) % 2)) {
-    drawSpriteAt(spriteGeom(tr.pos, S.g), tr.pos.face, pickFrame(tr.pos), tr.state === 'active' ? 1 : 0.5, th['actor/hazard']);
+    drawSpriteAt(spriteGeom(tr.pos, S.g), tr.pos.face, tr.pos, tr.state === 'active' ? 1 : 0.5, th['actor/hazard']);
   }
 
   // the player (or the "Show me" ghost)
-  if (ghost) drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, pickFrame(S.p), 0.55);
+  if (ghost) drawSpriteAt(spriteGeom(S.p, S.g), S.p.face, S.p, 0.55);
   else if (((meta.state === 'play' || meta.state === 'next' || meta.state === 'door_close') && !S.dead || meta.state === 'impact') && !player.hidden) {
     let p = S.p, face = S.p.face;
     if (meta.state === 'door_close' && portal) {
@@ -857,7 +853,7 @@ export function drawRetro() {
       if (Math.abs(tx - S.p.x) > 0.5) face = tx > S.p.x ? 1 : -1;
       p = { ...S.p, x: S.p.x + (tx - S.p.x) * e, y: S.p.y + (ty - S.p.y) * e, grounded: true, vx: k < 1 ? 60 : 0 };
     }
-    drawSpriteAt(spriteGeom(p, S.g), face, pickFrame(p));
+    drawSpriteAt(spriteGeom(p, S.g), face, p);
   }
 
   if (closing) drawDoorShutters(portal, th);
@@ -917,7 +913,7 @@ export function drawStagePreview(S, camX, camY, view) {
   ctx.translate(-camX * K, -camY * K);
   for (const tr of S.traps) if (tr.kind === 'fakeDoor') drawDoor(doorPortal((tr.at[0] + 0.5) * T, (tr.at[1] + 1) * T, false), world.theme);
   drawDoor(doorPortal(S.door.x, S.door.y, false), world.theme, { cosmetic: true, t: performance.now() / 1000 });
-  drawSpriteAt(spriteGeom(S.p, 1), 1, FRAME_B);
+  drawSpriteAt(spriteGeom(S.p, 1), 1, null);
 }
 
 // ---- intro / title scenes ---------------------------------------------------------
@@ -935,17 +931,14 @@ export function drawScene(S, opts = {}) {
   ctx.translate(-camX * K, -camY * K);
   if (!opts.noDoor) drawDoor(doorPortal(S.door.x, S.door.y, false), th, { cosmetic: true, t: performance.now() / 1000 });
   if (!opts.hidePlayer) {
-    const walking = Math.abs(S.p.vx) > 20 && S.p.grounded;
-    const frame = !S.p.grounded ? FRAME_A : walking ? ((Math.floor(S.time * 8) % 2) ? FRAME_A : FRAME_B) : FRAME_B;
-    drawSpriteAt(spriteGeom(S.p, 1), S.p.face, frame);
+    drawSpriteAt(spriteGeom(S.p, 1), S.p.face, S.p);
   }
   ctx.restore();
 }
 
 /** The character alone, at game-px (x = centre, y = feet), retro size. */
 export function drawCharacter(x, y, face = 1, walking = false, t = 0) {
-  const frame = walking ? ((Math.floor(t * 8) % 2) ? FRAME_A : FRAME_B) : FRAME_B;
-  drawSpriteAt({ x: x - 8 * 1.5, y: y - 16 * 1.5, cell: 1.5 }, face, frame);
+  drawSpriteAt({ x: x - 8 * 1.5, y: y - 16 * 1.5, cell: 1.5 }, face, walking ? { phase: t * 2.6 } : null);
 }
 
 /** A strip of ground tiles in game px (for the logo's floor), same look as the stages. */
