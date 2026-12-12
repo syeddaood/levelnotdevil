@@ -30,7 +30,7 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `clockwork`).
 The newer traps are placed in LDtk as a `Gadget` entity: its `Json` field holds the trap's settings, and where the entity
 sits sets the trap's position.
 
-## Door 19 stages
+## Stages
 
 | Stage | Hint | Size | Start of stage |
 |---|---|---|---|
@@ -39,3 +39,9 @@ sits sets the trap's position.
 | 10-3 BAD BOUNCE | it'll be back. | 68×52 | [screenshot](w10/10-3-bad-bounce.png) |
 | 10-4 CLOSING TIME | we're closing. hurry up. | 134×46 | [screenshot](w10/10-4-closing-time.png) |
 | 10-5 CLOCK TOWER | all the parts still work. | 100×46 | [screenshot](w10/10-5-clock-tower.png) |
+| 10-6 BIG RED BUTTON | don't press it. press it. | 104×44 | [screenshot](w10/10-6-big-red-button.png) |
+| 10-7 LOCK AND KEY | locked. obviously. | 140×36 | [screenshot](w10/10-7-lock-and-key.png) |
+| 10-8 DISAPPEARING ACT | now you see it. | 100×44 | [screenshot](w10/10-8-disappearing-act.png) |
+| 10-9 HOT AIR | going up. coming down. | 120×44 | [screenshot](w10/10-9-hot-air.png) |
+| 10-10 FALSE ALARM | saved. probably. | 108×46 | [screenshot](w10/10-10-false-alarm.png) |
+| 10-11 CLOCKWORK GATE | wind it up. it winds back. | 110×46 | [screenshot](w10/10-11-clockwork-gate.png) |
