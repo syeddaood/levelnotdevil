@@ -202,22 +202,25 @@ function fit() {
   // #map-screen/#title-screen all clip + center the overflow (see their own
   // `overflow: hidden; margin: auto;` in style.css).
   //
-  // Only on landscape-or-wider screens, though: this game's world is a fixed
-  // 960-wide, non-scrolling frame, so covering a tall portrait screen would
-  // crop most of that width away — centered on the middle of the level, not
-  // on the player — hiding the player/goal/hazards entirely rather than just
-  // trimming a margin. Portrait still gets the safe letterboxed fit.
   const wrap = document.getElementById('wrap');
   const aw = wrap ? wrap.clientWidth : innerWidth;
   const ah = wrap ? wrap.clientHeight : innerHeight;
   const isFullscreen = document.getElementById('shell')?.classList.contains('fullscreen-game');
-  // The stage builder has toolbars at its edges, so it must never be cropped.
-  const canCover = isFullscreen && aw >= ah && !wrap?.classList.contains('on-build');
+  // Cover crops the picture to fill the screen, so only do it when that is a sliver: from 16:10 to a bit wider than 16:9
+  // (about 10% lost at most). A tablet or a foldable (4:3 down to square) lost the start of the stage at the sides, and a
+  // long phone (20:9) lost a fifth off the top and bottom, the stage title and the ground below you. Those screens get the
+  // whole picture with bars instead, and the HUD and touch buttons sit in the bars.
+  const aspect = aw / ah;
+  // (The stage builder has toolbars at its edges, so it is never cropped.)
+  const canCover = isFullscreen && aspect >= 1.6 && aspect <= 1.95 && !wrap?.classList.contains('on-build');
   const s = canCover ? Math.max(aw / W, ah / H) : Math.min(aw / W, ah / H);
   const w = Math.max(1, Math.floor(W * s));
   const h = Math.max(1, Math.floor(H * s));
   el.cv.style.width = w + 'px';
   el.cv.style.height = h + 'px';
+  // Tall screens (a phone held upright, a folded-out foldable) leave room above and below the picture. The HUD and the
+  // touch buttons sit in that room, next to the picture, instead of at the far edges of the screen (css #wrap.tall).
+  if (wrap) { const gap = Math.max(0, Math.floor((ah - h) / 2)); wrap.style.setProperty('--gap', gap + 'px'); wrap.classList.toggle('tall', isFullscreen && gap >= 90); }
   for (const id of ['map-screen', 'builder-screen']) {
     const o = document.getElementById(id);
     if (o) { o.style.width = w + 'px'; o.style.height = h + 'px'; }
