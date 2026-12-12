@@ -106,8 +106,8 @@ function startMusic() {
 
 // ---- in a stage: music from what you do ----------------------------------
 
-// A minor pentatonic: every jump plays the next note, so a run of jumps makes a little tune.
-const JUMP_NOTES = [69, 72, 74, 76, 79, 76, 74, 72];
+// C major pentatonic: every jump plays the next note, so a run of jumps makes a bright little tune.
+const JUMP_NOTES = [72, 74, 76, 79, 81, 79, 76, 74];
 let jumpI = 0;
 
 export function sfxJump() {
