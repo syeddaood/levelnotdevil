@@ -103,10 +103,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "clockwork",
+  "name": "Clockwork",
+  "levels": "101-111",
+  "doors": [
+   "THE SWING (10-1..10-5)",
+   "THE WIND-UP (10-6..10-10)"
+  ],
+  "hellGate": "10-11 CLOCKWORK GATE (2.75 screens wide)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 297 shards",
+  "note": "secret, reversed gravity, unlocks at 330 shards",
   "fx": "void"
  }
 ];

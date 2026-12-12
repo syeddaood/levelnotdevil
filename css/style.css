@@ -783,6 +783,7 @@ canvas {
   .gy-title { text-align: right; }
   .gy-totals { grid-column: 1 / -1; justify-self: center; }
   .gy-world-name { font-size: 9cqw; }
+  .gy-stage[data-world="clockwork"] .gy-world-name { font-size: 6.6cqw; }
   .gy-tabs { justify-content: flex-start; }
   .gy-tab-step { display: none; }
   .gy-tab { padding: 8px 12px; font-size: 3.2cqw; }
