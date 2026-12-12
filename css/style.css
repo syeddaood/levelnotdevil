@@ -464,6 +464,14 @@ canvas {
 .btn:active { background: #63DEF7; color: #0D061D; }
 @media (hover:hover) and (pointer:fine) { #controls { display: none; } }
 
+/* Tall screens: the picture is a strip in the middle (js/main.js fit() sets --gap, the room above and below it).
+   The HUD sits just above the strip and the buttons just below it, and the buttons grow with the screen. */
+#wrap.tall { --btn: clamp(62px, 15vw, 104px); }
+#wrap.tall .btn { width: var(--btn); height: var(--btn); font-size: calc(var(--btn) * 0.4); border-radius: 14px; }
+#wrap.tall #controls { bottom: max(12px, calc(var(--gap) - var(--btn) - 20px)); padding: 0 max(16px, 4vw); }
+#wrap.tall .pad { gap: calc(var(--btn) * 0.2); }
+#wrap.tall #hud { top: max(10px, calc(var(--gap) - 108px)); }
+
 @media (max-width: 900px) {
   #wrap { width: min(1600px, 94vw, calc((100dvh - 64px) * 16 / 9)); }
 }
