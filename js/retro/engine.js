@@ -175,7 +175,7 @@ function fire(S, t) {
   if (t.kind === 'popup' && t.def.instant && !t.def.trig.delay) { t.state = 'active'; t.rise = 1; onActive(S, t); return; }
   t.state = t.def.trig.delay ? 'wait' : 'spring';
   t.timer = t.def.trig.delay || SPRING;
-  if (t.state === 'spring') S.events.push({ type: 'spring', id: t.id });
+  if (t.state === 'spring') { if (t.kind === 'rocket' || t.kind === 'saw') intoView(S, t); S.events.push({ type: 'spring', id: t.id }); }
 }
 
 function onActive(S, t) {
@@ -233,9 +233,33 @@ function checkTriggers(S, input) {
   }
 }
 
+// Rockets and balls are placed where they make sense (against a wall, up in the ceiling), and in a wide or tall stage
+// that is often far outside what the player can see, so they hit with no warning. When one fires, it starts inside the
+// visible window instead: on the same line, a few tiles in from the edge it comes from. The window is the camera's
+// (js/retro/camera.js: 40 x 22.5 tiles, the player's floor line 55% down) taken around the player; the real camera
+// trails by a couple of tiles at most, which the inset covers.
+const VIEW_W = 640, VIEW_H = 360, IN_X = 6 * T, IN_Y = 3 * T;
+function intoView(S, t) {
+  const d = t.def, p = S.p, W = S.cols * T, H = S.rows * T;
+  const vx0 = W <= VIEW_W ? 0 : Math.max(0, Math.min(W - VIEW_W, p.x + p.w / 2 - VIEW_W / 2)), vx1 = vx0 + Math.min(W, VIEW_W);
+  const vy0 = H <= VIEW_H ? 0 : Math.max(0, Math.min(H - VIEW_H, p.y - VIEW_H * 0.55)), vy1 = vy0 + Math.min(H, VIEW_H);
+  let { x, y } = t.pos;
+  const outX = x < vx0 || x > vx1, outY = y < vy0 || y > vy1;                       // only a trap that starts out of sight moves
+  if (t.kind === 'rocket') {
+    const dir = ROCKET_VEL[d.dir] ? d.dir : 'left';
+    if (dir === 'left' && outX) x = vx1 - IN_X; else if (dir === 'right' && outX) x = vx0 + IN_X;
+    else if (dir === 'down' && outY) y = vy0 + IN_Y; else if (dir === 'up' && outY) y = vy1 - IN_Y;
+  } else if (d.drop) { if (outY) y = vy0 + IN_Y; }                                   // a dropping ball falls from inside the view
+  else if (d.dir && outX) {                                                          // a rolling ball starts on the floor in view
+    const nx = d.dir > 0 ? vx0 + IN_X : vx1 - IN_X;
+    if (solidPoint(S, nx, y + t.rad + 1)) x = nx;
+  }
+  if (x !== t.pos.x || y !== t.pos.y) { t.pos.x = t.home.x = x; t.pos.y = t.home.y = y; }
+}
+
 function updateTraps(S) {
   for (const t of S.traps) {
-    if (t.state === 'wait') { t.timer -= DT; if (t.timer <= 0) { t.state = 'spring'; t.timer = SPRING; S.events.push({ type: 'spring', id: t.id }); } }
+    if (t.state === 'wait') { t.timer -= DT; if (t.timer <= 0) { t.state = 'spring'; t.timer = SPRING; if (t.kind === 'rocket' || t.kind === 'saw') intoView(S, t); S.events.push({ type: 'spring', id: t.id }); } }
     else if (t.state === 'spring') { t.timer -= DT; if (t.timer <= 0) { t.state = 'active'; onActive(S, t); } }
 
     if (t.kind === 'mover') {
