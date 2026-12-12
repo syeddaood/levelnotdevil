@@ -20,6 +20,7 @@ import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js
 import { syncHud } from './ui.js';
 import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink, playCustom } from './retro/builder.js';
 import { isDevBuild } from './debug.js';
+import { initMusic, musicFor } from './music.js';
 import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
@@ -235,6 +236,7 @@ function boot() {
   initMap();
   initTitleScreen();
   initDeathScreen();
+  initMusic();
   addEventListener('resize', fit);
   fit();
   // Do not resetPlayer here — map is the gateway; enterSelected() starts play.
@@ -245,6 +247,7 @@ function boot() {
     lastT = now;
     if (dt < 0) dt = 0;
     if (dt > PHYS_DT_MAX) dt = PHYS_DT_MAX;
+    musicFor(['title', 'map', 'intro', 'build'].includes(meta.state) || isMapOpen() || isIntroActive() ? 'menu' : 'play');
 
     if (isIntroActive()) {
       updateIntro(dt);
