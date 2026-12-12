@@ -18,7 +18,7 @@ import { meta, player, world, keys } from '../state.js';
 import { getTheme } from '../theme.js';
 import { worldMeta } from '../levels.js';
 import { PW, PH } from '../config.js';
-import { sfxDeath } from '../sfx.js';
+import { sfxDeath, sfxJump } from '../sfx.js';
 
 export const K = 1.5;                 // art px -> game px
 export const ART_W = 640, ART_H = 360; // what the 960x540 canvas shows, in art px
@@ -167,6 +167,7 @@ export function retroUpdate(dt, cb) {
         const s = world.shards.find(s => s.id === ev.id); if (s) s.taken = true;
         cb.shard && cb.shard();
       }
+      if (ev.type === 'jump' && !R.autoplay) sfxJump();
       if (ev.type === 'checkpoint' && S.checkpoint) {
         const c = S.checkpoint; meta.checkpoint = { cell: c, doors: S.checkpointDoors, x: (c[0] + 0.5) * E.T * K - PW / 2, y: (c[1] + 1) * E.T * K - PH };
         cb.msg && cb.msg('CHECKPOINT', 800);
