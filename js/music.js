@@ -89,17 +89,28 @@ export function setMuted(m) {
   if (master) master.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.05);
   const b = document.getElementById('music-btn');
   if (b) { b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.setAttribute('aria-label', muted ? 'Music off' : 'Music on'); b.title = muted ? 'Music off' : 'Music on'; }
-  if (!muted) begin();
+  if (!muted) begin(); else document.getElementById('music-btn')?.classList.remove('wait');
 }
 
 export function initMusic() {
   setMuted(muted);                                            // sync the button
   document.getElementById('music-btn')?.addEventListener('click', e => { e.stopPropagation(); setMuted(!muted); });
-  // the first touch of the page starts the sound (browsers do not allow it earlier)
-  const first = () => { if (started) return; started = true; removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); removeEventListener('touchend', first, true); if (!muted) begin(); };
-  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true); addEventListener('touchend', first, true);
-  // if the browser allows sound without a touch (a returning visitor), start now
-  if (!muted) { try { setup(); if (ctx.state === 'running') { started = true; begin(); } } catch { /* wait for a touch */ } }
+  // Browsers keep a page silent until the player touches it, so the first click, tap or key press starts the sound. The
+  // listeners stay until the sound really is running (a first try can fail, e.g. on iOS), and the button pulses while it waits.
+  const EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchend'];
+  const wait = on => document.getElementById('music-btn')?.classList.toggle('wait', on && !muted);
+  const done = () => { for (const e of EVENTS) removeEventListener(e, first, true); wait(false); };
+  const first = e => {
+    if (e?.target?.id === 'music-btn') return;                    // pressing the button is its own choice
+    started = true; if (muted) return;
+    begin();
+    if (ctx) setTimeout(() => { if (ctx.state === 'running') done(); }, 250);
+  };
+  for (const e of EVENTS) addEventListener(e, first, true);
+  // if the browser allows sound without a touch (a returning visitor), start now; otherwise wait for one
+  if (!muted) {
+    try { setup(); if (ctx.state === 'running') { started = true; begin(); done(); } else wait(true); } catch { /* wait for a touch */ }
+  }
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else if (started && !muted) ctx.resume();
