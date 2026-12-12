@@ -101,6 +101,13 @@ export function drawRunner(g, cx, feetY, size, pose, wave, face = 1, col = CHAR_
   g.restore();
 }
 
+/** The character as a 16x16 cell mask (standing, side-on): what the death shatter breaks apart and reassembles. */
+export const SHATTER_FRAME = [
+  '.......XXX......', '......XXXXX.....', '......XXXXX.....', '......XXXXX.....',
+  '.......XXX......', '....XXXXXXX.....', '...XX.XXXX......', '......XXXX......',
+  '......XXXXX.....', '......XXXX.X....', '......XXXX......', '......XXXX......',
+  '......XX.XX.....', '......XX.XX.....', '......XX.XX.....', '......XXX.XXX...'];
+
 /** A standing character as an inline SVG string (the "you are here" marker on the level map). */
 export function runnerSvg() {
   return '<svg viewBox="0 0 16 16" aria-hidden="true">'

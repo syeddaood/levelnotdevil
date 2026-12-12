@@ -6,6 +6,7 @@
 // else, and recolors for free from each world's palette.
 
 import { TILE } from './config.js';
+import { poseOf, drawRunner } from './character.js';
 import { drawDoor } from './render.js';
 import { drawGroundStrip } from './retro/draw.js';
 
@@ -35,16 +36,9 @@ function roundedTopRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** The plain hollow-outline player glyph (brief: "kept unchanged on
- * purpose") — used only as a tiny static inline mark inside the logo's O,
- * not the real animated sprite. */
+/** The character standing in the logo's door: a small static mark (the game's own runner, js/character.js). */
 function drawPlayerGlyph(ctx, x, y, w, h) {
-  ctx.save();
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = Math.max(1, w * 0.07);
-  roundedTopRect(ctx, x, y, w, h, w * 0.18);
-  ctx.stroke();
-  ctx.restore();
+  drawRunner(ctx, x + w / 2, y + h, h * 1.15, poseOf(null, 0), 0, 1);
 }
 
 /** Draws the arch-shaped exit-door glyph at (x,y,size,size) in the current
