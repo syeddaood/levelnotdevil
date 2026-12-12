@@ -1,5 +1,5 @@
 // Pause menu: Esc / P or the HUD's MENU button during a stage.
-// RESUME · RESTART STAGE · LEVEL MAP (or EDIT STAGE on a builder test run) · MAIN MENU.
+// RESUME · RESTART STAGE · LEVEL MAP (or EDIT STAGE on a builder test run) · SOUND · MAIN MENU.
 // While open the game is frozen (main.js update() returns early) and the last
 // frame stays on screen behind the panel.
 
@@ -10,6 +10,7 @@ import { showMap, hideMap } from './map.js';
 import { showTitleScreen } from './titleScreen.js';
 import { leaveCustomStage } from './retro/builder.js';
 import { noteLeavingLevel } from './stageStats.js';
+import { soundOn, setSoundOn } from './sfx.js';
 
 // states where there is no stage to pause (menus, or the stage is already ending)
 const NO_PAUSE = new Set(['title', 'map', 'intro', 'build', 'door_close', 'next', 'vanish', 'daily_done', 'custom_done']);
@@ -25,6 +26,7 @@ function items() {
     ['RESUME', resume],
     ['RESTART STAGE', restart],
     c ? (c.mode === 'test' ? ['EDIT STAGE', editStage] : null) : ['LEVEL MAP', toMap],
+    [soundLabel(), toggleSound],
     ['MAIN MENU', () => exitToTitle()]
   ].filter(Boolean);
 }
@@ -57,6 +59,8 @@ function close() {
 
 function sync() { list?.querySelectorAll('.pause-item').forEach((b, i) => b.classList.toggle('is-selected', i === selected)); }
 
+function soundLabel() { return 'SOUND: ' + (soundOn() ? 'ON' : 'OFF'); }
+function toggleSound() { setSoundOn(!soundOn()); const b = [...list.children].find(b => b.textContent.startsWith('SOUND:')); if (b) b.textContent = soundLabel(); }
 function resume() { close(); }
 function restart() { close(); meta.checkpoint = null; resetPlayer(); }
 function toMap() { close(); showMap(meta.levelIndex); }
