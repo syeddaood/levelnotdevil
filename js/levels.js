@@ -1,8 +1,8 @@
-// Loads the 100 stages (99 numbered + the secret "?") and exposes them as a
+// Loads the 111 stages (110 numbered + the secret "?") and exposes them as a
 // flat, 0-indexed array: LEVELS[0]..LEVELS[43] are worlds 1-4, LEVELS[44] is
 // the secret level, LEVELS[45]..LEVELS[55] are world 5, LEVELS[56]..LEVELS[66]
 // are world 6, LEVELS[67]..LEVELS[77] are world 7, LEVELS[78]..LEVELS[88]
-// are world 8 and LEVELS[89]..LEVELS[99] are world 9. Levels keep their
+// are world 8, LEVELS[89]..LEVELS[99] are world 9 and LEVELS[100]..LEVELS[110] are world 10. Levels keep their
 // numbers so existing save data (flat index -> unlocked/cleared) keeps working;
 // nextStage() / prevStage() give the story order, which skips the secret level.
 //
@@ -29,7 +29,7 @@ export const SECRET_INDEX = 44;
 
 // Worlds still being built: their stages never reach the map, the daily or the shard total.
 // New stages go after "?" in the LDtk project, because saves and RETRO_LEVELS go by position.
-export const HIDDEN_WORLDS = new Set(['clockwork']);
+export const HIDDEN_WORLDS = new Set();
 
 const DESIGN_LEVELS = LEVELS_DATA
   .slice()

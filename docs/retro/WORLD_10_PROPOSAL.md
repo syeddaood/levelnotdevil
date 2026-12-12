@@ -1,6 +1,6 @@
 # World 10: CLOCKWORK
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged and it is launched.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 You are inside a huge clock. The ground is dark wine red with ivory edges; anything that kills you is brass amber.
 It is the first world built on the twenty newer traps.

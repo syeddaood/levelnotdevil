@@ -1,4 +1,4 @@
-# All 100 stages
+# All 111 stages
 
 Generated from the stage data. Every stage: the recorded solution wins, every recorded careless run dies, idle traps are pixel-identical to plain ground. Open `design/retro/prototype.html` and press E to see any stage with its traps shown.
 

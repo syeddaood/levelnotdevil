@@ -1,6 +1,6 @@
 # Retro redesign: how it fits into the game
 
-All 100 stages now use the retro redesign: a minimal 2-color pixel look, Level Devil-style layouts, and hidden traps that stay invisible until they fire. Everything around the stages is unchanged: intro, title screen, graveyard map, saves and progress, hints, "Skip stage" / "Show me", daily challenge, cosmetics, HUD and ads.
+All 111 stages now use the retro redesign: a minimal 2-color pixel look, Level Devil-style layouts, and hidden traps that stay invisible until they fire. Everything around the stages is unchanged: intro, title screen, graveyard map, saves and progress, hints, "Skip stage" / "Show me", daily challenge, cosmetics, HUD and ads.
 
 ## Code
 | File | Role |
