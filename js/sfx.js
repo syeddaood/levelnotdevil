@@ -1,12 +1,14 @@
-// Sound: a looping chiptune and a death sound, synthesized with Web Audio (no
-// audio files). The audio context is created on the first key press or tap,
-// as browsers require. Everything here is safe to call anywhere: if audio is
-// unavailable it silently does nothing. The on/off choice (pause menu)
+// Sound, synthesized with Web Audio (no audio files):
+//   - a looping chiptune in the menus (title, map, intro, builder) and silence in a stage;
+//   - in a stage, music comes from what you do: a note when you jump (they climb a little tune), a jingle when the
+//     door closes, and the death sound.
+// The audio context is created on the first key press or tap, as browsers require. Everything here is safe to call
+// anywhere: if audio is unavailable it silently does nothing. The on/off choice (pause menu, and the corner button)
 // is remembered in localStorage.
 
 const KEY = 'til-sound';
 let ac = null, master = null, musicBus = null, timer = null, step = 0, nextT = 0;
-let on = true;
+let on = true, menuMusic = true;   // the loop plays only while menuMusic is true (not in a stage)
 try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* private mode: default on */ }
 
 function ctx() {
@@ -96,10 +98,60 @@ function startMusic() {
   if (timer || !ac || !on) return;
   nextT = ac.currentTime + 0.08;
   timer = setInterval(() => {
-    if (!on || ac.state !== 'running') { nextT = Math.max(nextT, ac.currentTime + 0.08); return; }
+    if (!on || !menuMusic || ac.state !== 'running') { nextT = Math.max(nextT, ac.currentTime + 0.08); return; }
     if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;   // the tab was asleep: pick up from now
     while (nextT < ac.currentTime + 0.3) { renderMusicStep(ac, musicBus, step++, nextT); nextT += STEP; }
   }, 100);
+}
+
+// ---- in a stage: music from what you do ----------------------------------
+
+// A minor pentatonic: every jump plays the next note, so a run of jumps makes a little tune.
+const JUMP_NOTES = [69, 72, 74, 76, 79, 76, 74, 72];
+let jumpI = 0;
+
+export function sfxJump() {
+  try {
+    const a = ctx(); if (!a || !on) return;
+    const f = hz(JUMP_NOTES[jumpI++ % JUMP_NOTES.length] + 12), t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.18);
+  } catch (e) { /* no audio: stay silent */ }
+}
+
+/** The door has shut behind you: a low thud, then a rising A minor jingle. */
+export function sfxDoorClose() {
+  try {
+    const a = ctx(); if (!a || !on) return;
+    const t = a.currentTime;
+    tone(a, master, 'triangle', hz(45), t, 0.25, 0.16);
+    [69, 72, 76, 81].forEach((m, i) => { tone(a, master, 'square', hz(m), t + 0.08 + i * 0.09, 0.22, 0.05); tone(a, master, 'triangle', hz(m - 12), t + 0.08 + i * 0.09, 0.3, 0.07); });
+    tone(a, master, 'square', hz(81), t + 0.46, 0.5, 0.04);
+    jumpI = 0;
+  } catch (e) { /* no audio: stay silent */ }
+}
+
+/** 'menu' plays the loop; anything else is a stage: silent apart from the sounds above. Cheap: call every frame. */
+export function musicFor(track) {
+  const want = track === 'menu';
+  if (want === menuMusic) return;
+  menuMusic = want;
+  if (ac && musicBus) { musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.setTargetAtTime(want ? 0.5 : 0, ac.currentTime, 0.04); }
+}
+
+/** The corner button: toggles sound, shows the state, and pulses while the browser is still waiting for a first tap. */
+export function initMusic() {
+  const b = document.getElementById('music-btn'); if (!b) return;
+  const show = () => {
+    b.classList.toggle('off', !on); b.classList.toggle('wait', on && (!ac || ac.state !== 'running'));
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Music on' : 'Music off'); b.title = on ? 'Music on' : 'Music off';
+  };
+  b.addEventListener('click', e => { e.stopPropagation(); setSoundOn(!on); show(); });
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  setInterval(show, 400);    // the pause menu can change it too
+  show();
 }
 
 if (typeof window !== 'undefined') {

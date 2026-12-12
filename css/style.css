@@ -1136,3 +1136,6 @@ canvas {
 }
 #music-btn:hover, #music-btn:focus-visible { background: #63DEF7; color: #0D061D; }
 #music-btn.off { color: #8B7FB8; border-color: #8B7FB8; text-decoration: line-through; }
+#music-btn.wait { animation: music-wait 1.4s ease-in-out infinite; }
+@keyframes music-wait { 50% { box-shadow: 0 0 0 5px rgba(99, 222, 247, 0.35); } }
+@media (prefers-reduced-motion: reduce) { #music-btn.wait { animation: none; } }

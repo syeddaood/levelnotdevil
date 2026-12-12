@@ -20,7 +20,7 @@ import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js
 import { syncHud } from './ui.js';
 import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink, playCustom } from './retro/builder.js';
 import { isDevBuild } from './debug.js';
-import { initMusic, musicFor } from './music.js';
+import { initMusic, musicFor, sfxDoorClose } from './sfx.js';
 import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
@@ -85,6 +85,7 @@ function updateDoorClose() {
   if (world.retro && (p.enterT ?? GATE_ENTER_FRAMES) < GATE_ENTER_FRAMES) { p.enterT++; return; }
   p.shutter = Math.min(1, p.shutter + 1 / DOOR_SHUTTER_FRAMES);
   if (p.shutter >= 1) {
+    if (!retroState.autoplay) sfxDoorClose();     // the door shuts: the jingle
     // Same moment: hide player and remove door
     player.hidden = true;
     p.gone = true;
