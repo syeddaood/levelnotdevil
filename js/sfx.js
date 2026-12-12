@@ -63,11 +63,11 @@ export function sfxDeath() {
 }
 
 // ---- music ---------------------------------------------------------------
-// 8 bars, eighth notes at 132 BPM: Am F C G, then Am F G Em. Roots are MIDI notes.
+// 8 bars, eighth notes at 132 BPM, in C major with major chords only: C G F G, then C F G C. Roots are MIDI notes.
 
 const BPM = 132, STEP = 60 / BPM / 2;
-const BARS = [[57, 0, 3, 7], [53, 0, 4, 7], [48, 0, 4, 7], [55, 0, 4, 7], [57, 0, 3, 7], [53, 0, 4, 7], [55, 0, 4, 7], [52, 0, 3, 7]];
-const LEAD = [12, -1, 7, -1, 10, 7, 3, -1, 12, -1, 15, 12, 10, -1, 7, -1];   // semitones above the root, -1 = rest
+const BARS = [[48, 0, 4, 7], [55, 0, 4, 7], [53, 0, 4, 7], [55, 0, 4, 7], [48, 0, 4, 7], [53, 0, 4, 7], [55, 0, 4, 7], [48, 0, 4, 7]];
+const LEAD = [12, -1, 7, -1, 9, 7, 4, -1, 12, -1, 16, 12, 9, -1, 7, -1];   // semitones above the root, -1 = rest
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
 function tone(a, out, type, f, t, dur, vol) {
