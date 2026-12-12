@@ -13,7 +13,7 @@
 import { W, H, PW, PH, SPX } from './config.js';
 import { meta, player, world, keys } from './state.js';
 import { getTheme } from './theme.js';
-import { drawSprite } from './sprite.js';
+import { poseOf, drawRunner } from './character.js';
 import { Engine as E } from './retro/engine.js';
 import { drawScene, drawCharacter } from './retro/draw.js';
 import { K } from './retro/play.js';
@@ -250,7 +250,7 @@ export function drawIntro() {
     const typedProgress = Math.max(0, Math.min(1, (t - typeStart) / typeDur));
     drawDarkChunksAndText(true, typedProgress);
     if (assembled) {
-      drawSprite(ctx, assembleTarget.x - PW / 2 - 8, assembleTarget.y - PH, 1);
+      { const t = performance.now() / 1000; drawRunner(ctx, assembleTarget.x - PW / 2 - 8 + 8 * SPX, assembleTarget.y - PH + 16 * SPX, 16 * SPX, poseOf(null, t), t * 9, 1); }
     }
   } else if (phase === 'FIRST_STEP' || phase === 'BAD_IDEA') {
     drawScene(S, { shake: meta.shake });

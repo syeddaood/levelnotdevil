@@ -17,7 +17,7 @@ import {
   SHARDS_TO_UNLOCK_VOID, formatBest, totalDeaths
 } from './progress.js';
 import { noteLeavingLevel, exportStageStats } from './stageStats.js';
-import { FRAME_B } from './sprite.js';
+import { runnerSvg } from './character.js';
 
 const WORLD_IDS = ['dusk', 'ember', 'toxic', 'frost', 'dawn', 'mirage', 'echo', 'storm', 'foundry', 'clockwork', 'void'];
 const WORLD_LABELS = { dusk: 'DUSK', ember: 'EMBER', toxic: 'TOXIC', frost: 'FROST', dawn: 'DAWN', mirage: 'MIRAGE', echo: 'ECHO', storm: 'STORM', foundry: 'FOUNDRY', clockwork: 'CLOCKWORK', void: 'VOID' };
@@ -184,18 +184,7 @@ const LOCK_SVG = '<svg class="gy-lock" viewBox="0 0 10 12" aria-hidden="true"><p
 /** The game's own character (16x16), as crisp SVG rects, for "you are here". */
 let spriteSvg = null;
 function playerSprite() {
-  if (!spriteSvg) {
-    let rects = '';
-    FRAME_B.forEach((line, y) => {
-      let x = 0;
-      while (x < 16) {
-        if (line[x] !== 'X') { x++; continue; }
-        const x0 = x; while (x < 16 && line[x] === 'X') x++;
-        rects += `<rect x="${x0}" y="${y}" width="${x - x0}" height="1"/>`;
-      }
-    });
-    spriteSvg = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#FFFFFF">${rects}</g></svg>`;
-  }
+  if (!spriteSvg) spriteSvg = runnerSvg();
   const el = h('span', 'gy-me');
   el.innerHTML = spriteSvg;
   return el;
