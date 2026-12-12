@@ -115,5 +115,15 @@ for (const d of RETRO_LEVELS) {
   if (!ok) fails++;
   console.log(d.id.padEnd(5), ok ? 'ok  (respawn keeps the runaway door where it went)' : 'FAIL the runaway door is back at the start after a checkpoint respawn');
 }
+// rockets and balls placed out of sight start inside the view when they fire (a wide stage hid them until they hit)
+if (!only) {
+  const wide = traps => ({ id: 'T-V', cols: 120, rows: 22, vertical: false, solids: [[0, 15, 119, 21], [0, 0, 0, 14], [119, 0, 119, 14]], holes: [], spikes: [], checkpoints: [], player: [2, 14], goal: [110, 14], traps });
+  const start = t => { const S = E.build(wide([t])); const tp = S.traps[0]; for (let k = 0; k < 900 && tp.state === 'idle'; k++) E.step(S, { r: S.p.x < 60 * 16 }); return { x: tp.pos.x / E.T, px: S.p.x / E.T }; };
+  const far = start({ id: 'r', kind: 'rocket', at: [118, 14], dir: 'left', speed: 6.5, trig: { when: 'enter', zone: [20, 14, 1, 1] } });
+  const near = start({ id: 'r', kind: 'rocket', at: [30, 14], dir: 'left', speed: 6.5, trig: { when: 'enter', zone: [20, 14, 1, 1] } });
+  const ok = far.x - far.px < 22 && far.x > far.px && near.x === 30.5;   // out of sight: starts in view; already in view: stays put
+  if (!ok) fails++;
+  console.log('rocket in view', ok ? 'ok  (a rocket placed out of sight starts inside the view; one already in view stays put)' : `FAIL far rocket starts ${far.x - far.px} tiles ahead, near rocket at ${near.x}`);
+}
 console.log(fails ? `\n${fails} stage(s) failed` : '\nall stages pass');
 process.exit(fails ? 1 : 0);
