@@ -121,6 +121,25 @@ export function sfxJump() {
   } catch (e) { /* no audio: stay silent */ }
 }
 
+/** The door is closing on you: a stone-on-stone slide that lasts as long as the shutters take (`secs`). */
+export function sfxDoorClosing(secs = 0.8) {
+  try {
+    const a = ctx(); if (!a || !on) return;
+    const t = a.currentTime, len = Math.floor(a.sampleRate * secs);
+    const buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();   // the grind: filtered noise, sweeping down
+    n.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(220, t + secs);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.06); g.gain.setValueAtTime(0.09, t + secs * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + secs);
+    const o = a.createOscillator(), og = a.createGain();                                // the weight: a low tone sinking with it
+    o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(70, t + secs);
+    og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.08, t + 0.05); og.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    o.connect(og); og.connect(master); o.start(t); o.stop(t + secs + 0.02);
+  } catch (e) { /* no audio: stay silent */ }
+}
+
 /** The door has shut behind you: a low thud, then a rising A minor jingle. */
 export function sfxDoorClose() {
   try {

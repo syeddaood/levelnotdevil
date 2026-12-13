@@ -20,7 +20,7 @@ import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js
 import { syncHud } from './ui.js';
 import { isBuilderOpen, tickBuilder, customCleared, customDoneNext, openSharedLink, hasSharedLink, playCustom } from './retro/builder.js';
 import { isDevBuild } from './debug.js';
-import { initMusic, musicFor, sfxDoorClose } from './sfx.js';
+import { initMusic, musicFor, sfxDoorClose, sfxDoorClosing } from './sfx.js';
 import { retroUpdate, retroTickShowMe, spriteGeom as retroSpriteGeom, spawnSpriteGeom as retroSpawnGeom, R as retroState } from './retro/play.js';
 
 // hooks used by effects.js/world.js (avoids circular imports)
@@ -83,6 +83,7 @@ function updateDoorClose() {
   const p = world.portal;
   if (!p || p.gone) return;
   if (world.retro && (p.enterT ?? GATE_ENTER_FRAMES) < GATE_ENTER_FRAMES) { p.enterT++; return; }
+  if (p.shutter === 0 && !retroState.autoplay) sfxDoorClosing(DOOR_SHUTTER_FRAMES / 60);   // the shutters start to move: the slide
   p.shutter = Math.min(1, p.shutter + 1 / DOOR_SHUTTER_FRAMES);
   if (p.shutter >= 1) {
     if (!retroState.autoplay) sfxDoorClose();     // the door shuts: the jingle
