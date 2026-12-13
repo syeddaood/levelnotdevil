@@ -2,7 +2,7 @@
 
 import { W, H, PH, PW, SP, SPX } from './config.js';
 import { meta, player, world, keys, hooks } from './state.js';
-import { FRAME_A } from './sprite.js';
+import { SHATTER_FRAME as FRAME_A } from './character.js';
 import { showMsg } from './ui.js';
 import { recordDeath } from './progress.js';
 import { recordDeath as recordStageDeath, recordSessionDeath } from './stageStats.js';
