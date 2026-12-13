@@ -1,0 +1,31 @@
+# World 11: MARSH
+
+Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged and it is launched.
+
+A bog at night. The ground is dark olive with pale lime edges; anything that kills you is hot pink.
+It is the second world built on the newer traps, using the ten that Clockwork left alone.
+
+## Doors
+
+| Door | Stages | The one idea |
+|---|---|---|
+| DOOR 21 · THE DRAG | 11-1 to 11-5 | Everything pulls at you. Quicksand, conveyors, gravity wells, late keys and a blackout: the road itself is the trap, and the hidden spikes sit where you cannot stop in time. |
+| DOOR 22 · THE HUNT | 11-6 to 11-10 | Things come after you: seekers, storm clouds, mortars, shy blocks and a twin that mirrors your keys. |
+| HELL GATE | 11-11 | Dragged and hunted at once. |
+
+## Palette
+
+Same roles as the other worlds (`js/data/worldPalettes.js`, `marsh`).
+
+| Role | Colour |
+|---|---|
+| Sky / far / near | `#0E1405` / `#1A2208` / `#26310E` |
+| Ground / shade / edge | `#55601F` / `#424B19` / `#F0F5B8` |
+| Hazard | `#FF4FA3` |
+| Door and checkpoint | `#5CE8FF` |
+| Shards | `#FFD84D` |
+
+## Stages
+
+| Stage | Hint | Size | Screenshot |
+|---|---|---|---|
