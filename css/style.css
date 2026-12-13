@@ -455,7 +455,7 @@ canvas {
   text-transform: uppercase; pointer-events: none; opacity: 0; transition: opacity .4s; z-index: 2;
   text-shadow: 0 2px 0 #0D061D; }
 #controls { position: absolute; bottom: 12px; width: 100%; display: flex;
-  justify-content: space-between; padding: 0 16px; pointer-events: none; z-index: 2; }
+  justify-content: space-between; padding: 0 min(1in, 12vw); pointer-events: none; z-index: 2; }   /* an inch in from each edge, less on a narrow phone */
 .pad { display: flex; gap: 10px; pointer-events: auto; touch-action: none; }
 .btn { width: 62px; height: 62px; border: 2px solid #63DEF7; background: rgba(39, 20, 85, 0.85);
   color: #63DEF7; font-size: 24px; font-weight: bold; border-radius: 10px;
@@ -468,7 +468,7 @@ canvas {
    The HUD sits just above the strip and the buttons just below it, and the buttons grow with the screen. */
 #wrap.tall { --btn: clamp(62px, 15vw, 104px); }
 #wrap.tall .btn { width: var(--btn); height: var(--btn); font-size: calc(var(--btn) * 0.4); border-radius: 14px; }
-#wrap.tall #controls { bottom: max(12px, calc(var(--gap) - var(--btn) - 20px)); padding: 0 max(16px, 4vw); }
+#wrap.tall #controls { bottom: max(12px, calc(var(--gap) - var(--btn) - 20px)); padding: 0 min(1in, 12vw); }
 #wrap.tall .pad { gap: calc(var(--btn) * 0.2); }
 #wrap.tall #hud { top: max(10px, calc(var(--gap) - 108px)); }
 
