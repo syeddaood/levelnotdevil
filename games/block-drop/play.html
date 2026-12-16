@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Block Drop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+  .bd { display: flex; flex-direction: column; }
+  .bd-hud { display: flex; align-items: center; gap: 5px; padding: 8px 8px 0; flex: none; }
+  .bd-box { display: flex; flex-direction: column; justify-content: center; min-width: 60px; height: 44px; padding: 0 9px; border-radius: var(--gm-radius-s); background: var(--gm-surface); border: 2px solid var(--gm-line); }
+  .bd-box span { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gm-muted); line-height: 1.2; }
+  .bd-box b { font-family: var(--gm-font-head); font-weight: 400; font-size: 16px; line-height: 1.2; color: var(--gm-text); font-variant-numeric: tabular-nums; }
+  .bd-sp { flex: 1; }
+  .bd-icon { position: relative; min-width: 42px; padding: 0 8px; }
+  .bd-icon svg { width: 20px; height: 20px; display: block; }
+  .bd-icon small { position: absolute; top: -7px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--gm-gold); color: var(--gm-ink); font-family: var(--gm-font-body); font-weight: 700; font-size: 11px; line-height: 18px; text-align: center; }
+  .bd-icon[aria-pressed="true"] { background: var(--gm-accent-2); color: var(--gm-ink); }
+  .bd-stage { position: relative; flex: 1; min-height: 0; }
+  .bd-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gm-panel:has(.bd-menu) { gap: 12px; }
+  .bd-menu { display: flex; flex-direction: column; gap: 10px; }
+  .bd-seg { display: flex; gap: 6px; }
+  .bd-seg .gm-btn { flex: 1 1 0; min-height: 44px; padding: 0 10px; font-size: 13px; }
+  .bd-note { font-size: 13px; color: var(--gm-muted); margin: 0; }
+  .bd-note b { color: var(--gm-gold); }
+  @media (max-width: 360px) { .bd-box { min-width: 52px; padding: 0 6px; } .bd-box b { font-size: 14px; } .bd-icon { min-width: 40px; padding: 0 6px; } }
+</style>
+</head>
+<body>
+<div class="gm-root bd">
+  <header class="bd-hud">
+    <div class="bd-box"><span>Score</span><b id="score">0</b></div>
+    <div class="bd-box"><span id="bestLabel">Best</span><b id="best">0</b></div>
+    <div class="bd-sp"></div>
+    <button type="button" class="gm-btn bd-icon" id="bombBtn" aria-label="Bomb" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="currentColor"/><path d="M12.5 7.5 15 5M15 5l2-1M15 5l1 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <small id="bombN">1</small>
+    </button>
+    <button type="button" class="gm-btn bd-icon" id="swapBtn" aria-label="New pieces">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 0 1 12-4l2 2M17 3v4h-4M17 11a7 7 0 0 1-12 4l-2-2M3 17v-4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <small id="swapN">1</small>
+    </button>
+    <button type="button" class="gm-btn bd-icon" id="undoBtn" aria-label="Undo">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 2 9l5 5M2.5 9H12a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="gm-btn bd-icon" id="menuBtn" aria-label="Pause">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>
+    </button>
+  </header>
+  <div class="bd-stage" id="stage">
+    <canvas id="c" role="img" aria-label="Block Drop board"></canvas>
+  </div>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

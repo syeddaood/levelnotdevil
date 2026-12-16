@@ -7,11 +7,11 @@ export const CATEGORIES = ['Puzzle', 'Cards', 'Arcade', 'Word', 'Idle', 'Driving
 
 export const GAMES = [
   {
-    slug: 'block-drop', name: 'Block Drop', category: 'Puzzle', color: '#63DEF7', ar: 0.75, arM: 0.68, daily: true, ready: false,
+    slug: 'block-drop', name: 'Block Drop', category: 'Puzzle', color: '#63DEF7', ar: 0.75, arM: 0.68, daily: true, ready: true,
     blurb: 'Fit the pieces. Fill a line. Watch it go.',
-    description: 'Drag blocks onto an 8×8 board and clear full rows and columns. Chain clears for combos, earn power-ups, and try the daily board.',
-    how: ['Drag a piece from the tray onto the board.', 'Fill a whole row or column to clear it.', 'Clear lines on back-to-back turns for a combo bonus.', 'The game ends when no piece in the tray fits.'],
-    keys: 'Mouse or touch: drag. Keyboard: 1–3 pick a piece, arrows move it, Space places it, Z undoes once.'
+    description: 'Drag blocks onto an 8×8 board and clear full rows and columns. Chain clears for combos, earn bombs and fresh pieces, and try the daily board.',
+    how: ['Drag a piece from the tray onto the board, or tap it and then tap where it goes.', 'Fill a whole row or column to clear it.', 'Clear lines on back-to-back turns for a combo. Combos earn bombs; clearing 3 lines at once earns new pieces.', 'The game ends when no piece in the tray fits.'],
+    keys: 'Mouse or touch: drag. Keyboard: 1–3 pick a piece, arrows move it, Space places it, B bomb, N new pieces, Z undoes once, P pauses.'
   },
   {
     slug: 'merge-up', name: 'Merge Up', category: 'Puzzle', color: '#FFD84D', ar: 0.75, arM: 0.68, daily: false, ready: true,
