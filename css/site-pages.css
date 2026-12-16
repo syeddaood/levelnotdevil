@@ -60,6 +60,21 @@ body.site-page {
   text-decoration: none;
 }
 
+/* Phones: keep every link on one row, spread across the width, and give
+   each a taller tap area (the padding is cancelled by the margin, so the
+   row itself does not grow). */
+@media (max-width: 480px) {
+  .site-nav-links {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 6px 8px;
+    font-size: clamp(11px, 3.2vw, 13px);
+    letter-spacing: 0.03em;
+  }
+  .site-nav-links a { padding-block: 8px; margin-block: -8px; }
+}
+
+
 .site-main {
   max-width: 720px;
   margin: 0 auto;
