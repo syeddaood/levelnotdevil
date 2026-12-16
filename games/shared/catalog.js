@@ -21,11 +21,11 @@ export const GAMES = [
     keys: 'Swipe, or arrow keys / WASD. Z undoes (3 per game). P or Esc pauses.'
   },
   {
-    slug: 'solitaire-suite', name: 'Solitaire Suite', category: 'Cards', color: '#3EF0C0', ar: 1.45, arM: 0.62, daily: true, ready: false,
+    slug: 'solitaire-suite', name: 'Solitaire Suite', category: 'Cards', color: '#3EF0C0', ar: 1.45, arM: 0.62, daily: true, ready: true,
     blurb: 'Five solitaires. One quiet table.',
-    description: 'Klondike, Spider, FreeCell, Pyramid and TriPeaks in one place. Easy mode deals only games you can win, with hints that explain the move.',
+    description: 'Klondike, Spider, FreeCell, Pyramid and TriPeaks at one table. Unlimited undo, hints that explain the move, a daily deal, and an Easy option that only deals games you can win.',
     how: ['Pick a game from the table menu.', 'Drag a card, or tap it to send it to the best spot.', 'Undo as often as you like.', 'Ask for a hint: it tells you why the move helps.'],
-    keys: 'Mouse or touch. Z undoes, H gives a hint.'
+    keys: 'Mouse or touch: drag, or tap to send. Keyboard: arrows move, Space picks up and drops, Enter sends a card to its best spot, Z undo, H hint, N new deal.'
   },
   {
     slug: 'slither-arena', name: 'Slither Arena', category: 'Arcade', color: '#9BE564', ar: 1.6, arM: 0.75, daily: false, ready: true,
