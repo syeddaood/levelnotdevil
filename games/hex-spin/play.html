@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Hex Spin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hs-hud { position: absolute; z-index: 5; }
+  .hs-hud[hidden] { display: none; }
+  #pause { top: 8px; left: 8px; width: 44px; padding: 0; }
+  #pause svg { width: 16px; height: 16px; fill: currentColor; }
+  #hold {
+    left: 10px; bottom: 10px; width: 72px; height: 72px; padding: 6px 0 4px;
+    flex-direction: column; gap: 4px; font-size: 11px;
+    background: color-mix(in srgb, var(--gm-surface) 85%, transparent);
+  }
+  #hold canvas { width: 44px; height: 30px; }
+  #hold.used { opacity: 0.6; }
+  .hs-best { color: var(--gm-text) !important; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="gm-root">
+  <canvas id="c" role="img" aria-label="A hexagon in the middle with blocks falling toward it from six sides"></canvas>
+  <button type="button" id="pause" class="gm-btn hs-hud" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1" width="4" height="14"/><rect x="10" y="1" width="4" height="14"/></svg></button>
+  <button type="button" id="hold" class="gm-btn hs-hud" aria-label="Hold block (C). Empty" hidden><canvas id="holdc" width="88" height="60" aria-hidden="true"></canvas><span>Hold</span></button>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

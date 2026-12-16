@@ -56,11 +56,11 @@ export const GAMES = [
     keys: 'Type with the keyboard or tap the letters on screen. Enter submits, Backspace deletes, Escape opens the menu.'
   },
   {
-    slug: 'hex-spin', name: 'Hex Spin', category: 'Arcade', color: '#A99BFF', ar: 1, arM: 0.72, daily: false, ready: false,
+    slug: 'hex-spin', name: 'Hex Spin', category: 'Arcade', color: '#A99BFF', ar: 1, arM: 0.72, daily: false, ready: true,
     blurb: 'Turn the hexagon. Catch the falling blocks.',
-    description: 'Blocks fall toward a hexagon you can turn. Stack them into full rings to clear them before the speed climbs. Sprint, chill and classic modes.',
-    how: ['Turn the hexagon so blocks land where you want.', 'Fill a whole ring to clear it.', 'Use the hold slot to save a block for later.', 'If a stack reaches the edge, the round ends.'],
-    keys: 'Left/right or tap the sides to turn. C or the hold button to hold.'
+    description: 'Blocks slide in toward a hexagon you can turn. Fill whole rings to clear them, use star blocks for double clears, and keep up as the speed climbs. Classic, Sprint and Chill modes.',
+    how: ['Turn the hexagon so blocks land where you want.', 'Fill a whole ring to clear it. Stars clear the layer above too.', 'Hold saves the next block for later.', 'In Classic, a stack that reaches the edge ends the round.'],
+    keys: 'Left/right, tap a side or swipe to turn. Down or swipe down drops faster. C, swipe up or Hold to hold. P to pause.'
   },
   {
     slug: 'tiny-space-colony', name: 'Tiny Space Colony', category: 'Idle', color: '#FF8A3D', ar: 1.6, arM: 0.6, daily: false, ready: false,
