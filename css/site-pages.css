@@ -317,6 +317,38 @@ body.site-page {
   box-sizing: content-box;
 }
 
+/* More free games: right under the game, five to a row (two rows); a swipeable row on phones */
+.home-games { display: flex; flex-direction: column; gap: 14px; padding: 8px 0 32px; }
+.home-games-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.home-copy .home-games h2 { text-align: left; font-size: clamp(18px, 3vw, 24px); }
+.home-copy a.home-games-all {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--map-acid, #63DEF7); text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+.home-copy a.home-games-all:hover { color: var(--map-foam, #D8EDF1); }
+.home-games-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.home-copy a.home-game {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; box-sizing: border-box;
+  padding: 8px; border: 3px solid var(--map-ink, #0D061D); border-radius: 10px;
+  background: var(--map-locked, #1D103C); color: var(--map-foam, #D8EDF1); text-decoration: none;
+  transition: transform 0.12s ease-out, border-color 0.12s;
+}
+.home-copy a.home-game:hover { transform: translateY(-2px); border-color: var(--hg-c, var(--map-acid, #63DEF7)); }
+.home-copy a.home-game:focus-visible { outline: 3px solid #FFD84D; outline-offset: 2px; }
+.home-game img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--map-ink, #0D061D); }
+.home-game-name { font-family: "Bungee", sans-serif; font-size: 14px; line-height: 1.2; color: var(--hg-c, var(--map-acid, #63DEF7)); }
+.home-game-line { font-size: 12px; line-height: 1.4; color: rgba(216, 237, 241, 0.72); }
+@media (max-width: 860px) { .home-games-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .home-games-list {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-right: -16px; padding: 0 16px 8px 0;
+  }
+  .home-games-list li { flex: 0 0 44%; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .home-copy a.home-game { transition: none; } .home-copy a.home-game:hover { transform: none; } }
+
 /* Worlds: three rows of three; a swipeable row on narrow screens */
 .home-worlds {
   display: grid;

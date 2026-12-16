@@ -65,7 +65,8 @@ for (const [w, h, m] of [[1440, 900, false], [375, 812, true]]) {
     p.urls.clear(); p.errors.length = 0;
     await p.goto(B + path, { waitUntil: 'networkidle' });
     const link = await p.evaluate(() => !!document.querySelector('a[href="/games/"]'));
-    const gameReqs = [...p.urls].filter(u => u.startsWith('/games/'));
+    // the home page shows the game cards' pictures (/games/shared/thumbs/*.svg); no game code may load
+    const gameReqs = [...p.urls].filter(u => u.startsWith('/games/') && !/^\/games\/shared\/thumbs\/[\w-]+\.svg$/.test(u));
     ok(link && gameReqs.length === 0 && realErrors(p.errors).length === 0 && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)),
       `${w}px ${path}: Games link ${link}, game files loaded ${gameReqs.length}, errors ${realErrors(p.errors).length}`);
   }
