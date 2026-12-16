@@ -70,11 +70,11 @@ export const GAMES = [
     keys: 'Mouse or touch. Keyboard: Space mines, 1–4 buy, Left/Right switch zones, Tab through buttons.'
   },
   {
-    slug: 'stunt-wheels', name: 'Stunt Wheels', category: 'Driving', color: '#FFE07A', ar: 1.78, arM: 1.0, daily: false, ready: false,
+    slug: 'stunt-wheels', name: 'Stunt Wheels', category: 'Driving', color: '#FFE07A', ar: 1.78, arM: 1.0, daily: false, ready: true,
     blurb: 'Hills, loops and a lot of flipping.',
-    description: 'Drive a bouncy little car over hills, ramps and gaps. Thirty levels, a garage of upgrades, ghost races against your best time, and a level editor you can share by link.',
+    description: 'Drive a bouncy buggy over hills, jumps and loops. Thirty levels in three worlds, a garage of upgrades, ghost races against your best time, and a level editor you can share by link.',
     how: ['Hold gas to drive, brake to slow or reverse.', 'In the air, gas and brake tip the car forward and back.', 'Reach the flag without landing on your roof.', 'Crashed? You restart instantly.'],
-    keys: 'Right/D gas, Left/A brake, R restart. On touch, the two pedals on screen.'
+    keys: 'Right/D gas, Left/A brake, R restart, Esc pause. On touch, the two pedals on screen.'
   }
 ];
 
