@@ -34,3 +34,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `marsh`).
 | 11-3 DEAD WEIGHT | mind the middle. | 120×42 | [screenshot](w11/11-3-dead-weight.png) |
 | 11-4 RUNNING LATE | everything is a bit behind. | 112×46 | [screenshot](w11/11-4-running-late.png) |
 | 11-5 LIGHTS OUT | feel your way. | 130×45 | [screenshot](w11/11-5-lights-out.png) |
+| 11-6 ON YOUR TAIL | it only sees you move. | 140×40 | [screenshot](w11/11-6-on-your-tail.png) |
+| 11-7 RAIN CHECK | keep walking. it's only rain. | 120×36 | [screenshot](w11/11-7-rain-check.png) |
+| 11-8 INCOMING | don't stay where you were. | 130×48 | [screenshot](w11/11-8-incoming.png) |
+| 11-9 STAGE FRIGHT | don't look at it. | 140×44 | [screenshot](w11/11-9-stage-fright.png) |
+| 11-10 SEEING DOUBLE | it's not you. it's you. | 128×42 | [screenshot](w11/11-10-seeing-double.png) |
+| 11-11 MARSH GATE | everything wants you. pick one. | 112×48 | [screenshot](w11/11-11-marsh-gate.png) |
