@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Bubble Pop Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+  .bp { display: flex; flex-direction: column; }
+  .bp-hud { flex: none; display: flex; align-items: center; gap: 8px; height: 50px; padding: 3px 8px; }
+  .bp-icon { padding: 0; width: 44px; height: 44px; flex: none; }
+  .bp-icon svg { width: 22px; height: 22px; display: block; }
+  .bp-cell { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+  .bp-cell b { font-family: var(--gm-font-head); font-weight: 400; font-size: 17px; color: var(--gm-text); white-space: nowrap; }
+  .bp-cell small { font-size: 11px; color: var(--gm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.04em; }
+  .bp-grow { flex: 1; min-width: 0; }
+  .bp-right { text-align: right; align-items: flex-end; }
+  .bp-cell b.warn { color: var(--gm-accent-2); }
+  #c { flex: 1; min-height: 0; width: 100%; }
+  .bp-stars { display: flex; justify-content: center; gap: 6px; font-size: 50px; line-height: 1; }
+  .bp-stars span { color: var(--gm-line); }
+  .bp-stars span.on { color: var(--gm-gold); }
+  .bp-sum { font-size: 13px; color: var(--gm-muted); }
+  .bp-help { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+  .bp-help p { text-align: left; }
+  .bp-map { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+  .bp-world h3 { margin: 0 0 8px; font-family: var(--gm-font-head); font-weight: 400; font-size: 15px; color: var(--gm-accent); display: flex; justify-content: space-between; gap: 8px; }
+  .bp-world h3 span { font-family: var(--gm-font-body); font-size: 12px; color: var(--gm-muted); font-weight: 700; }
+  .bp-grid { --gap: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap); }
+  .bp-node {
+    position: relative; aspect-ratio: 1; min-height: 44px; padding: 0; border-radius: 50%;
+    border: 3px solid var(--gm-ink); background: var(--gm-accent); color: var(--gm-ink);
+    font-family: var(--gm-font-head); font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 var(--gm-ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .bp-node i { font-style: normal; font-family: var(--gm-font-body); font-weight: 700; font-size: 11px; letter-spacing: 0; margin-top: 3px; }
+  .bp-node.done { background: var(--gm-good); }
+  .bp-node.boss { background: var(--gm-accent-2); border-radius: 14px; }
+  .bp-node.boss.done { background: var(--gm-gold); }
+  .bp-node.next { outline: 3px dashed var(--gm-gold); outline-offset: 3px; }
+  .bp-node[disabled] { background: var(--gm-line); color: var(--gm-muted); cursor: not-allowed; box-shadow: none; opacity: 1; }
+  .bp-node:focus-visible { outline: 3px solid var(--gm-bright); outline-offset: 3px; }
+  .bp-node::before { content: ""; position: absolute; z-index: -1; border: 0 dotted var(--gm-line); }
+  .bp-node.to-r::before { left: 100%; top: 50%; width: var(--gap); border-top-width: 3px; }
+  .bp-node.to-l::before { right: 100%; top: 50%; width: var(--gap); border-top-width: 3px; }
+  .bp-node.to-d::before { top: 100%; left: 50%; height: var(--gap); border-left-width: 3px; }
+  .bp-grid > * { z-index: 0; }
+  @media (max-height: 560px), (max-width: 380px) {
+    .gm-panel { padding: 14px 12px; gap: 10px; }
+    .bp-grid { --gap: 8px; }
+  }
+  .gm-toast { top: 56px; }
+</style>
+</head>
+<body>
+<div class="gm-root bp" id="root">
+  <header class="bp-hud">
+    <button type="button" class="gm-btn gm-btn-quiet bp-icon" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="bp-cell bp-grow"><b id="hudLevel">Level 1</b><small id="hudWorld">Shallows</small></div>
+    <div class="bp-cell"><b id="hudScore">0</b><small>score</small></div>
+    <div class="bp-cell bp-right" style="min-width: 64px"><b id="hudShots">0</b><small id="hudShotsLabel">shots left</small></div>
+  </header>
+  <canvas id="c" role="img" aria-label="Bubble board. Aim with the pointer or the arrow keys, shoot with Space."></canvas>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

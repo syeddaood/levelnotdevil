@@ -35,11 +35,11 @@ export const GAMES = [
     keys: 'Mouse or touch to steer, hold to boost. Keyboard: left/right to turn, Space to boost.'
   },
   {
-    slug: 'bubble-pop-journey', name: 'Bubble Pop Journey', category: 'Arcade', color: '#FF4A86', ar: 0.75, arM: 0.62, daily: false, ready: false,
+    slug: 'bubble-pop-journey', name: 'Bubble Pop Journey', category: 'Arcade', color: '#FF4A86', ar: 0.75, arM: 0.62, daily: false, ready: true,
     blurb: 'Aim, bank, pop three or more.',
-    description: 'Shoot bubbles to make groups of three and drop whole clusters. Sixty levels with star ratings, boss walls every ten, and a relaxed endless mode.',
-    how: ['Aim with the pointer; the guide line shows bounces.', 'Match three or more of a colour to pop them.', 'Bubbles left hanging fall too.', 'Clear the target before you run out of shots.'],
-    keys: 'Mouse or touch to aim and shoot. Keyboard: left/right to aim, Space to shoot, X to swap.'
+    description: 'Shoot bubbles to make groups of three and drop whole clusters. Sixty levels in six worlds with star ratings, a boss wall every ten, stones and shelled bubbles, and a relaxed endless mode.',
+    how: ['Aim with the pointer, or drag and let go on touch; the guide line shows one bounce.', 'Match three or more of a colour to pop them.', 'Bubbles left hanging fall too.', 'Clear the board before you run out of shots, and keep bubbles above the line.'],
+    keys: 'Mouse or touch to aim and shoot. Keyboard: left/right to aim, Space to shoot, X to swap, Escape for the menu.'
   },
   {
     slug: 'mahjong-calm', name: 'Mahjong Calm', category: 'Puzzle', color: '#FF9EC4', ar: 1.5, arM: 0.7, daily: true, ready: false,
