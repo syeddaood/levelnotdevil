@@ -1,0 +1,91 @@
+// Every game on the hub. Plain data: the hub, the game pages and the page generator
+// (games/tools/pages.mjs) all read it. A game shows as "Soon" until `ready` is true.
+//   ar / arM: the game area's width / height on wide and narrow (<= 700px) screens
+//   daily:    has a daily challenge (shown in the hub's Daily banner)
+
+export const CATEGORIES = ['Puzzle', 'Cards', 'Arcade', 'Word', 'Idle', 'Driving'];
+
+export const GAMES = [
+  {
+    slug: 'block-drop', name: 'Block Drop', category: 'Puzzle', color: '#63DEF7', ar: 0.75, arM: 0.68, daily: true, ready: false,
+    blurb: 'Fit the pieces. Fill a line. Watch it go.',
+    description: 'Drag blocks onto an 8×8 board and clear full rows and columns. Chain clears for combos, earn power-ups, and try the daily board.',
+    how: ['Drag a piece from the tray onto the board.', 'Fill a whole row or column to clear it.', 'Clear lines on back-to-back turns for a combo bonus.', 'The game ends when no piece in the tray fits.'],
+    keys: 'Mouse or touch: drag. Keyboard: 1–3 pick a piece, arrows move it, Space places it, Z undoes once.'
+  },
+  {
+    slug: 'merge-up', name: 'Merge Up', category: 'Puzzle', color: '#FFD84D', ar: 0.75, arM: 0.68, daily: false, ready: false,
+    blurb: 'Two of a kind make one bigger one.',
+    description: 'Swipe to slide the tiles and merge matching numbers. Boards from 3×3 to 6×6, a 3-minute blitz, wildcards, blockers and unlockable themes.',
+    how: ['Swipe or press an arrow key: every tile slides that way.', 'Two equal tiles that touch merge into their sum.', 'A new tile appears after every move.', 'No moves left means game over.'],
+    keys: 'Swipe, or arrow keys / WASD. Z undoes (limited).'
+  },
+  {
+    slug: 'solitaire-suite', name: 'Solitaire Suite', category: 'Cards', color: '#3EF0C0', ar: 1.45, arM: 0.62, daily: true, ready: false,
+    blurb: 'Five solitaires. One quiet table.',
+    description: 'Klondike, Spider, FreeCell, Pyramid and TriPeaks in one place. Easy mode deals only games you can win, with hints that explain the move.',
+    how: ['Pick a game from the table menu.', 'Drag a card, or tap it to send it to the best spot.', 'Undo as often as you like.', 'Ask for a hint: it tells you why the move helps.'],
+    keys: 'Mouse or touch. Z undoes, H gives a hint.'
+  },
+  {
+    slug: 'slither-arena', name: 'Slither Arena', category: 'Arcade', color: '#9BE564', ar: 1.6, arM: 0.75, daily: false, ready: false,
+    blurb: 'Eat, grow, and make them crash into you.',
+    description: 'Steer a snake through a crowded arena of bots. Eat to grow, cut others off, and be the biggest when the 3-minute round ends.',
+    how: ['Steer toward the pointer, or with the arrow keys.', 'Eat glowing dots to grow.', 'If your head hits another snake, you are out.', 'Hold to boost: faster, but you shrink.'],
+    keys: 'Mouse or touch to steer, hold to boost. Keyboard: left/right to turn, Space to boost.'
+  },
+  {
+    slug: 'bubble-pop-journey', name: 'Bubble Pop Journey', category: 'Arcade', color: '#FF4A86', ar: 0.75, arM: 0.62, daily: false, ready: false,
+    blurb: 'Aim, bank, pop three or more.',
+    description: 'Shoot bubbles to make groups of three and drop whole clusters. Sixty levels with star ratings, boss walls every ten, and a relaxed endless mode.',
+    how: ['Aim with the pointer; the guide line shows bounces.', 'Match three or more of a colour to pop them.', 'Bubbles left hanging fall too.', 'Clear the target before you run out of shots.'],
+    keys: 'Mouse or touch to aim and shoot. Keyboard: left/right to aim, Space to shoot, X to swap.'
+  },
+  {
+    slug: 'mahjong-calm', name: 'Mahjong Calm', category: 'Puzzle', color: '#FF9EC4', ar: 1.5, arM: 0.7, daily: true, ready: false,
+    blurb: 'Match free tiles. Breathe out.',
+    description: 'Clear the stack by matching pairs of free tiles. Every board can be solved. Classic, fruit, space and pet tile sets, zen and timed modes, and a daily layout.',
+    how: ['A tile is free if nothing sits on it and one long side is open.', 'Tap two free tiles that match to remove them.', 'Stuck? Use a hint or a shuffle.'],
+    keys: 'Mouse or touch. Keyboard: arrows move, Space selects, H hint.'
+  },
+  {
+    slug: 'word-hunt', name: 'Word Hunt', category: 'Word', color: '#9CFFF0', ar: 0.82, arM: 0.62, daily: true, ready: false,
+    blurb: 'Six tries. One word. No pressure.',
+    description: 'Guess the hidden word in six tries, with coloured hints after every guess. A daily puzzle for everyone, unlimited practice, 4 to 7 letters and a hard mode.',
+    how: ['Type a word and press Enter.', 'Green: right letter, right spot. Yellow: in the word, wrong spot. Grey: not in the word.', 'Find the word in six guesses.'],
+    keys: 'Type with the keyboard or tap the letters on screen.'
+  },
+  {
+    slug: 'hex-spin', name: 'Hex Spin', category: 'Arcade', color: '#A99BFF', ar: 1, arM: 0.72, daily: false, ready: false,
+    blurb: 'Turn the hexagon. Catch the falling blocks.',
+    description: 'Blocks fall toward a hexagon you can turn. Stack them into full rings to clear them before the speed climbs. Sprint, chill and classic modes.',
+    how: ['Turn the hexagon so blocks land where you want.', 'Fill a whole ring to clear it.', 'Use the hold slot to save a block for later.', 'If a stack reaches the edge, the round ends.'],
+    keys: 'Left/right or tap the sides to turn. C or the hold button to hold.'
+  },
+  {
+    slug: 'tiny-space-colony', name: 'Tiny Space Colony', category: 'Idle', color: '#FF8A3D', ar: 1.6, arM: 0.6, daily: false, ready: false,
+    blurb: 'Build a colony. It keeps working while you sleep.',
+    description: 'Grow a small space colony: build mines, domes and labs, unlock new zones, and collect what it earned while you were away. Rebirth for permanent bonuses.',
+    how: ['Tap the planet to mine ore.', 'Spend ore on buildings that mine for you.', 'Come back later to collect what the colony earned.', 'Rebirth for a permanent bonus when growth slows.'],
+    keys: 'Mouse or touch. Keyboard: Space mines, number keys buy.'
+  },
+  {
+    slug: 'stunt-wheels', name: 'Stunt Wheels', category: 'Driving', color: '#FFE07A', ar: 1.78, arM: 1.0, daily: false, ready: false,
+    blurb: 'Hills, loops and a lot of flipping.',
+    description: 'Drive a bouncy little car over hills, ramps and gaps. Thirty levels, a garage of upgrades, ghost races against your best time, and a level editor you can share by link.',
+    how: ['Hold gas to drive, brake to slow or reverse.', 'In the air, gas and brake tip the car forward and back.', 'Reach the flag without landing on your roof.', 'Crashed? You restart instantly.'],
+    keys: 'Right/D gas, Left/A brake, R restart. On touch, the two pedals on screen.'
+  }
+];
+
+// A small test game used to check the page template and the SDK. Not listed anywhere, not deployed.
+export const DEMO = {
+  slug: '_demo', name: 'Template Check', category: 'Arcade', color: '#63DEF7', ar: 1.33, arM: 0.75, daily: true, ready: true, hidden: true,
+  blurb: 'Tap the dots before they fade.',
+  description: 'A tiny test game for the games template.',
+  how: ['Tap or click each dot before it fades.', 'Missing three dots ends the round.'],
+  keys: 'Mouse or touch. Space starts.'
+};
+
+export const bySlug = slug => GAMES.find(g => g.slug === slug) || (slug === DEMO.slug ? DEMO : null);
+export const readyGames = () => GAMES.filter(g => g.ready);

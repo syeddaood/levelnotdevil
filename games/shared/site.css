@@ -1,0 +1,204 @@
+/* The games hub and game pages. Loaded only on /games/ pages, after the site's own
+   css/style.css and css/site-pages.css, and only with .gm-* class selectors, so it
+   cannot change any other page. Colours and fonts are the site's own variables. */
+
+.gm-main { max-width: 1000px; padding-top: 16px; }
+.gm-main h1 { margin-bottom: 8px; }
+.gm-lede { font-size: 14px; color: rgba(216, 237, 241, 0.72); margin: 0 0 22px; }
+
+/* visually hidden, still read by screen readers */
+.gm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Hub: player strip ─────────────────────────────── */
+.gm-me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  background: var(--map-locked, #1D103C);
+  border: 3px solid var(--map-ink, #0D061D);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.gm-me-level { display: flex; align-items: center; gap: 12px; flex: 1 1 240px; }
+.gm-me-level strong { font-family: "Bungee", sans-serif; font-weight: 400; font-size: 16px; color: var(--map-acid, #63DEF7); white-space: nowrap; }
+.gm-bar { flex: 1; height: 8px; min-width: 80px; border-radius: 999px; background: var(--map-ink, #0D061D); overflow: hidden; }
+.gm-bar span { display: block; height: 100%; width: 0; background: #FFD84D; border-radius: inherit; }
+.gm-me-stat { color: rgba(216, 237, 241, 0.72); }
+.gm-me-stat b { color: var(--map-foam, #D8EDF1); }
+
+/* ── Hub: daily banner ─────────────────────────────── */
+.gm-daily {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 28px;
+  padding: 18px 20px;
+  background: linear-gradient(90deg, rgba(255, 216, 77, 0.12), rgba(255, 216, 77, 0) 70%), var(--map-locked, #1D103C);
+  border: 3px solid var(--map-ink, #0D061D);
+  border-left: 6px solid #FFD84D;
+  border-radius: 10px;
+}
+.gm-daily-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gm-daily-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFD84D; }
+.gm-daily-title { font-family: "Bungee", sans-serif; font-size: 18px; color: var(--map-foam, #D8EDF1); }
+.gm-daily-note { font-size: 13px; color: rgba(216, 237, 241, 0.72); }
+
+/* Buttons: the site's outline call-to-action, and a filled one like the game's PLAY */
+.gm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--map-acid, #63DEF7);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--map-acid, #63DEF7);
+  font: 700 13px/1 "IBM Plex Mono", "Courier New", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.site-page a.gm-btn { color: var(--map-acid, #63DEF7); }
+.gm-btn:hover, .site-page a.gm-btn:hover { background: rgba(99, 222, 247, 0.12); text-decoration: none; }
+.gm-btn-fill, .site-page a.gm-btn-fill { background: #3EF0C0; border-color: #3EF0C0; color: var(--map-ink, #0D061D); }
+.gm-btn-fill:hover, .site-page a.gm-btn-fill:hover { background: #6BF5D0; }
+.gm-btn[aria-pressed="true"] { background: rgba(99, 222, 247, 0.16); }
+.gm-btn:focus-visible, .gm-card:focus-visible, .gm-chip:focus-visible, .gm-search:focus-visible { outline: 3px solid #FFD84D; outline-offset: 2px; }
+
+/* ── Hub: section headings, search and filter ──────── */
+.gm-h2 { font-family: "Bungee", sans-serif; font-weight: 400; font-size: 18px; color: var(--map-acid, #63DEF7); margin: 0 0 12px; }
+.gm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 16px; }
+.gm-search {
+  flex: 1 1 220px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--map-teal, #271455);
+  border-radius: 6px;
+  background: var(--map-ink, #0D061D);
+  color: var(--map-foam, #D8EDF1);
+  font: 500 14px "IBM Plex Mono", "Courier New", monospace;
+}
+.gm-search::placeholder { color: rgba(216, 237, 241, 0.6); }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gm-chip {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 2px solid var(--map-teal, #271455);
+  border-radius: 999px;
+  background: var(--map-locked, #1D103C);
+  color: var(--map-foam, #D8EDF1);
+  font: 700 12px "IBM Plex Mono", "Courier New", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.gm-chip[aria-pressed="true"] { border-color: var(--map-acid, #63DEF7); color: var(--map-acid, #63DEF7); }
+.gm-empty { font-size: 14px; color: rgba(216, 237, 241, 0.72); }
+
+/* ── Cards (hub grid, continue row, "more games") ──── */
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 0 0 36px; padding: 0; list-style: none; }
+.gm-grid > li { margin: 0; }
+.site-main .gm-grid > li { margin: 0; }
+.gm-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 14px;
+  background: var(--map-locked, #1D103C);
+  border: 3px solid var(--map-ink, #0D061D);
+  border-radius: 10px;
+  color: var(--map-foam, #D8EDF1);
+  box-sizing: border-box;
+}
+.site-page a.gm-card { color: var(--map-foam, #D8EDF1); text-decoration: none; transition: transform 0.12s ease-out, border-color 0.12s; }
+.site-page a.gm-card:hover { transform: translateY(-2px); border-color: var(--gm-c, var(--map-acid, #63DEF7)); text-decoration: none; }
+.gm-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--map-ink, #0D061D); }
+.gm-card-name { margin: 2px 0 0; font-family: "Bungee", sans-serif; font-weight: 400; font-size: 16px; color: var(--gm-c, var(--map-acid, #63DEF7)); }
+.site-main .gm-card-blurb { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(216, 237, 241, 0.72); flex: 1; }
+.gm-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.gm-tag {
+  padding: 4px 10px;
+  border: 2px solid var(--map-teal, #271455);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(216, 237, 241, 0.85);
+}
+.gm-card-go { font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--map-acid, #63DEF7); }
+.gm-card.is-soon { opacity: 0.6; }
+.gm-card.is-soon .gm-card-go { color: rgba(216, 237, 241, 0.72); }
+.gm-card-note { font-size: 12px; color: #FFD84D; }
+
+.gm-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px); gap: 14px; overflow-x: auto; padding: 0 0 8px; margin: 0 0 32px; list-style: none; scroll-snap-type: x proximity; }
+.gm-row > li { scroll-snap-align: start; margin: 0; }
+.site-main .gm-row > li { margin: 0; }
+
+/* ── Game page ─────────────────────────────────────── */
+.gm-box { display: flex; flex-direction: column; gap: 10px; margin: 0 0 26px; }
+.gm-stage {
+  --gm-ar: var(--gm-ar-d, 1.333);
+  position: relative;
+  width: min(100%, max(280px, calc((100svh - 200px) * var(--gm-ar))));
+  aspect-ratio: var(--gm-ar);
+  margin: 0 auto;
+  border: 3px solid var(--map-ink, #0D061D);
+  border-radius: 10px;
+  background: var(--map-deep, #160935);
+  overflow: hidden;
+  box-sizing: content-box;
+}
+@media (max-width: 700px) {
+  .gm-stage { --gm-ar: var(--gm-ar-m, 0.75); width: min(100%, max(260px, calc((100svh - 150px) * var(--gm-ar)))); }
+}
+.gm-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--map-deep, #160935); }
+.gm-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(216, 237, 241, 0.72);
+}
+.gm-loading img { width: min(60%, 320px); height: auto; aspect-ratio: 16 / 10; border-radius: 8px; }
+.gm-stage.is-ready .gm-loading { display: none; }
+.gm-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* Fullscreen: the real API where there is one, a fixed overlay on phones without it */
+.gm-box:fullscreen, .gm-box.is-fs {
+  margin: 0;
+  justify-content: center;
+  padding: 10px;
+  background: var(--map-ink, #0D061D);
+  box-sizing: border-box;
+}
+.gm-box.is-fs { position: fixed; inset: 0; z-index: 1000; }
+.gm-box:fullscreen .gm-stage, .gm-box.is-fs .gm-stage { width: min(100%, calc((100svh - 80px) * var(--gm-ar))); }
+
+.gm-how { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; margin: 0 0 8px; }
+.site-main .gm-how ol { margin: 0 0 12px 1.2em; }
+.gm-keys { font-size: 13px; color: rgba(216, 237, 241, 0.72); }
+
+@media (max-width: 700px) {
+  .gm-main { padding-left: 16px; padding-right: 16px; }
+  .gm-how { grid-template-columns: 1fr; gap: 0; }
+  .gm-daily { padding: 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-page a.gm-card, .site-page a.gm-card:hover { transition: none; transform: none; }
+}
