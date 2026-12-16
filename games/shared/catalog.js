@@ -28,11 +28,11 @@ export const GAMES = [
     keys: 'Mouse or touch. Z undoes, H gives a hint.'
   },
   {
-    slug: 'slither-arena', name: 'Slither Arena', category: 'Arcade', color: '#9BE564', ar: 1.6, arM: 0.75, daily: false, ready: false,
+    slug: 'slither-arena', name: 'Slither Arena', category: 'Arcade', color: '#9BE564', ar: 1.6, arM: 0.75, daily: false, ready: true,
     blurb: 'Eat, grow, and make them crash into you.',
-    description: 'Steer a snake through a crowded arena of bots. Eat to grow, cut others off, and be the biggest when the 3-minute round ends.',
-    how: ['Steer toward the pointer, or with the arrow keys.', 'Eat glowing dots to grow.', 'If your head hits another snake, you are out.', 'Hold to boost: faster, but you shrink.'],
-    keys: 'Mouse or touch to steer, hold to boost. Keyboard: left/right to turn, Space to boost.'
+    description: 'Steer a snake through an arena of bots. Eat to grow, make others crash into you, and be the longest when the 3-minute round ends. Unlock skins as you grow.',
+    how: ['Steer toward the pointer, or with the arrow keys.', 'Eat glowing dots to grow.', 'If your head hits another snake or the wall, you are out.', 'Hold to boost: faster, but you shrink.'],
+    keys: 'Mouse or touch to steer, hold (or a second finger, or Boost) to speed up. Keyboard: left/right to turn, Space to boost, P to pause.'
   },
   {
     slug: 'bubble-pop-journey', name: 'Bubble Pop Journey', category: 'Arcade', color: '#FF4A86', ar: 0.75, arM: 0.62, daily: false, ready: true,
