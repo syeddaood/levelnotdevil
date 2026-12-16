@@ -14,11 +14,11 @@ export const GAMES = [
     keys: 'Mouse or touch: drag. Keyboard: 1–3 pick a piece, arrows move it, Space places it, Z undoes once.'
   },
   {
-    slug: 'merge-up', name: 'Merge Up', category: 'Puzzle', color: '#FFD84D', ar: 0.75, arM: 0.68, daily: false, ready: false,
+    slug: 'merge-up', name: 'Merge Up', category: 'Puzzle', color: '#FFD84D', ar: 0.75, arM: 0.68, daily: false, ready: true,
     blurb: 'Two of a kind make one bigger one.',
-    description: 'Swipe to slide the tiles and merge matching numbers. Boards from 3×3 to 6×6, a 3-minute blitz, wildcards, blockers and unlockable themes.',
-    how: ['Swipe or press an arrow key: every tile slides that way.', 'Two equal tiles that touch merge into their sum.', 'A new tile appears after every move.', 'No moves left means game over.'],
-    keys: 'Swipe, or arrow keys / WASD. Z undoes (limited).'
+    description: 'Swipe to slide the tiles and merge matching numbers. Boards from 3×3 to 6×6, a 3-minute blitz, optional wildcards and blockers, and six tile themes to earn.',
+    how: ['Swipe or press an arrow key: every tile slides that way.', 'Two equal tiles that touch merge into their sum.', 'A star wildcard merges with any number and doubles it. Stone blockers stay put and crumble after a few moves.', 'No moves left, or no time left in Blitz, ends the game.'],
+    keys: 'Swipe, or arrow keys / WASD. Z undoes (3 per game). P or Esc pauses.'
   },
   {
     slug: 'solitaire-suite', name: 'Solitaire Suite', category: 'Cards', color: '#3EF0C0', ar: 1.45, arM: 0.62, daily: true, ready: false,
