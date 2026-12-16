@@ -74,6 +74,11 @@ body.site-page {
   .site-nav-links a { padding-block: 8px; margin-block: -8px; }
 }
 
+/* Page changes cross-fade, and the nav stays in place. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-nav { view-transition-name: site-nav; }
+}
 
 .site-main {
   max-width: 720px;
