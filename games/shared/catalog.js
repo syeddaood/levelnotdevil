@@ -49,11 +49,11 @@ export const GAMES = [
     keys: 'Mouse or touch. Keyboard: arrows move, Space selects, H hint.'
   },
   {
-    slug: 'word-hunt', name: 'Word Hunt', category: 'Word', color: '#9CFFF0', ar: 0.82, arM: 0.62, daily: true, ready: false,
+    slug: 'word-hunt', name: 'Word Hunt', category: 'Word', color: '#9CFFF0', ar: 0.82, arM: 0.62, daily: true, ready: true,
     blurb: 'Six tries. One word. No pressure.',
-    description: 'Guess the hidden word in six tries, with coloured hints after every guess. A daily puzzle for everyone, unlimited practice, 4 to 7 letters and a hard mode.',
-    how: ['Type a word and press Enter.', 'Green: right letter, right spot. Yellow: in the word, wrong spot. Grey: not in the word.', 'Find the word in six guesses.'],
-    keys: 'Type with the keyboard or tap the letters on screen.'
+    description: 'Guess the hidden word in six tries, with a hint on every letter. A daily puzzle for everyone, unlimited practice, 4 to 7 letters, hard mode, stats and colour-blind friendly hints.',
+    how: ['Type a word and press Enter.', 'Green with a tick: right letter, right spot. Yellow with stripes: in the word, wrong spot. Plain: not in the word.', 'Find the word in six guesses.'],
+    keys: 'Type with the keyboard or tap the letters on screen. Enter submits, Backspace deletes, Escape opens the menu.'
   },
   {
     slug: 'hex-spin', name: 'Hex Spin', category: 'Arcade', color: '#A99BFF', ar: 1, arM: 0.72, daily: false, ready: false,
