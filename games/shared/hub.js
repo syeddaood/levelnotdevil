@@ -44,8 +44,9 @@ if (daily && dailyGames.length) {
 }
 
 // ── Continue playing ──
+// (the page's inline script usually builds this row before the first paint; this is the fallback)
 const cont = $('[data-gm-continue]');
-if (cont) {
+if (cont && cont.hidden) {
   const recent = recentGames().map(r => ({ ...r, g: bySlug(r.slug) })).filter(r => r.g && r.g.ready && !r.g.hidden).slice(0, 6);
   if (recent.length) {
     cont.querySelector('ul').innerHTML = recent.map(({ g, note }) => `

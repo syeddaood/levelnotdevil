@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { GAMES, CATEGORIES, DEMO } from '../shared/catalog.js';
+import { dayNumber } from '../shared/daily.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = 'https://pawive.com';
@@ -90,6 +91,14 @@ const card = (g, { tag = 'li' } = {}) => {
 
 // ── Hub ──
 const listed = GAMES;
+// The hub's personal parts are in the HTML from the start, so filling them in moves nothing.
+// The daily banner shows the game for the day the page was built; hub.js swaps in today's.
+const dailyGames = GAMES.filter(g => g.ready && g.daily);
+const builtDaily = dailyGames.length ? dailyGames[dayNumber() % dailyGames.length] : null;
+// "Continue playing" is built by a tiny inline script while the page is still being read
+// (before the first paint), from the saved list of recent games. No globals.
+const readyMap = Object.fromEntries(GAMES.filter(g => g.ready).map(g => [g.slug, [g.name, g.color]]));
+const continueScript = `<script>(function(){try{var G=${JSON.stringify(readyMap)},r=JSON.parse(localStorage.getItem('gm_recent')||'null'),d=(r&&r.v===1&&r.d)||[],h='',n=0,e=function(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};for(var i=0;i<d.length&&n<6;i++){var g=G[d[i].slug];if(!g)continue;n++;h+='<li><a class="gm-card" href="/games/'+d[i].slug+'/" style="--gm-c:'+g[1]+'"><img src="/games/shared/thumbs/'+d[i].slug+'.svg" width="320" height="200" alt=""><h3 class="gm-card-name">'+e(g[0])+'</h3>'+(d[i].note?'<span class="gm-card-note">'+e(d[i].note)+'</span>':'')+'<span class="gm-card-go">Continue &rarr;</span></a></li>'}if(n){var s=document.getElementById('gm-continue');s.querySelector('ul').innerHTML=h;s.hidden=false}}catch(x){}})()</script>`;
 const hub = head({
   title: 'Free Games — Pawive',
   description: 'Free browser games on Pawive: puzzles, cards, word games, arcade and more. No download, no sign-up, progress saved on your device.',
@@ -107,33 +116,34 @@ const hub = head({
     <h1>Games</h1>
     <p class="gm-lede">Quick games for a coffee break. Free, no download, and your progress stays on this device.</p>
 
-    <section class="gm-me" data-gm-me hidden aria-label="Your progress">
+    <section class="gm-me" data-gm-me aria-label="Your progress">
       <div class="gm-me-level">
         <strong data-gm-level>Level 1</strong>
         <div class="gm-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-gm-bar></span></div>
         <span class="gm-me-stat" data-gm-xp>0 / 100 XP</span>
       </div>
-      <span class="gm-me-stat">Visit streak <b data-gm-visit>0</b></span>
+      <span class="gm-me-stat">Visit streak <b data-gm-visit>1</b></span>
       <span class="gm-me-stat">Daily streak <b data-gm-dstreak>0</b></span>
     </section>
 
-    <section class="gm-daily" data-gm-daily hidden aria-label="Daily challenge">
+${builtDaily ? `    <section class="gm-daily" data-gm-daily aria-label="Daily challenge">
       <div class="gm-daily-text">
         <span class="gm-daily-kicker">Daily challenge</span>
-        <span class="gm-daily-title" data-gm-daily-title></span>
-        <span class="gm-daily-note" data-gm-daily-note></span>
+        <span class="gm-daily-title" data-gm-daily-title>${esc(builtDaily.name)}</span>
+        <span class="gm-daily-note" data-gm-daily-note>Today's puzzle is the same for everyone. +50 XP the first time you finish it.</span>
       </div>
-      <a class="gm-btn gm-btn-fill" data-gm-daily-go href="/games/">Play the daily</a>
+      <a class="gm-btn gm-btn-fill" data-gm-daily-go href="/games/${builtDaily.slug}/?daily=1">Play the daily</a>
     </section>
-
-    <section data-gm-continue hidden aria-labelledby="gm-continue-h">
+` : ''}
+    <section id="gm-continue" data-gm-continue hidden aria-labelledby="gm-continue-h">
       <h2 class="gm-h2" id="gm-continue-h">Continue playing</h2>
       <ul class="gm-row"></ul>
     </section>
+    ${continueScript}
 
     <section aria-labelledby="gm-all-h">
       <h2 class="gm-h2" id="gm-all-h">All games</h2>
-      <div class="gm-tools" data-gm-tools hidden>
+      <div class="gm-tools" data-gm-tools>
         <label class="gm-sr" for="gm-search">Search games</label>
         <input class="gm-search" id="gm-search" data-gm-search type="search" placeholder="Search games" autocomplete="off">
         <div class="gm-chips" role="group" aria-label="Category">
