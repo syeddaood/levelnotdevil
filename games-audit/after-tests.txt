@@ -1,0 +1,221 @@
+
+CSS isolation
+  ok   site.css: every selector is scoped to a .gm- class (76 selectors)
+  ok   no existing page links any games CSS or JS
+
+Existing pages
+  ok   1440px /: Games link true, game files loaded 0, errors 0
+  ok   1440px /faq: Games link true, game files loaded 0, errors 0
+  ok   1440px /trailer: Games link true, game files loaded 0, errors 0
+  ok   1440px /about: Games link true, game files loaded 0, errors 0
+  ok   1440px /contact: Games link true, game files loaded 0, errors 0
+  ok   1440px /privacy: Games link true, game files loaded 0, errors 0
+  ok   1440px /terms: Games link true, game files loaded 0, errors 0
+  ok   375px /: Games link true, game files loaded 0, errors 0
+  ok   375px /faq: Games link true, game files loaded 0, errors 0
+  ok   375px /trailer: Games link true, game files loaded 0, errors 0
+  ok   375px /about: Games link true, game files loaded 0, errors 0
+  ok   375px /contact: Games link true, game files loaded 0, errors 0
+  ok   375px /privacy: Games link true, game files loaded 0, errors 0
+  ok   375px /terms: Games link true, game files loaded 0, errors 0
+
+Hub /games/
+  ok   1440px: 10 cards, 0 marked Soon
+  ok   1440px: daily banner links to /games/mahjong-calm/?daily=1
+  ok   1440px: no sideways scroll
+  ok   1440px: search "mahjong" -> mahjong-calm
+  ok   1440px: Cards filter -> solitaire-suite
+  ok   1440px: errors 0 
+  ok   375px: 10 cards, 0 marked Soon
+  ok   375px: daily banner links to /games/mahjong-calm/?daily=1
+  ok   375px: no sideways scroll
+  ok   375px: search "mahjong" -> mahjong-calm
+  ok   375px: Cards filter -> solitaire-suite
+  ok   375px: errors 0 
+
+Block Drop (/games/block-drop/)
+  ok   1440px: game ready in 361 ms
+  ok   1440px: game area 531×706, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 62.0 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 352 ms
+  ok   375px: game area 349×510, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 62.0 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Merge Up (/games/merge-up/)
+  ok   1440px: game ready in 402 ms
+  ok   1440px: game area 531×706, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 60.4 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 355 ms
+  ok   375px: game area 349×510, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 60.4 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Solitaire Suite (/games/solitaire-suite/)
+  ok   1440px: game ready in 363 ms
+  ok   1440px: game area 958×663, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 78.4 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 341 ms
+  ok   375px: game area 349×559, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 78.4 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Slither Arena (/games/slither-arena/)
+  ok   1440px: game ready in 379 ms
+  ok   1440px: game area 958×601, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 62.5 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 352 ms
+  ok   375px: game area 349×463, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 62.5 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Bubble Pop Journey (/games/bubble-pop-journey/)
+  ok   1440px: game ready in 358 ms
+  ok   1440px: game area 531×706, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 65.1 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 356 ms
+  ok   375px: game area 349×559, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 65.1 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Mahjong Calm (/games/mahjong-calm/)
+  ok   1440px: game ready in 361 ms
+  ok   1440px: game area 958×641, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 66.7 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 359 ms
+  ok   375px: game area 349×496, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 66.7 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Word Hunt (/games/word-hunt/)
+  ok   1440px: game ready in 373 ms
+  ok   1440px: game area 580×706, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 84.6 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 356 ms
+  ok   375px: game area 349×559, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 84.6 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Hex Spin (/games/hex-spin/)
+  ok   1440px: game ready in 354 ms
+  ok   1440px: game area 706×706, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 57.8 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 356 ms
+  ok   375px: game area 349×482, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 57.8 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Tiny Space Colony (/games/tiny-space-colony/)
+  ok   1440px: game ready in 348 ms
+  ok   1440px: game area 958×601, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 66.7 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 365 ms
+  ok   375px: game area 349×578, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 66.7 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Stunt Wheels (/games/stunt-wheels/)
+  ok   1440px: game ready in 358 ms
+  ok   1440px: game area 958×541, nothing spills sideways
+  ok   1440px: game keys do not scroll the page (scrollY 0)
+  ok   1440px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   1440px: pauses off screen (true), resumes on screen (true)
+  ok   1440px: loaded 74.8 KB gzipped (budget 300 KB)
+  ok   1440px: after 5 round trips, 1 game frame on the page
+  ok   1440px: console errors 0
+  ok   375px: game ready in 356 ms
+  ok   375px: game area 349×349, nothing spills sideways
+  ok   375px: game keys do not scroll the page (scrollY 0)
+  ok   375px: sound starts off ("Sound: off"), toggles to "Sound: on"
+  ok   375px: pauses off screen (true), resumes on screen (true)
+  ok   375px: loaded 74.8 KB gzipped (budget 300 KB)
+  ok   375px: after 5 round trips, 1 game frame on the page
+  ok   375px: console errors 0
+
+Links
+  ok   ?daily=1 reaches the Block Drop game
+  ok   a shared Stunt Wheels link opens the shared level ("Shared level")
+
+all checks pass
+exit 0

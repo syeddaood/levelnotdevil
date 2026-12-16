@@ -1,0 +1,21 @@
+/* The site's look for the games, as --gm-* variables. Values copy css/style.css
+   (--map-*); on a game page the wrapper sends the live site values over these. */
+:root {
+  --gm-ink: #0D061D;
+  --gm-bg: #160935;
+  --gm-line: #271455;
+  --gm-surface: #1D103C;
+  --gm-text: #D8EDF1;
+  --gm-muted: rgba(216, 237, 241, 0.72);
+  --gm-accent: #63DEF7;
+  --gm-accent-2: #FF4A86;
+  --gm-bright: #E3F0F2;
+  --gm-good: #3EF0C0;
+  --gm-gold: #FFD84D;
+  --gm-radius: 10px;
+  --gm-radius-s: 6px;
+  --gm-font-head: "Bungee", "Arial Black", sans-serif;
+  --gm-font-body: "IBM Plex Mono", "Courier New", monospace;
+  --gm-font-pixel: "Silkscreen", "IBM Plex Mono", monospace;
+  color-scheme: dark;
+}

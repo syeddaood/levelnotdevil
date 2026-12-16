@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Merge Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+  .mu { display: flex; flex-direction: column; }
+  .mu-hud { display: flex; align-items: center; gap: 6px; padding: 8px 10px 0; flex: none; }
+  .mu-box { display: flex; flex-direction: column; justify-content: center; min-width: 62px; height: 44px; padding: 0 10px; border-radius: var(--gm-radius-s); background: var(--gm-surface); border: 2px solid var(--gm-line); }
+  .mu-box span { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gm-muted); line-height: 1.2; }
+  .mu-box b { font-family: var(--gm-font-head); font-weight: 400; font-size: 16px; line-height: 1.2; color: var(--gm-text); font-variant-numeric: tabular-nums; }
+  .mu-box[hidden] { display: none; }
+  .mu-box.warn b { color: var(--gm-accent-2); }
+  .mu-box.bump b { animation: mu-bump 0.25s ease-out; }
+  .mu-sp { flex: 1; }
+  .mu-icon { padding: 0 10px; gap: 4px; }
+  .mu-icon svg { width: 18px; height: 18px; display: block; }
+  .mu-icon small { font-family: var(--gm-font-body); font-weight: 700; font-size: 13px; }
+  .mu-stage { position: relative; flex: 1; min-height: 0; }
+  .mu-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @keyframes mu-bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .mu-box b { display: inline-block; transform-origin: left center; }
+
+  /* menu */
+  .gm-panel:has(.mu-menu) { gap: 10px; padding: 16px 18px; }
+  .mu-menu { display: flex; flex-direction: column; gap: 10px; }
+  .mu-opt { display: flex; flex-direction: column; gap: 5px; }
+  .mu-opt > span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gm-muted); }
+  .mu-seg { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .mu-seg .gm-btn { min-height: 40px; padding: 0 10px; font-size: 12px; flex: 1 1 0; box-shadow: 0 2px 0 var(--gm-ink); }
+  .mu-best { font-size: 13px; color: var(--gm-muted); margin: 0; }
+  .mu-best b { color: var(--gm-gold); }
+  .mu-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mu-theme { flex-direction: column; gap: 6px; padding: 8px; min-height: 64px; font-size: 12px; }
+  .mu-sw { display: flex; gap: 3px; }
+  .mu-sw i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--gm-ink); }
+  .mu-theme[aria-disabled="true"] { border-style: dashed; box-shadow: none; }
+  .mu-theme[aria-disabled="true"] .mu-sw i { filter: grayscale(1) brightness(0.7); }
+  .mu-theme small { font-family: var(--gm-font-body); font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--gm-muted); }
+  @media (max-width: 360px) { .mu-box { min-width: 54px; padding: 0 7px; } .mu-box b { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="gm-root mu">
+  <header class="mu-hud">
+    <div class="mu-box" id="scoreBox"><span>Score</span><b id="score">0</b></div>
+    <div class="mu-box"><span>Best</span><b id="best">0</b></div>
+    <div class="mu-box" id="timeBox" hidden><span>Time</span><b id="time">3:00</b></div>
+    <div class="mu-sp"></div>
+    <button type="button" class="gm-btn mu-icon" id="undoBtn" aria-label="Undo">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 2 9l5 5M2.5 9H12a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <small id="undoN">3</small>
+    </button>
+    <button type="button" class="gm-btn mu-icon" id="pauseBtn" aria-label="Pause">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>
+    </button>
+  </header>
+  <div class="mu-stage" id="stage">
+    <canvas id="c" role="img" aria-label="Merge Up board"></canvas>
+  </div>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

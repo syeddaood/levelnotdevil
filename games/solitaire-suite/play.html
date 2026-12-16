@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Solitaire Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+  .gm-root { display: flex; flex-direction: column; }
+  #c { flex: 1 1 auto; min-height: 0; width: 100%; outline: none; }
+  .ss-bar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+    padding: 6px 8px; background: var(--gm-surface); border-top: 2px solid var(--gm-ink);
+  }
+  .ss-bar .gm-btn { padding: 0 10px; font-size: 12px; min-width: 52px; }
+  .ss-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; line-height: 1.3; }
+  .ss-info b, .ss-info span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-info b { color: var(--gm-accent); font-weight: 700; }
+  .ss-info span { color: var(--gm-text); }
+  .ss-hint {
+    position: absolute; left: 50%; bottom: 68px; transform: translateX(-50%);
+    width: max-content; max-width: min(92%, 480px); padding: 8px 12px; z-index: 5;
+    background: var(--gm-ink); border: 2px solid var(--gm-gold); border-radius: 10px;
+    color: var(--gm-text); font-size: 13px; line-height: 1.45; text-align: center;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  }
+  .ss-hint.on { opacity: 1; }
+  .ss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ss-grid .gm-btn { flex-direction: column; gap: 0; min-height: 46px; padding: 4px 8px; line-height: 1.2; text-transform: none; letter-spacing: 0; }
+  .ss-grid .gm-btn b { font-size: 14px; }
+  .ss-grid .gm-btn span { font-size: 12px; font-weight: 500; color: var(--gm-muted); }
+  .ss-grid .gm-btn[aria-pressed="true"] span { color: var(--gm-accent); }
+  .ss-opts .gm-btn { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 4px 8px; line-height: 1.25; }
+  .ss-note { font-size: 12px !important; }
+  .gm-panel { gap: 12px; padding: 18px; }
+  .ss-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-height: 560px) {
+    .gm-overlay { padding: 8px; }
+    .gm-panel { padding: 12px; gap: 9px; }
+    .gm-panel h2 { font-size: 20px; }
+    .ss-grid { gap: 6px; }
+    .ss-grid .gm-btn { min-height: 42px; }
+    .ss-intro, .ss-note { display: none; }
+  }
+  @media (max-width: 420px) {
+    .ss-bar { gap: 5px; padding: 6px; }
+    .ss-bar .gm-btn { padding: 0 7px; font-size: 11px; min-width: 46px; }
+    .ss-info { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="gm-root">
+  <canvas id="c" tabindex="0" role="img" aria-label="Card table. Use the arrow keys to move between piles, Space to pick up and drop cards, Enter to send a card to its best spot."></canvas>
+  <div class="ss-bar">
+    <button type="button" class="gm-btn" id="bMenu" aria-label="Table menu">Menu</button>
+    <div class="ss-info" aria-hidden="true"><b id="hudName">Solitaire</b><span id="hudStats">&nbsp;</span></div>
+    <button type="button" class="gm-btn" id="bUndo" aria-label="Undo (Z)">Undo</button>
+    <button type="button" class="gm-btn" id="bHint" aria-label="Hint (H)">Hint</button>
+  </div>
+  <div class="ss-hint" id="hint" aria-hidden="true"></div>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

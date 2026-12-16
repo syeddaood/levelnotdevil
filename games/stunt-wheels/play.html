@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Stunt Wheels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+.sw canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw-hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 5; }
+.sw-hud > * { pointer-events: auto; }
+.sw-left, .sw-right { display: flex; gap: 6px; align-items: center; }
+.sw-icon { width: 44px; padding: 0; }
+.sw-icon svg { width: 20px; height: 20px; display: block; }
+.sw-mid { text-align: center; pointer-events: none; flex: 1; min-width: 0; }
+.sw-time { font-family: var(--gm-font-head); font-size: clamp(20px, 4.4vw, 30px); line-height: 1.1; color: #fff; text-shadow: 0 2px 0 var(--gm-ink), 0 0 6px var(--gm-ink); }
+.sw-sub { font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 var(--gm-ink), 0 0 4px var(--gm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-chip { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: var(--gm-radius-s); background: color-mix(in srgb, var(--gm-ink) 70%, transparent); color: var(--gm-gold); font-weight: 700; font-size: 14px; pointer-events: none; white-space: nowrap; }
+.sw-chip i { width: 14px; height: 14px; border-radius: 50%; background: var(--gm-gold); box-shadow: inset 0 0 0 3px #b07a12; display: inline-block; }
+.sw-pedals { position: absolute; left: 0; right: 0; bottom: 0; display: none; justify-content: space-between; padding: 10px; pointer-events: none; z-index: 5; }
+.sw.touch .sw-pedals { display: flex; }
+.sw-pedal { pointer-events: auto; width: clamp(76px, 22vw, 120px); height: clamp(86px, 24vh, 140px); border-radius: 18px; border: 3px solid var(--gm-ink); color: var(--gm-ink); font-family: var(--gm-font-head); font-size: 14px; letter-spacing: 0.06em; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; cursor: pointer; box-shadow: 0 5px 0 var(--gm-ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background-image: repeating-linear-gradient(0deg, transparent 0 12px, rgba(13, 6, 29, 0.18) 12px 16px); }
+.sw-pedal.brake { background-color: #ff8fb1; }
+.sw-pedal.gas { background-color: var(--gm-good); }
+.sw-pedal.down { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 var(--gm-ink); }
+.sw-ed { position: absolute; left: 0; right: 0; display: none; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; z-index: 6; pointer-events: none; }
+.sw-ed > * { pointer-events: auto; }
+.sw-ed.top { top: 0; }
+.sw-ed.bottom { bottom: 0; }
+.sw.editing .sw-ed { display: flex; }
+.sw.editing .sw-hud, .sw.editing .sw-pedals, .sw.nohud .sw-hud, .sw.nohud .sw-pedals { display: none; }
+.sw-ed .gm-btn { min-height: 42px; padding: 0 12px; font-size: 12px; }
+.sw-ed .gm-btn-quiet { background: color-mix(in srgb, var(--gm-ink) 72%, transparent); }
+.sw-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sw-levels h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gm-accent); text-align: left; }
+.sw-lvl { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 2px solid var(--gm-line); border-radius: var(--gm-radius-s); background: var(--gm-bg); color: var(--gm-text); font: inherit; cursor: pointer; padding: 2px; }
+.sw-lvl b { font-family: var(--gm-font-head); font-weight: 400; font-size: 16px; }
+.sw-lvl small { font-size: 10px; color: var(--gm-muted); }
+.sw-lvl.done { border-color: var(--gm-good); }
+.sw-lvl.next { border-color: var(--gm-gold); }
+.sw-lvl[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.sw-lvl:hover:not([aria-disabled="true"]) { filter: brightness(1.15); }
+.sw-gar { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.sw-up { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; background: var(--gm-bg); border: 2px solid var(--gm-line); border-radius: var(--gm-radius-s); }
+.sw-up h3 { margin: 0; font-size: 14px; color: var(--gm-text); }
+.sw-up p { margin: 0; font-size: 12px; grid-column: 1; }
+.sw-pips { display: flex; gap: 3px; margin-top: 2px; }
+.sw-pips span { width: 12px; height: 8px; border-radius: 2px; background: var(--gm-line); }
+.sw-pips span.on { background: var(--gm-gold); }
+.sw-up .gm-btn { grid-row: 1 / span 2; grid-column: 2; font-size: 11px; padding: 0 10px; }
+.sw-wallet { font-weight: 700; color: var(--gm-gold); font-size: 15px; }
+.sw-link { width: 100%; min-height: 40px; padding: 6px 8px; border: 2px solid var(--gm-line); border-radius: var(--gm-radius-s); background: var(--gm-bg); color: var(--gm-text); font: 12px var(--gm-font-body); }
+@media (max-width: 420px) { .sw-sub { font-size: 11px; } .sw-chip { padding: 0 8px; font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="gm-root sw" id="root">
+  <canvas id="c" role="img" aria-label="Side view of a buggy on a hilly track"></canvas>
+  <div class="sw-hud">
+    <div class="sw-left">
+      <button type="button" class="gm-btn sw-icon" id="menuBtn" aria-label="Pause and menu"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="2.6" rx="1" fill="currentColor"/><rect x="3" y="9" width="14" height="2.6" rx="1" fill="currentColor"/><rect x="3" y="14" width="14" height="2.6" rx="1" fill="currentColor"/></svg></button>
+      <button type="button" class="gm-btn sw-icon" id="restartBtn" aria-label="Restart level (R)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 6.6 9.3l-2.5-.8A4.4 4.4 0 1 1 10 5.6c1.2 0 2.3.5 3.1 1.3L11 9h6V3l-2.1 2.1A7 7 0 0 0 10 3z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="sw-mid"><div class="sw-time" id="time">0.00</div><div class="sw-sub" id="sub">Level 1</div></div>
+    <div class="sw-right"><div class="sw-chip" id="coins"><i aria-hidden="true"></i><span>0/0</span></div></div>
+  </div>
+  <div class="sw-pedals">
+    <button type="button" class="sw-pedal brake" id="brake" tabindex="-1" aria-label="Brake and reverse (hold)">Brake</button>
+    <button type="button" class="sw-pedal gas" id="gas" tabindex="-1" aria-label="Gas (hold)">Gas</button>
+  </div>
+  <div class="sw-ed top" id="edTop">
+    <button type="button" class="gm-btn gm-btn-quiet" data-tool="ground" aria-pressed="true">Ground</button>
+    <button type="button" class="gm-btn gm-btn-quiet" data-tool="coin" aria-pressed="false">Coins</button>
+    <button type="button" class="gm-btn gm-btn-quiet" data-tool="flag" aria-pressed="false">Flag</button>
+    <button type="button" class="gm-btn gm-btn-quiet" id="edOut" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="gm-btn gm-btn-quiet" id="edIn" aria-label="Zoom in">+</button>
+  </div>
+  <div class="sw-ed bottom" id="edBottom">
+    <button type="button" class="gm-btn gm-btn-quiet" id="edDel">Delete</button>
+    <button type="button" class="gm-btn gm-btn-primary" id="edTest">Test drive</button>
+    <button type="button" class="gm-btn" id="edShare">Share</button>
+    <button type="button" class="gm-btn" id="edMenu">Menu</button>
+  </div>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

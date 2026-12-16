@@ -1,0 +1,83 @@
+{
+  "tool": "lighthouse (mobile preset, headless Chrome, local server on feature/games)",
+  "date": "2026-12-16",
+  "pages": {
+    "home": {
+      "url": "http://localhost:5077/",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1464,
+      "TBT_ms": 0,
+      "CLS": 0.006,
+      "transfer_KB": 981
+    },
+    "faq": {
+      "url": "http://localhost:5077/faq",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1470,
+      "TBT_ms": 0,
+      "CLS": 0.006,
+      "transfer_KB": 62
+    },
+    "trailer": {
+      "url": "http://localhost:5077/trailer",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1468,
+      "TBT_ms": 0,
+      "CLS": 0.007,
+      "transfer_KB": 460
+    },
+    "about": {
+      "url": "http://localhost:5077/about",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1468,
+      "TBT_ms": 0,
+      "CLS": 0.014,
+      "transfer_KB": 62
+    },
+    "games": {
+      "url": "http://localhost:5077/games/",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1439,
+      "TBT_ms": 0,
+      "CLS": 0.019,
+      "transfer_KB": 87
+    },
+    "block-drop": {
+      "url": "http://localhost:5077/games/block-drop/",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1443,
+      "TBT_ms": 0,
+      "CLS": 0.004,
+      "transfer_KB": 114
+    },
+    "word-hunt": {
+      "url": "http://localhost:5077/games/word-hunt/",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1443,
+      "TBT_ms": 0,
+      "CLS": 0.004,
+      "transfer_KB": 139
+    }
+  }
+}

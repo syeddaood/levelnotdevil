@@ -1,0 +1,15 @@
+about-1440.png   same height; changed area (683, 26, 778, 37)
+about-375.png    +31px (nav wraps one more line); below the nav: identical
+about-768.png    same height; changed area (347, 26, 442, 37)
+faq-1440.png     same height; changed area (639, 26, 734, 37)
+faq-375.png      same height; changed area (24, 58, 319, 100)
+faq-768.png      same height; changed area (303, 26, 398, 37)
+home-1440.png    +21px (footer link); above the footer: identical
+home-375.png     +21px (footer link); above the footer: identical
+home-768.png     +21px (footer link); above the footer: identical
+privacy-1440.png same height; changed area (683, 26, 778, 37)
+privacy-375.png  +31px (nav wraps one more line); below the nav: identical
+privacy-768.png  same height; changed area (347, 26, 442, 37)
+trailer-1440.png same height; changed area (700, 26, 795, 37)
+trailer-375.png  +31px (nav wraps one more line); below the nav: identical
+trailer-768.png  same height; changed area (364, 26, 459, 37)

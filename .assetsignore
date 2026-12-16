@@ -1,0 +1,4 @@
+# Not served by Cloudflare: audit material and the games' test and build helpers
+games-audit/
+games/_demo/
+games/tools/

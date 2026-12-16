@@ -1,0 +1,50 @@
+{
+  "tool": "lighthouse (mobile preset, headless Chrome, local server on main 625cfb6)",
+  "date": "2026-12-16",
+  "pages": {
+    "home": {
+      "url": "http://localhost:5077/",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1478,
+      "TBT_ms": 0,
+      "CLS": 0.006,
+      "transfer_KB": 981
+    },
+    "faq": {
+      "url": "http://localhost:5077/faq",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1467,
+      "TBT_ms": 0,
+      "CLS": 0,
+      "transfer_KB": 62
+    },
+    "trailer": {
+      "url": "http://localhost:5077/trailer",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1476,
+      "TBT_ms": 0,
+      "CLS": 0.001,
+      "transfer_KB": 460
+    },
+    "about": {
+      "url": "http://localhost:5077/about",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP_ms": 1476,
+      "TBT_ms": 0,
+      "CLS": 0.002,
+      "transfer_KB": 62
+    }
+  }
+}

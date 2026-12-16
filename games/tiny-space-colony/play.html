@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Tiny Space Colony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/shared/game.css">
+<style>
+.tsc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 38%); }
+.tsc-scene { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.tsc-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.tsc-hud { position: absolute; top: 8px; left: 56px; right: 56px; text-align: center; pointer-events: none; }
+.tsc-ore { font-family: var(--gm-font-head); font-size: clamp(20px, 3.4vw, 34px); line-height: 1.15; color: var(--gm-text); text-shadow: 0 2px 0 var(--gm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tsc-rate { font-size: 13px; font-weight: 700; color: var(--gm-good); text-shadow: 0 1px 0 var(--gm-ink); }
+.tsc-zone { position: absolute; bottom: 6px; left: 56px; right: 56px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gm-text); text-shadow: 0 1px 0 var(--gm-ink); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tsc-zone b { color: var(--gm-gold); font-weight: 700; }
+.tsc-nav { position: absolute; top: 50%; transform: translateY(-50%); padding: 0; width: 44px; font-size: 22px; font-family: var(--gm-font-body); }
+.tsc-nav.prev { left: 6px; }
+.tsc-nav.next { right: 6px; }
+.tsc-nav[hidden] { display: none; }
+.tsc-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--gm-surface); border-left: 3px solid var(--gm-ink); }
+.tsc-tabs { display: flex; gap: 6px; padding: 8px; border-bottom: 2px solid var(--gm-line); }
+.tsc-tabs .gm-btn { flex: 1; padding: 0 4px; font-size: 12px; min-width: 0; position: relative; }
+.tsc-tabs .gm-btn[aria-pressed="true"] { background: var(--gm-bg); }
+.tsc-dot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--gm-gold); border: 2px solid var(--gm-ink); }
+.tsc-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
+.tsc-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--gm-muted); }
+.tsc-bar .gm-btn { min-height: 40px; font-size: 12px; padding: 0 12px; }
+.tsc-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 6px 10px; text-align: left; background: var(--gm-bg); border: 2px solid var(--gm-line); border-radius: var(--gm-radius-s); color: var(--gm-text); cursor: pointer; font: inherit; position: relative; }
+.tsc-item:hover { filter: brightness(1.12); }
+.tsc-item:active { transform: translateY(1px); }
+.tsc-item.ok { border-color: var(--gm-good); }
+.tsc-item[aria-disabled="true"] { cursor: default; }
+.tsc-item canvas { width: 34px; height: 34px; }
+.tsc-name { font-weight: 700; font-size: 14px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tsc-sub { font-size: 12px; color: var(--gm-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tsc-cost { text-align: right; font-weight: 700; font-size: 13px; line-height: 1.25; }
+.tsc-cost small { display: block; font-size: 11px; color: var(--gm-muted); font-weight: 500; }
+.tsc-item.ok .tsc-cost { color: var(--gm-good); }
+.tsc-item .tsc-cost { color: #ff9db9; }
+.tsc-own { font-family: var(--gm-font-head); font-size: 16px; color: var(--gm-accent); margin-left: 6px; }
+.tsc-key { position: absolute; top: 3px; left: 4px; font-size: 10px; color: var(--gm-muted); }
+.tsc-card { padding: 10px 12px; background: var(--gm-bg); border: 2px solid var(--gm-line); border-radius: var(--gm-radius-s); display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; }
+.tsc-card h3 { margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gm-accent); }
+.tsc-card p { margin: 0; color: var(--gm-muted); }
+.tsc-card .gm-btn { width: 100%; font-size: 12px; }
+.tsc-empty { color: var(--gm-muted); font-size: 13px; text-align: center; padding: 18px 8px; margin: 0; }
+.tsc-stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; font-size: 13px; }
+.tsc-stats dt { color: var(--gm-muted); }
+.tsc-stats dd { margin: 0; font-weight: 700; text-align: right; }
+.tsc-gain { font-family: var(--gm-font-head); font-size: clamp(24px, 8vw, 36px); color: var(--gm-gold); line-height: 1.1; }
+@media (max-aspect-ratio: 1/1) {
+  .tsc { grid-template-columns: 1fr; grid-template-rows: 45% minmax(0, 1fr); }
+  .tsc-side { border-left: 0; border-top: 3px solid var(--gm-ink); }
+  .tsc-tabs { padding: 6px 8px; }
+  .tsc-key { display: none; }
+}
+@media (max-height: 520px) and (max-aspect-ratio: 1/1) {
+  .tsc-item { min-height: 48px; padding: 4px 8px; }
+  .tsc-list { padding: 6px; gap: 5px; }
+}
+</style>
+</head>
+<body>
+<div class="gm-root tsc">
+  <div class="tsc-scene" id="scene">
+    <canvas id="c" role="img" aria-label="Your colony world. Tap it to mine ore."></canvas>
+    <div class="tsc-hud"><div class="tsc-ore" id="ore">0 ore</div><div class="tsc-rate" id="rate">+0 per second</div></div>
+    <div class="tsc-zone" id="zone"></div>
+    <button type="button" class="gm-btn gm-btn-quiet tsc-nav prev" id="zprev" aria-label="Previous zone">&lsaquo;</button>
+    <button type="button" class="gm-btn gm-btn-quiet tsc-nav next" id="znext" aria-label="Next zone">&rsaquo;</button>
+  </div>
+  <div class="tsc-side">
+    <div class="tsc-tabs">
+      <button type="button" class="gm-btn" data-tab="build" aria-pressed="true">Build</button>
+      <button type="button" class="gm-btn" data-tab="ups" aria-pressed="false">Upgrades</button>
+      <button type="button" class="gm-btn" data-tab="colony" aria-pressed="false">Colony</button>
+    </div>
+    <div class="tsc-list" id="list"></div>
+  </div>
+  <p class="gm-sr" id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
