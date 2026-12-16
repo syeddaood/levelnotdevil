@@ -42,11 +42,11 @@ export const GAMES = [
     keys: 'Mouse or touch to aim and shoot. Keyboard: left/right to aim, Space to shoot, X to swap, Escape for the menu.'
   },
   {
-    slug: 'mahjong-calm', name: 'Mahjong Calm', category: 'Puzzle', color: '#FF9EC4', ar: 1.5, arM: 0.7, daily: true, ready: false,
+    slug: 'mahjong-calm', name: 'Mahjong Calm', category: 'Puzzle', color: '#FF9EC4', ar: 1.5, arM: 0.7, daily: true, ready: true,
     blurb: 'Match free tiles. Breathe out.',
-    description: 'Clear the stack by matching pairs of free tiles. Every board can be solved. Classic, fruit, space and pet tile sets, zen and timed modes, and a daily layout.',
-    how: ['A tile is free if nothing sits on it and one long side is open.', 'Tap two free tiles that match to remove them.', 'Stuck? Use a hint or a shuffle.'],
-    keys: 'Mouse or touch. Keyboard: arrows move, Space selects, H hint.'
+    description: 'Clear the stack by matching pairs of free tiles. Every board can be solved. Five layouts, classic, fruit, space and pet tile sets, zen and timed modes, and a daily layout.',
+    how: ['Match two identical free tiles to remove them.', 'A tile is free when nothing sits on it and its left or right side is open.', 'Stuck? Use a hint or a shuffle. The shuffle keeps the board clearable.'],
+    keys: 'Mouse or touch. Keyboard: arrows move, Space selects, H hint, Z undo, X shuffle.'
   },
   {
     slug: 'word-hunt', name: 'Word Hunt', category: 'Word', color: '#9CFFF0', ar: 0.82, arM: 0.62, daily: true, ready: true,
