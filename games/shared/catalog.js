@@ -63,11 +63,11 @@ export const GAMES = [
     keys: 'Left/right, tap a side or swipe to turn. Down or swipe down drops faster. C, swipe up or Hold to hold. P to pause.'
   },
   {
-    slug: 'tiny-space-colony', name: 'Tiny Space Colony', category: 'Idle', color: '#FF8A3D', ar: 1.6, arM: 0.6, daily: false, ready: false,
+    slug: 'tiny-space-colony', name: 'Tiny Space Colony', category: 'Idle', color: '#FF8A3D', ar: 1.6, arM: 0.6, daily: false, ready: true,
     blurb: 'Build a colony. It keeps working while you sleep.',
     description: 'Grow a small space colony: build mines, domes and labs, unlock new zones, and collect what it earned while you were away. Rebirth for permanent bonuses.',
-    how: ['Tap the planet to mine ore.', 'Spend ore on buildings that mine for you.', 'Come back later to collect what the colony earned.', 'Rebirth for a permanent bonus when growth slows.'],
-    keys: 'Mouse or touch. Keyboard: Space mines, number keys buy.'
+    how: ['Tap the planet to mine ore.', 'Spend ore on buildings that mine for you.', 'Unlock new zones for new buildings and resources.', 'Come back later to collect what the colony earned.', 'Rebirth for a permanent bonus when growth slows.'],
+    keys: 'Mouse or touch. Keyboard: Space mines, 1–4 buy, Left/Right switch zones, Tab through buttons.'
   },
   {
     slug: 'stunt-wheels', name: 'Stunt Wheels', category: 'Driving', color: '#FFE07A', ar: 1.78, arM: 1.0, daily: false, ready: false,
