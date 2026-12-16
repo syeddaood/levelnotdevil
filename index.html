@@ -57,8 +57,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212t">
-<link rel="stylesheet" href="css/site-pages.css?v=20261212a">
+<link rel="stylesheet" href="css/style.css?v=20261216">
+<link rel="stylesheet" href="css/site-pages.css?v=20261216">
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/games/*/play"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <!--
@@ -239,7 +240,7 @@
 
     <section class="home-section" aria-labelledby="home-video">
       <h2 id="home-video">13 seconds of bad decisions</h2>
-      <video class="home-clip" width="960" height="540" autoplay loop muted playsinline preload="metadata"
+      <video class="home-clip" id="home-clip" width="960" height="540" loop muted playsinline preload="none"
         poster="img/gameplay-poster.jpg" aria-label="Gameplay clip: the player runs into spikes, a fake door bites, a hot floor bites, a spring bites, gravity flips, the floor gives way in Dawn, and fire bars turn in the new world, Clockwork. The player catches a moving door, then a stage is built in the stage builder and a friend falls into its hidden trap">
         <source src="img/gameplay.mp4" type="video/mp4">
       </video>
@@ -352,6 +353,22 @@
 </div>
 <button type="button" id="music-btn" aria-label="Music on" aria-pressed="true" title="Music on">&#9834;</button>
 <script type="module" src="js/main.js?v=20261212b"></script>
+<script>
+  (function () {
+    var v = document.getElementById('home-clip');
+    if (!v) return;
+    if (!('IntersectionObserver' in window) ||
+        (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      v.controls = true;
+      return;
+    }
+    new IntersectionObserver(function (entries) {
+      var e = entries[entries.length - 1];
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
+      else v.pause();
+    }, { rootMargin: '200px 0px' }).observe(v);
+  })();
+</script>
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
