@@ -177,3 +177,9 @@ No dependency was added to `package.json`.
 ## 7. Next step
 
 When you approve, I will push `feature/games` and open a pull request, as a draft unless you say otherwise. Nothing reaches `main` or pawive.com until you merge it.
+
+## 8. Update (2026-12-16): after the site polish PR #86
+- `main` was merged into this branch, bringing World 11 Door 21 and the site polish changes. The merge had no conflicts.
+- The games pages were regenerated with `node games/tools/pages.mjs` and now load `style.css` and `site-pages.css` at `?v=20261216`, the same version as every other page.
+- The phone nav no longer wraps. The extra 31 px recorded in §3 for the Games link on 375 px screens is gone: on every site page and games page, the nav is one row at 360–414 px.
+- `node games/tools/test-games.mjs` still reports all checks pass.
