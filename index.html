@@ -57,8 +57,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261216">
-<link rel="stylesheet" href="css/site-pages.css?v=20261216">
+<link rel="stylesheet" href="css/style.css?v=20261217">
+<link rel="stylesheet" href="css/site-pages.css?v=20261217">
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/games/*/play"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -125,6 +125,7 @@
             <button type="button" class="title-item title-item-small" data-action="settings">SETTINGS</button>
             <button type="button" class="title-item title-item-small" data-action="daily" id="title-daily-btn">DAILY</button>
             <button type="button" class="title-item title-item-small title-item-new" data-action="build">BUILD</button>
+            <button type="button" class="title-item title-item-small title-item-games" data-action="games">MORE GAMES</button>
           </div>
         </nav>
         <footer class="title-footer">
@@ -206,6 +207,24 @@
   </div>
 
   <div class="home-copy">
+    <section class="home-games" aria-labelledby="home-games-h">
+      <div class="home-games-head">
+        <h2 id="home-games-h">More free games</h2>
+        <a class="home-games-all" href="/games/">All games &rarr;</a>
+      </div>
+      <ul class="home-games-list">
+        <li><a class="home-game" href="/games/block-drop/" style="--hg-c:#63DEF7"><img src="/games/shared/thumbs/block-drop.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Block Drop</span><span class="home-game-line">Fit the pieces. Fill a line. Watch it go.</span></a></li>
+        <li><a class="home-game" href="/games/merge-up/" style="--hg-c:#FFD84D"><img src="/games/shared/thumbs/merge-up.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Merge Up</span><span class="home-game-line">Two of a kind make one bigger one.</span></a></li>
+        <li><a class="home-game" href="/games/word-hunt/" style="--hg-c:#9CFFF0"><img src="/games/shared/thumbs/word-hunt.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Word Hunt</span><span class="home-game-line">Six tries. One word. No pressure.</span></a></li>
+        <li><a class="home-game" href="/games/solitaire-suite/" style="--hg-c:#3EF0C0"><img src="/games/shared/thumbs/solitaire-suite.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Solitaire Suite</span><span class="home-game-line">Five solitaires. One quiet table.</span></a></li>
+        <li><a class="home-game" href="/games/bubble-pop-journey/" style="--hg-c:#FF4A86"><img src="/games/shared/thumbs/bubble-pop-journey.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Bubble Pop Journey</span><span class="home-game-line">Aim, bank, pop three or more.</span></a></li>
+        <li><a class="home-game" href="/games/slither-arena/" style="--hg-c:#9BE564"><img src="/games/shared/thumbs/slither-arena.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Slither Arena</span><span class="home-game-line">Eat, grow, and make them crash into you.</span></a></li>
+        <li><a class="home-game" href="/games/mahjong-calm/" style="--hg-c:#FF9EC4"><img src="/games/shared/thumbs/mahjong-calm.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Mahjong Calm</span><span class="home-game-line">Match free tiles. Breathe out.</span></a></li>
+        <li><a class="home-game" href="/games/hex-spin/" style="--hg-c:#A99BFF"><img src="/games/shared/thumbs/hex-spin.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Hex Spin</span><span class="home-game-line">Turn the hexagon. Catch the falling blocks.</span></a></li>
+        <li><a class="home-game" href="/games/tiny-space-colony/" style="--hg-c:#FF8A3D"><img src="/games/shared/thumbs/tiny-space-colony.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Tiny Space Colony</span><span class="home-game-line">Build a colony. It keeps working while you sleep.</span></a></li>
+        <li><a class="home-game" href="/games/stunt-wheels/" style="--hg-c:#FFE07A"><img src="/games/shared/thumbs/stunt-wheels.svg" width="320" height="200" loading="lazy" alt=""><span class="home-game-name">Stunt Wheels</span><span class="home-game-line">Hills, loops and a lot of flipping.</span></a></li>
+      </ul>
+    </section>
     <section class="home-hero" aria-labelledby="home-h1">
       <p class="home-tagline">Every level looks easy.<br><span>None of them are.</span></p>
       <h1 class="home-h1" id="home-h1">The Impossible Levels — a free troll platformer like Level Devil</h1>
@@ -216,6 +235,7 @@
         <a href="#how-to-play">How it works</a>
         <a href="#mechanics">Worlds</a>
         <a href="#builder">Builder</a>
+        <a href="/games/">Games</a>
         <a href="/faq">FAQ</a>
       </nav>
     </section>

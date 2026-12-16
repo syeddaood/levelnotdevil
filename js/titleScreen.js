@@ -22,7 +22,7 @@ import { startDailyChallenge, hasPlayedToday, dailyStreak } from './daily.js';
 import { ctx } from './ui.js';
 import { openBuilder } from './retro/builder.js';
 
-const ITEMS = ['play', 'levels', 'settings', 'daily', 'build'];
+const ITEMS = ['play', 'levels', 'settings', 'daily', 'build', 'games'];
 const COSMETIC_CATEGORIES = ['fragment', 'doorGlow', 'trail'];
 
 let root, menuEl, deathsEl, shardsEl, settingsPanel, toastEl, noHintsEl, hintsToggleEl, cosmeticRows, dailyBtn, dailyStreakEl;
@@ -122,6 +122,7 @@ export function activateSelected() {
   else if (action === 'settings') { openSettings(); }
   else if (action === 'daily') { enterFullscreenShell(); hideTitleScreen(); startDailyChallenge(); }
   else if (action === 'build') { hideTitleScreen(); openBuilder(); }
+  else if (action === 'games') { location.href = '/games/'; }
 }
 
 export function moveTitleSelect(dir) {
