@@ -24,7 +24,8 @@ if (stage) {
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-top-navigation-by-user-activation');
     frame.setAttribute('allow', 'autoplay; fullscreen');
     // "/play", not "/play.html": the host serves clean URLs and would redirect
-    frame.src = `/games/${slug}/play${location.search}`;
+    // The query (?daily=1) and hash (shared levels) go to the game as they are.
+    frame.src = `/games/${slug}/play${location.search}${location.hash}`;
     stage.append(frame);
   };
 

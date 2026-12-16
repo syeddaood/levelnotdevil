@@ -22,14 +22,16 @@ let openPanel = null;
  * `buttons`: [{ label, primary, onClick, close = true }]. Escape runs `onEscape` if given.
  * Returns close().
  */
-export function panel({ title, body = [], buttons = [], onEscape = null, root = document.querySelector('.gm-root') || document.body }) {
+export function panel({ title, body = [], buttons = [], onEscape = null, guard = 0, root = document.querySelector('.gm-root') || document.body }) {
   closePanel();
   const prev = document.activeElement;
+  // guard: ignore button presses for this many ms (a key still held from play must not press them)
+  const opened = performance.now();
   const id = 'gm-panel-' + Math.random().toString(36).slice(2, 8);
   const btns = buttons.map(b => el('button', {
     type: 'button',
     class: 'gm-btn' + (b.primary ? ' gm-btn-primary' : '') + (b.quiet ? ' gm-btn-quiet' : ''),
-    onclick: () => { if (b.close !== false) close(); b.onClick && b.onClick(); }
+    onclick: () => { if (performance.now() - opened < guard) return; if (b.close !== false) close(); b.onClick && b.onClick(); }
   }, b.label));
   const box = el('div', { class: 'gm-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id },
     el('h2', { id }, title), ...body, btns.length ? el('div', { class: 'gm-row' }, btns) : null);
@@ -99,6 +101,7 @@ export function gameOver(sdk, { title = 'Game over', scoreLabel = 'Score', score
   const close = panel({
     title,
     body,
+    guard: 400,
     buttons: [{ label: 'Play again', primary: true, onClick: onAgain }, ...extra]
   });
   // a natural break: the hook for a break ad (it does nothing yet)

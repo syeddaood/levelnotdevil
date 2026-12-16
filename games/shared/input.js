@@ -83,6 +83,8 @@ export function attach(el, h = {}, { swipeMin = 28, tapMax = 10 } = {}) {
 export function keys({ onKey, onKeyUp, onRaw } = {}) {
   const isField = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
   const dn = e => {
+    // a panel (or the game itself) already handled this key
+    if (e.defaultPrevented) return;
     if (isField(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (onRaw && onRaw(e) === true) { e.preventDefault(); return; }
     const name = keyName(e);
