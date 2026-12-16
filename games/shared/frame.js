@@ -22,7 +22,7 @@ if (stage) {
     // allow-same-origin lets every game share one saved profile (localStorage "gm_*");
     // allow-top-navigation-by-user-activation lets the "Try next" links open another game page.
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-top-navigation-by-user-activation');
-    frame.setAttribute('allow', 'autoplay; fullscreen');
+    frame.setAttribute('allow', 'autoplay; fullscreen; clipboard-write');
     // "/play", not "/play.html": the host serves clean URLs and would redirect
     // The query (?daily=1) and hash (shared levels) go to the game as they are.
     frame.src = `/games/${slug}/play${location.search}${location.hash}`;
