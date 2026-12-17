@@ -36,3 +36,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `cavern`).
 | 12-3 SOFT LANDING | it's not the fall. | 80×64 | [screenshot](w12/12-3-soft-landing.png) |
 | 12-4 TRAPDOOR | the floor has other plans. | 60×57 | [screenshot](w12/12-4-trapdoor.png) |
 | 12-5 ROCK BOTTOM | it only goes down from here. | 64×64 | [screenshot](w12/12-5-rock-bottom.png) |
+| 12-6 THE WAY BACK | same way back. sort of. | 112×33 | [screenshot](w12/12-6-the-way-back.png) |
+| 12-7 ROUND TRIP | what goes over comes down. | 120×28 | [screenshot](w12/12-7-round-trip.png) |
+| 12-8 DOUBLE BACK | you can't go home that way. | 128×37 | [screenshot](w12/12-8-double-back.png) |
+| 12-9 DEJA VU | you've been here before. that's the problem. | 102×43 | [screenshot](w12/12-9-deja-vu.png) |
+| 12-10 HOMEWARD | almost home. almost. | 112×30 | [screenshot](w12/12-10-homeward.png) |
+| 12-11 CAVERN GATE | the only way out is down. and back. | 112×51 | [screenshot](w12/12-11-cavern-gate.png) |
