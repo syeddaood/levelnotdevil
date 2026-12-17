@@ -58,15 +58,15 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Shard bait | Shard + `After` | 2-8 |
 | Rising lava | Lava | 2-11, 6-7, 6-9, 6-10, 6-11, 9-6 … 9-11 |
 | The pour (the metal comes up in steps: after a catwalk falls, a row at a time behind you, or only while you stand still) | Several Lava traps with rising `StopRow`, `After`, `Delay`, When=Enter / Stop | 9-6 … 9-11 |
-| Free-fall elevator | Mover `ThenFall` | 2-11 |
-| Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11 |
+| Free-fall elevator | Mover `ThenFall` | 2-11, 12-2 |
+| Springs: honest, sideways, runaway, mimic | Pad | 3-1 … 3-4, 3-11, 12-3 |
 | Warps: shortcut-into-spikes, momentum, bad warp, loop, door warp | Portal, Door `WarpTo` | 3-6 … 3-11, 6-3, 6-5 |
-| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1 … 8-5, 8-11 |
-| Diving rocket that leads you | Rocket `Dir`=Down `Aim` | 2-6, 2-7, 5-11, 8-6, 8-7, 8-10, 8-11 |
-| Falling sky (the ceiling collapses behind you) | Collapse on the ceiling rows | 8-8, 8-11 |
+| Ice, freeze | Rule `Ice`, `Freeze` | 4-4, 4-5, 4-11, 8-1 … 8-5, 8-11, 12-3 |
+| Diving rocket that leads you | Rocket `Dir`=Down `Aim` | 2-6, 2-7, 5-11, 8-6, 8-7, 8-10, 8-11, 12-2, 12-4 |
+| Falling sky (the ceiling collapses behind you) | Collapse on the ceiling rows | 8-8, 8-11, 12-2, 12-5 |
 | Floor rises when you wait | Mover When=Stop | Secret |
 | Honest pistons (machines on a visible beat you ride or dodge) | Mover `Cycle` (`Back`, `BackSpeed`), When=Now | 9-1 … 9-5, 9-11 |
-| Visible saws (spinner / half-buried runner) | SawPath | 5-1 |
+| Visible saws (spinner / half-buried runner) | SawPath | 5-1, 12-5 |
 | Shadow (keep moving, never turn back) | Shadow | 7-1, 7-3, 7-5, 7-11 |
 | Swap blocks (count your jumps) | SwapBlock | 7-6, 7-8, 7-9, 7-10, 7-11 |
 | Spike wall (no time to think) | SpikeWall | 7-2, 7-4, 7-5, 7-11 |

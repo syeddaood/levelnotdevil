@@ -178,6 +178,22 @@ export const WORLD_PALETTES = {
     "ui/muted": "#A0AB6A",
     "ui/panel": "#090D03"
   },
+  "cavern": {
+    "bg/sky": "#0D080F",
+    "bg/far": "#1A1020",
+    "bg/near": "#271830",
+    "bg/star": "#FFB8E0",
+    "terrain/fill": "#5C3A55",
+    "terrain/shade": "#482D43",
+    "terrain/edge": "#FFCFA8",
+    "actor/player": "#FFFFFF",
+    "actor/hazard": "#FF4B3E",
+    "actor/goal": "#5CF0D8",
+    "actor/pickup": "#FFE45C",
+    "ui/text": "#FFF1F6",
+    "ui/muted": "#B394AA",
+    "ui/panel": "#08050A"
+  },
   "void": {
     "bg/sky": "#0B0B0D",
     "bg/far": "#141417",
