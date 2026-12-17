@@ -2,13 +2,14 @@
 // Six scripted beats on the real canvas, reusing the real engine wherever
 // the beat is actual gameplay (walking, falling, the shatter/reassemble
 // fragments) rather than reinventing it:
-//   DARK        0.0-1.5s  black screen, player fragments drift, tagline fades in
-//   ASSEMBLE    1.5-3.0s  fragments snap into the player; "PULL YOURSELF TOGETHER" types in
-//   FIRST_STEP  3.0-4.2s  a real retro stage fades in; the player walks right
-//   BAD_IDEA    4.2-5.0s  a hidden falling floor (a real engine trap) drops him into the pit
-//   LOGO_LANDS  5.0-6.5s  impact shake, door-O glows, dropped E wobbles, player pops into the door
-//   SHRINK      6.5-6.9s  logo shrinks up to where the title screen's own header sits
-// Any key skips straight to the title screen (see input.js).
+// About 4 seconds in all, so a first-time visitor reaches PLAY quickly:
+//   DARK        0.0-0.5s  black screen, player fragments drift, tagline fades in
+//   ASSEMBLE    0.5-1.5s  fragments snap into the player; "PULL YOURSELF TOGETHER" types in
+//   FIRST_STEP  1.5-2.1s  a real retro stage fades in; the player walks right (the trap ends it)
+//   BAD_IDEA    2.1-2.7s  a hidden falling floor (a real engine trap) drops him into the pit
+//   LOGO_LANDS  2.7-3.8s  impact shake, door-O glows, dropped E wobbles, player pops into the door
+//   SHRINK      3.8-4.1s  logo shrinks up to where the title screen's own header sits
+// Any key, click or tap skips straight to the title screen (see input.js).
 
 import { W, H, PW, PH, SPX } from './config.js';
 import { meta, player, world, keys } from './state.js';
@@ -23,10 +24,11 @@ import { markIntroSeen } from './progress.js';
 import { ctx } from './ui.js';
 import { showTitleScreen } from './titleScreen.js';
 
-const DUR = { DARK: 1.5, ASSEMBLE: 1.5, FIRST_STEP: 1.2, BAD_IDEA: 0.8, LOGO_LANDS: 1.5, SHRINK: 0.4 };
+const DUR = { DARK: 0.5, ASSEMBLE: 1.0, FIRST_STEP: 1.2, BAD_IDEA: 0.6, LOGO_LANDS: 1.1, SHRINK: 0.3 };
 const TYPED_TEXT = 'PULL YOURSELF TOGETHER';
 const TAGLINE = 'A SURVEY OF BAD IDEAS';
 
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 let phase = null;
 let t = 0;
 let assembleTarget = null;
@@ -115,7 +117,7 @@ const INTRO_STAGE = {
   id: 'intro', title: '', world: 'dusk', cols: 40, rows: 22,
   solids: [[0, 15, 39, 21]], holes: [], spikes: [], checkpoints: [],
   traps: [{ id: 'floor', kind: 'mover', rect: [13, 15, 2, 7], look: 'ground', fall: true, trig: { when: 'enter', zone: [13, 8, 2, 7] } }],
-  player: [3, 14], goal: [35, 14]
+  player: [8, 14], goal: [35, 14]
 };
 
 function beginFirstStep() {
@@ -208,7 +210,7 @@ function drawDarkChunksAndText(showTagline, typedProgress) {
   });
 
   if (showTagline) {
-    const a = Math.max(0, Math.min(1, (t - (DUR.DARK - 0.6)) / 0.6));
+    const a = phase === 'DARK' ? Math.min(1, t / DUR.DARK) : 1;
     ctx.save();
     ctx.globalAlpha = a;
     ctx.textAlign = 'center';
@@ -236,7 +238,7 @@ function drawSkipHint() {
   ctx.font = '11px "Pixelify Sans", "Courier New", monospace';
   ctx.fillStyle = th()['ui/muted'];
   ctx.textAlign = 'right';
-  ctx.fillText('PRESS ANY KEY TO SKIP', W - 14, H - 14);
+  ctx.fillText(TOUCH ? 'TAP TO SKIP' : 'PRESS ANY KEY TO SKIP', W - 14, H - 14);
   ctx.restore();
 }
 
@@ -246,7 +248,7 @@ export function drawIntro() {
   if (phase === 'DARK') {
     drawDarkChunksAndText(true, null);
   } else if (phase === 'ASSEMBLE') {
-    const typeStart = 0.5, typeDur = 0.8;
+    const typeStart = 0.15, typeDur = 0.6;
     const typedProgress = Math.max(0, Math.min(1, (t - typeStart) / typeDur));
     drawDarkChunksAndText(true, typedProgress);
     if (assembled) {
@@ -255,7 +257,7 @@ export function drawIntro() {
   } else if (phase === 'FIRST_STEP' || phase === 'BAD_IDEA') {
     drawScene(S, { shake: meta.shake });
     if (phase === 'FIRST_STEP') {
-      const fadeT = Math.max(0, 1 - t / 0.5);
+      const fadeT = Math.max(0, 1 - t / 0.3);
       if (fadeT > 0) {
         ctx.save();
         ctx.globalAlpha = fadeT;

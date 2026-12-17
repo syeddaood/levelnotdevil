@@ -77,6 +77,15 @@ export function initInput() {
     }
   });
   addEventListener('keyup', e => { keys[e.key] = false; });
+  // A click or tap on the game skips the intro too (a phone has no keys to press).
+  document.getElementById('wrap')?.addEventListener('pointerdown', e => {
+    if (!isIntroActive()) return;
+    e.preventDefault(); skipIntro();
+    // The same tap's click would land on the title screen that just appeared under the finger: drop it.
+    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', swallow, { capture: true }), 700);
+  });
 
   const bindBtn = (id, key) => {
     const el = document.getElementById(id);

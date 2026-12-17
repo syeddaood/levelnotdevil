@@ -474,6 +474,38 @@ canvas {
 #wrap.tall .pad { gap: calc(var(--btn) * 0.2); }
 #wrap.tall #hud { top: max(10px, calc(var(--gap) - 108px)); }
 
+/* A phone held upright shows the stage as a thin strip. A tip in the room above it, beside the HUD,
+   suggests turning the phone (js/rotateHint.js). Only during a stage, only on touch screens. */
+#rotate-hint {
+  display: none;
+  position: absolute; right: 12px; top: max(54px, calc(var(--gap) - 108px)); z-index: 3;
+  width: min(230px, calc(100% - 152px)); box-sizing: border-box;
+  flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  padding: 8px 30px 8px 10px;
+  background: var(--hud-panel, #0B0820); border: 2px solid var(--hud-edge, #A99BFF); border-radius: 10px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  color: var(--hud-text, #EDE9FF); font: bold 12px/1.25 "Pixelify Sans", "IBM Plex Mono", monospace; letter-spacing: 0.05em;
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  #wrap.tall:not(.on-title):not(.on-map):not(.on-intro):not(.on-build):not(.rotate-off) #rotate-hint { display: flex; }
+}
+.rotate-icon { font-size: 22px; line-height: 1; color: var(--hud-pickup, #FFD84D); animation: rotate-tilt 2.4s ease-in-out infinite; }
+.rotate-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.rotate-text span { font-weight: 500; font-size: 11px; color: var(--hud-text, #EDE9FF); opacity: 0.8; }
+.rotate-go {
+  flex-basis: 100%; min-height: 36px; padding: 0 10px;
+  font: bold 12px "Pixelify Sans", "IBM Plex Mono", monospace; letter-spacing: 0.08em;
+  color: #0D061D; background: #63DEF7; border: 0; border-radius: 8px; cursor: pointer;
+}
+.rotate-x {
+  position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; padding: 0;
+  font: bold 18px/1 "IBM Plex Mono", monospace; color: var(--hud-text, #EDE9FF);
+  background: none; border: 0; cursor: pointer;
+}
+.rotate-go:focus-visible, .rotate-x:focus-visible { outline: 2px solid #FFD84D; outline-offset: 2px; }
+@keyframes rotate-tilt { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .rotate-icon { animation: none; } }
+
 @media (max-width: 900px) {
   #wrap { width: min(1600px, 94vw, calc((100dvh - 64px) * 16 / 9)); }
 }

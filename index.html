@@ -57,8 +57,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217">
-<link rel="stylesheet" href="css/site-pages.css?v=20261217">
+<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/site-pages.css?v=20261217b">
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/games/*/play"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -193,6 +193,12 @@
       <div id="death-screen" hidden aria-hidden="true">
         <button type="button" id="death-skip" class="title-panel-btn" hidden>SKIP STAGE</button>
         <button type="button" id="death-showme" class="title-panel-btn" hidden>SHOW ME</button>
+      </div>
+      <div id="rotate-hint" role="note">
+        <span class="rotate-icon" aria-hidden="true">&#10227;</span>
+        <span class="rotate-text"><b>TURN YOUR PHONE</b><span>bigger view. same traps.</span></span>
+        <button type="button" class="rotate-go" id="rotate-go" hidden>PLAY SIDEWAYS</button>
+        <button type="button" class="rotate-x" id="rotate-x" aria-label="Hide this tip">&times;</button>
       </div>
       <div id="controls">
         <div class="pad">
@@ -377,7 +383,7 @@
   </footer>
 </div>
 <button type="button" id="music-btn" aria-label="Music on" aria-pressed="true" title="Music on">&#9834;</button>
-<script type="module" src="js/main.js?v=20261217"></script>
+<script type="module" src="js/main.js?v=20261217b"></script>
 <script>
   (function () {
     var v = document.getElementById('home-clip');
