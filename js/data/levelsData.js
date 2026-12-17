@@ -114,10 +114,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "marsh",
+  "name": "Marsh",
+  "levels": "112-122",
+  "doors": [
+   "THE DRAG (11-1..11-5)",
+   "THE HUNT (11-6..11-10)"
+  ],
+  "hellGate": "11-11 MARSH GATE (2.8 screens wide)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 330 shards",
+  "note": "secret, reversed gravity, unlocks at 363 shards",
   "fx": "void"
  }
 ];

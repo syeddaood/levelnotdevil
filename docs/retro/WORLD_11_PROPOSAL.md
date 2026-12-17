@@ -1,6 +1,6 @@
 # World 11: MARSH
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged and it is launched.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 A bog at night. The ground is dark olive with pale lime edges; anything that kills you is hot pink.
 It is the second world built on the newer traps, using the ten that Clockwork left alone.
