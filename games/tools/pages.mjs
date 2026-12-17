@@ -190,8 +190,8 @@ for (const g of pages) {
   }) + `
   <main class="site-main gm-main">
     <p class="site-eyebrow"><a href="/games/">Games</a> &middot; ${esc(g.category)}</p>
-    <h1>${esc(g.name)}</h1>
-    <p class="gm-lede">${esc(g.blurb)}</p>
+    <h1 class="gm-title">${esc(g.name)}</h1>
+    <p class="gm-lede gm-tagline">${esc(g.blurb)}</p>
 
     <div class="gm-box" data-gm-box>
       <div class="gm-stage" data-gm-stage data-slug="${g.slug}" data-title="${esc(g.name)}" style="--gm-ar-d:${g.ar};--gm-ar-m:${g.arM}">

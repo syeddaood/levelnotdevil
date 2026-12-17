@@ -106,6 +106,8 @@
 .gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 0 0 36px; padding: 0; list-style: none; }
 .gm-grid > li { margin: 0; }
 .site-main .gm-grid > li { margin: 0; }
+/* .site-main ul indents text lists; card lists line up with the headings instead */
+.site-main .gm-grid { margin: 0 0 36px; }
 .gm-card {
   height: 100%;
   display: flex;
@@ -142,13 +144,16 @@
 .gm-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px); gap: 14px; overflow-x: auto; padding: 0 0 8px; margin: 0 0 32px; list-style: none; scroll-snap-type: x proximity; }
 .gm-row > li { scroll-snap-align: start; margin: 0; }
 .site-main .gm-row > li { margin: 0; }
+.site-main .gm-row { margin: 0 0 32px; }
 
 /* ── Game page ─────────────────────────────────────── */
 .gm-box { display: flex; flex-direction: column; gap: 10px; margin: 0 0 26px; }
 .gm-stage {
   --gm-ar: var(--gm-ar-d, 1.333);
   position: relative;
-  width: min(100%, max(280px, calc((100svh - 200px) * var(--gm-ar))));
+  /* Tall enough to fill the screen under the page header, short enough that the
+     buttons under it stay on screen too (header 191px + borders + gap + buttons = 260px). */
+  width: min(100%, max(280px, calc((100svh - 260px) * var(--gm-ar))));
   aspect-ratio: var(--gm-ar);
   margin: 0 auto;
   border: 3px solid var(--map-ink, #0D061D);
@@ -157,8 +162,13 @@
   overflow: hidden;
   box-sizing: content-box;
 }
+/* Phones: never taller than the screen (8px above and below), so once a round starts and
+   frame.js scrolls it into view, every part of the game is on screen. The tagline is
+   hidden to bring the game higher on the page. */
 @media (max-width: 700px) {
-  .gm-stage { --gm-ar: var(--gm-ar-m, 0.75); width: min(100%, max(260px, calc((100svh - 150px) * var(--gm-ar)))); }
+  .gm-stage { --gm-ar: var(--gm-ar-m, 0.75); width: min(100%, max(240px, calc((100svh - 22px) * var(--gm-ar)))); }
+  .gm-main .gm-tagline { display: none; }
+  .gm-main .gm-title { margin-bottom: 14px; }
 }
 .gm-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--map-deep, #160935); }
 .gm-loading {

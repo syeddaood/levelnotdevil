@@ -49,12 +49,26 @@ if (stage) {
       send('theme', theme());
       if (!visible) send('pause');
     } else if (m.evt === 'analytics') {
+      if (m.data && m.data.name === 'game_start') reveal();
       forwardAnalytics(m.data);
     } else if (m.evt === 'breakAd') {
       // The hook for a break ad between rounds. Nothing is shown yet.
       if (typeof window.gmBreakAd === 'function') { try { window.gmBreakAd(m.data); } catch { /* ignore */ } }
     }
   });
+
+  // When a round starts, scroll just enough that the whole game is on screen (8px to
+  // spare), so on a phone no control sits below the fold. Does nothing when it already fits.
+  const reveal = () => {
+    if (box.classList.contains('is-fs') || document.fullscreenElement) return;
+    const r = stage.getBoundingClientRect(), pad = 8;
+    let dy = 0;
+    if (r.bottom > innerHeight - pad) dy = r.bottom - (innerHeight - pad);
+    if (r.top - dy < pad) dy = r.top - pad;
+    if (Math.abs(dy) < 2) return;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollBy({ top: dy, behavior: smooth ? 'smooth' : 'auto' });
+  };
 
   // Pause the game while it is scrolled off screen.
   let visible = true;
