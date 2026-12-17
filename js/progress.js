@@ -6,10 +6,10 @@ import { LEVELS, SECRET_INDEX, nextStage } from './levels.js';
 
 const KEY = 'til-map-v1';
 const LAST_INDEX = LEVELS.length - 1;
-export const SHARDS_TO_UNLOCK_VOID = 330;
+export const SHARDS_TO_UNLOCK_VOID = 363;
 const SHARDS_BEFORE_WORLD_5 = 132;    // the secret stage opened at this total until World 5 launched
 const SHARDS_BEFORE_WORLD_6 = 165;    // ...and at this total until World 6 launched
-const LAST_BEFORE_NEW_WORLD = [43, 55, 66, 77, 88, 99]; // 4-11 to 9-11, where saves from before Worlds 5 to 10 stop
+const LAST_BEFORE_NEW_WORLD = [43, 55, 66, 77, 88, 99, 110]; // 4-11 to 10-11, where saves from before Worlds 5 to 11 stop
 
 function defaultCosmetics() {
   return { fragment: 'default', doorGlow: 'default', trail: 'none' };
