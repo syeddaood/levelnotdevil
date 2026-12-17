@@ -14,6 +14,7 @@ import { initMap, isMapOpen, showMap } from './map.js';
 import { isIntroActive, startIntro, updateIntro, drawIntro } from './intro.js';
 import { initTitleScreen, showTitleScreen, updateTitleScreen } from './titleScreen.js';
 import { hasSeenIntro } from './progress.js';
+import { initRotateHint } from './rotateHint.js';
 import { tickHints, tickGhostReplay } from './hints.js';
 import { initDeathScreen, updateDeathScreenUI } from './deathScreen.js';
 import { isDailyActive, finishDailyChallenge, applyDailyTwist } from './daily.js';
@@ -239,6 +240,7 @@ function boot() {
   initTitleScreen();
   initDeathScreen();
   initMusic();
+  initRotateHint();
   addEventListener('resize', fit);
   fit();
   // Do not resetPlayer here — map is the gateway; enterSelected() starts play.
