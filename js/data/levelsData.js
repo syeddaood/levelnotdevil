@@ -125,10 +125,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "cavern",
+  "name": "Cavern",
+  "levels": "123-133",
+  "doors": [
+   "THE DROP (12-1..12-5)",
+   "THE RETURN (12-6..12-10)"
+  ],
+  "hellGate": "12-11 CAVERN GATE (2.8 screens wide, 3 screens tall)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 363 shards",
+  "note": "secret, reversed gravity, unlocks at 396 shards",
   "fx": "void"
  }
 ];
