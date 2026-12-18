@@ -1,6 +1,6 @@
 # World 12: CAVERN
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged, then launched in its own round.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 A cave at night. The rock is mauve with warm peach edges; anything that kills you is red; pink crystals glint in the dark.
 All twenty newer trap kinds have now had their world, so Cavern brings no new kinds: it is built from the traps the game
