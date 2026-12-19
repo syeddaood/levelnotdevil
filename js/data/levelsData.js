@@ -136,10 +136,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "labyrinth",
+  "name": "Labyrinth",
+  "levels": "134-144",
+  "doors": [
+   "THE FORK (13-1..13-5)",
+   "THE LIE (13-6..13-10)"
+  ],
+  "hellGate": "13-11 LABYRINTH GATE (2.8 screens wide, 2 screens tall)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 396 shards",
+  "note": "secret, reversed gravity, unlocks at 429 shards",
   "fx": "void"
  }
 ];

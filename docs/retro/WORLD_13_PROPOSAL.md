@@ -1,6 +1,6 @@
 # World 13: LABYRINTH
 
-Being built. Hidden from players (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 An old stone maze at night. The stone is purple with amber-gold edges; anything that kills you is red; pale gold stars
 overhead. Like Cavern, Labyrinth brings no new trap kinds: it is built from the traps the game already has. Its doors are
