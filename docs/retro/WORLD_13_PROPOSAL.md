@@ -36,3 +36,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `labyrinth`).
 | 13-3 EITHER OR | one of each. you only need one. | 108×40 | [screenshot](w13/13-3-either-or.png) |
 | 13-4 DEAD END | some roads don't go anywhere. one does. | 104×48 | [screenshot](w13/13-4-dead-end.png) |
 | 13-5 CROSSROADS | all roads lead somewhere. most of them down. | 132×40 | [screenshot](w13/13-5-crossroads.png) |
+| 13-6 FALSE FLAG | saved. allegedly. | 104×46 | [screenshot](w13/13-6-false-flag.png) |
+| 13-7 NO BOUNCE | it says boing. it means no. | 112×40 | [screenshot](w13/13-7-no-bounce.png) |
+| 13-8 THIS WAY | follow the arrows. they know the way. | 104×40 | [screenshot](w13/13-8-this-way.png) |
+| 13-9 WELCOME MAT | come in. no, really. | 112×35 | [screenshot](w13/13-9-welcome-mat.png) |
+| 13-10 TRUST ISSUES | everything here wants to help. | 104×42 | [screenshot](w13/13-10-trust-issues.png) |
+| 13-11 LABYRINTH GATE | every sign points somewhere. | 112×48 | [screenshot](w13/13-11-labyrinth-gate.png) |

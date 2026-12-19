@@ -18,7 +18,9 @@ export function convert(project) {
       const z = val(e, 'Zone'), a = val(e, 'After');
       const t = { when: (val(e, 'When') || 'Now').toLowerCase() };
       if (z) t.zone = rect(byIid[z.entityIid]);
-      if (a) t.after = val(byIid[a.entityIid], 'Name');
+      if (a) { const r = byIid[a.entityIid]; t.after = val(r, 'Name') || 'door';
+        // a door that both runs (Path) and warps (WarpTo) makes two traps; After on it means the warp, the later of the two
+        if (r.__identifier === 'Door' && pts(r, 'Path').length && pts(r, 'WarpTo').length && val(r, 'WarpTimes')) t.after += '-warp'; }
       if (val(e, 'Delay')) t.delay = val(e, 'Delay');
       if (t.when === 'stop') t.stop = val(e, 'Stop');
       return t;
@@ -35,7 +37,7 @@ export function convert(project) {
         case 'Door': {
           if (val(e, 'OnCeiling')) { st.goal = [c, r]; st.goalCeil = true; } else st.goal = [c, r + 1];
           const path = pts(e, 'Path'); if (path.length) push({ id: name || 'door', kind: 'doorRun', path, speed: val(e, 'Speed'), trig: trig(e) });
-          const warp = pts(e, 'WarpTo'); if (warp.length && val(e, 'WarpTimes')) push({ id: name || 'door', kind: 'doorWarp', to: warp[0], times: val(e, 'WarpTimes'), trig: { when: 'touch' } });
+          const warp = pts(e, 'WarpTo'); if (warp.length && val(e, 'WarpTimes')) push({ id: path.length ? (name || 'door') + '-warp' : name || 'door', kind: 'doorWarp', to: warp[0], times: val(e, 'WarpTimes'), trig: { when: 'touch' } });
           break;
         }
         case 'FakeDoor': push({ id: name, kind: 'fakeDoor', at: [c, r + 1], trig: { when: 'touch' } }); break;
