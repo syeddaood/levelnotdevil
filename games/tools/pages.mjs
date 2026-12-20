@@ -24,13 +24,19 @@ const gmCssV = hash('games/shared/site.css');
 
 // Same tag as the rest of the site. Not in play.html: it runs inside the game page's
 // iframe, so a tag there would count every visit twice.
-const GTM = `<!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFHFRRVL"></script>
+const GTM = `<!-- Google Tag Manager. No Google cookies in the EEA (with the EU's overseas regions) or the UK.
+     The consent defaults must be set before gtm.js loads. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE',
+      'IS','LI','NO','GB','AX','GF','GP','MQ','RE','YT','MF']
+  });
   gtag('js', new Date());
 </script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFHFRRVL"></script>
 `;
 
 const head = ({ title, description, url, image = `${SITE}/og-image.png`, robots = 'index, follow', jsonld = null }) => `<!DOCTYPE html>
