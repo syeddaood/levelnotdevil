@@ -37,6 +37,8 @@ const GTM = `<!-- Google Tag Manager. No Google cookies in the EEA (with the EU'
   gtag('js', new Date());
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFHFRRVL"></script>
+<!-- Christmas touch: on from 1 December to 6 January (?xmas=1 / ?xmas=0 to preview or hide) -->
+<script>(function(d,n,q){var m=n.getMonth();if(/[?&]xmas=0/.test(q)||!(/[?&]xmas=1/.test(q)||m==11||(m==0&&n.getDate()<7)))return;d.documentElement.classList.add('xmas');var l=d.createElement('link');l.rel='stylesheet';l.href='/css/christmas.css?v=1';d.head.appendChild(l)})(document,new Date,location.search)</script>
 `;
 
 const head = ({ title, description, url, image = `${SITE}/og-image.png`, robots = 'index, follow', jsonld = null }) => `<!DOCTYPE html>
