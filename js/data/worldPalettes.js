@@ -210,6 +210,22 @@ export const WORLD_PALETTES = {
     "ui/muted": "#A898C4",
     "ui/panel": "#07050D"
   },
+  "carnival": {
+    "bg/sky": "#050B1C",
+    "bg/far": "#0B1733",
+    "bg/near": "#12234B",
+    "bg/star": "#FFE9B0",
+    "terrain/fill": "#1F4690",
+    "terrain/shade": "#183873",
+    "terrain/edge": "#FFB0A0",
+    "actor/player": "#FFFFFF",
+    "actor/hazard": "#FF3D55",
+    "actor/goal": "#5CF2D0",
+    "actor/pickup": "#FFE14D",
+    "ui/text": "#F1F5FF",
+    "ui/muted": "#8FA3CF",
+    "ui/panel": "#030713"
+  },
   "void": {
     "bg/sky": "#0B0B0D",
     "bg/far": "#141417",
