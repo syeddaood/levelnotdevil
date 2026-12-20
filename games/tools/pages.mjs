@@ -22,12 +22,23 @@ const siteCssV = (faq.match(/css\/style\.css\?v=([\w]+)/) || [])[1] || '1';
 const pagesCssV = (faq.match(/css\/site-pages\.css\?v=([\w]+)/) || [])[1] || '1';
 const gmCssV = hash('games/shared/site.css');
 
+// Same tag as the rest of the site. Not in play.html: it runs inside the game page's
+// iframe, so a tag there would count every visit twice.
+const GTM = `<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFHFRRVL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+`;
+
 const head = ({ title, description, url, image = `${SITE}/og-image.png`, robots = 'index, follow', jsonld = null }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(title)}</title>
+${robots.startsWith('index') ? GTM : ''}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots}">
 <meta name="theme-color" content="#0E2430">
