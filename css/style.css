@@ -822,10 +822,11 @@ canvas {
 @container (max-aspect-ratio: 1 / 1) {
   .gy-ui { gap: 1.2cqh; padding: max(12px, env(safe-area-inset-top)) 4cqw max(12px, env(safe-area-inset-bottom)); }
   .gy-top { grid-template-columns: auto 1fr; }
-  .gy-title { text-align: right; }
+  /* keep clear of #music-btn: 10px from the edge + 36px wide + 8px gap, less the side padding above */
+  .gy-title { text-align: right; padding-right: max(0px, calc(54px - 4cqw)); }
   .gy-totals { grid-column: 1 / -1; justify-self: center; }
   .gy-world-name { font-size: 9cqw; }
-  .gy-stage:is([data-world="clockwork"], [data-world="labyrinth"]) .gy-world-name { font-size: 6.6cqw; }
+  .gy-stage:is([data-world="foundry"], [data-world="clockwork"], [data-world="labyrinth"], [data-world="carnival"]) .gy-world-name { font-size: 6.2cqw; }
   .gy-tabs { justify-content: flex-start; }
   .gy-tab-step { display: none; }
   .gy-tab { padding: 8px 12px; font-size: 3.2cqw; }
