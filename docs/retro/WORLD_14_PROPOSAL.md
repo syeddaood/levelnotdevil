@@ -1,6 +1,6 @@
 # World 14: CARNIVAL
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 An old funfair after closing time. The ground is fairground blue with candy-pink edges; anything that kills you is red;
 strings of warm bulbs hang overhead where other worlds have stars. Every stall is rigged. Like Cavern and Labyrinth,
