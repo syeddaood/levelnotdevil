@@ -147,10 +147,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "carnival",
+  "name": "Carnival",
+  "levels": "145-155",
+  "doors": [
+   "THE DOMINO (14-1..14-5)",
+   "THE FAVOR (14-6..14-10)"
+  ],
+  "hellGate": "14-11 CARNIVAL GATE (3 screens wide, 2 screens tall)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 429 shards",
+  "note": "secret, reversed gravity, unlocks at 462 shards",
   "fx": "void"
  }
 ];

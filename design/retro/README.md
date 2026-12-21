@@ -1,6 +1,6 @@
 # Retro stages: how to edit them
 
-All 144 stages (Worlds 1–13 plus the secret "?") are designed in **LDtk** and run on the retro engine in `js/retro/`.
+All 155 stages (Worlds 1–14 plus the secret "?") are designed in **LDtk** and run on the retro engine in `js/retro/`.
 
 | File | What it is |
 |---|---|
