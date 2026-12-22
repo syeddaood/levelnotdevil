@@ -41,3 +41,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 | 15-9 UNDER COVER | stay under. not too far under. | 130×44 | [screenshot](w15/15-9-under-cover.png) |
 | 15-10 WINDFALL | read the ground. | 120×34 | [screenshot](w15/15-10-windfall.png) |
 | 15-7 DOWNHILL | everything rolls downhill. so do you. | 124×40 | [screenshot](w15/15-7-downhill.png) |
+| 15-8 GROUND WORK | the ground is on your side. mostly. | 100×40 | [screenshot](w15/15-8-ground-work.png) |
