@@ -45,7 +45,7 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 | Door comes to you | Door `Path`, When=Stop | 1-10, 8-4 |
 | Fake door | FakeDoor | 1-8, 6-1, 6-4, 6-5, 6-11, 9-1 … 9-4, 9-8, 9-11, 12-8, 12-11, 13-9, 13-10, 13-11, 14-10 |
 | Hidden block | HiddenBlock | 1-2, 6-1, 6-2, 6-11, 7-4, 13-1, 14-7, 14-10 |
-| Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8, 8-7, 8-11, 13-1 … 13-5, 13-7 … 13-11, 14-1, 14-2, 14-4, 14-5, 14-6 … 14-11 |
+| Hidden saw / spike ball | Saw / Saw `Drop` | 1-3, 1-8, 1-11, 2-8, 8-7, 8-11, 13-1 … 13-5, 13-7 … 13-11, 14-1, 14-2, 14-4, 14-5, 14-6 … 14-11, 15-2 |
 | Gravity flip, upside-down zones | Rule `Gravity` / `Flip`, GravityClock | 4-6 … 4-11 |
 | Reversed controls | Rule `Mirror` / `MirrorFlip` | 4-1, 4-3, 4-4, 4-11 |
 | Forced jumping | Rule `AutoJump` | 3-5, 4-2 |
@@ -53,9 +53,11 @@ Contact is pixel-exact: you die when a drawn pixel of the character touches a dr
 ## Our extras
 | Trap | Build | Used in |
 |---|---|---|
-| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11, 7-2, 8-1, 8-5, 8-9, 12-6, 12-9, 12-11, 13-1, 13-2, 13-3, 13-5, 13-7, 13-10, 13-11, 14-3, 14-4, 14-6, 14-7, 14-8, 14-10, 14-11 |
+| Flame jets (honest rhythm + hidden burst) | Popup `Style`=Flame | 2-9, 2-11, 4-5, 6-6, 6-8, 6-10, 6-11, 7-2, 8-1, 8-5, 8-9, 12-6, 12-9, 12-11, 13-1, 13-2, 13-3, 13-5, 13-7, 13-10, 13-11, 14-3, 14-4, 14-6, 14-7, 14-8, 14-10, 14-11, 15-1, 15-4, 15-5 |
 | Retracting spike field | Popup `Reverse` | 2-5 |
 | Shard bait | Shard + `After` | 2-8, 14-2, 14-3, 14-5 |
+| Wired shards (every shard sets something off; the route needs all three, so the answer is how and when you take each one) | Traps with `After` = the shard, When=Now (with `Delay`) or When=Enter with a Zone elsewhere on the route | 15-1 … 15-5 |
+| Heavy basket (a shard arms an invisible slow or ice zone further on) | Rule `Speed` / `Ice` with `After` = the shard | 15-4, 15-5 |
 | Chain reaction (each trap sets off the next, 3 to 20 links) | Any traps linked with `After`, When=Now or Enter, with a `Delay` | 14-1 … 14-5, 14-11 |
 | The favor (the trap is the way: a sinking floor is the lift, a hidden block the step, a slab the bridge; a wall opens once the trap beside it has gone off). It must last, come back, or kill if missed, so nobody gets stuck | Mover `MoveY`/`MoveX` (with `Back` + `Cycle` to return), HiddenBlock, Mover `Disguise`=Ceiling that stops level with the floor, wall Mover with `After` | 14-6 … 14-11 |
 | Rising lava | Lava | 2-11, 6-7, 6-9, 6-10, 6-11, 9-6 … 9-11, 14-7, 14-11 |
