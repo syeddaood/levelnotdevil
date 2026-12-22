@@ -33,7 +33,7 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
 | 15-1 PICK ME | go on. it is ripe. | 110×44 | [screenshot](w15/15-1-pick-me.png) |
-| 15-4 HEAVY BASKET | you will want to carry that. | 100×48 | [screenshot](w15/15-4-heavy-basket.png) |
 | 15-2 LOW HANGING | the easy ones go first. | 124×48 | [screenshot](w15/15-2-low-hanging.png) |
-| 15-5 HARVEST TIME | take everything. | 120×42 | [screenshot](w15/15-5-harvest-time.png) |
 | 15-3 SECOND HELPING | there is always room for more. | 102×34 | [screenshot](w15/15-3-second-helping.png) |
+| 15-4 HEAVY BASKET | you will want to carry that. | 100×48 | [screenshot](w15/15-4-heavy-basket.png) |
+| 15-5 HARVEST TIME | take everything. | 120×42 | [screenshot](w15/15-5-harvest-time.png) |
