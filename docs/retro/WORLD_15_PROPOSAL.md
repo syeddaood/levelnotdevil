@@ -37,3 +37,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 | 15-3 SECOND HELPING | there is always room for more. | 102×34 | [screenshot](w15/15-3-second-helping.png) |
 | 15-4 HEAVY BASKET | you will want to carry that. | 100×48 | [screenshot](w15/15-4-heavy-basket.png) |
 | 15-5 HARVEST TIME | take everything. | 120×42 | [screenshot](w15/15-5-harvest-time.png) |
+| 15-6 BAD APPLES | they don't fall far from the tree. | 130×32 | [screenshot](w15/15-6-bad-apples.png) |
+| 15-7 DOWNHILL | everything rolls downhill. so do you. | 124×40 | [screenshot](w15/15-7-downhill.png) |
+| 15-8 GROUND WORK | the ground is on your side. mostly. | 100×40 | [screenshot](w15/15-8-ground-work.png) |
+| 15-9 UNDER COVER | stay under. not too far under. | 130×44 | [screenshot](w15/15-9-under-cover.png) |
+| 15-10 WINDFALL | read the ground. | 120×34 | [screenshot](w15/15-10-windfall.png) |
+| 15-11 ORCHARD GATE | take it and get out from under. | 110×47 | [screenshot](w15/15-11-orchard-gate.png) |
