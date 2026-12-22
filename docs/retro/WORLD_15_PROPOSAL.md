@@ -1,0 +1,34 @@
+# World 15: ORCHARD
+
+Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+
+An orchard at night in blossom time. The ground is leaf green with blossom-pink edges; anything that kills you is red (the
+apples bite); pale petals drift in the sky where other worlds have stars. Like Cavern, Labyrinth and Carnival, Orchard
+brings no new trap kinds: it is built from the traps the game already has. Its doors are about what you pick up and what
+falls out of the trees.
+
+## Doors
+
+| Door | Stages | The one idea |
+|---|---|---|
+| DOOR 29 · THE HARVEST | 15-1 to 15-5 | Every shard is wired. Taking it is what sets the trap off: the step under it drops, spikes come up behind it, a slab comes down over it, the way back changes, the next stretch gets slow or slippery. The route needs all three, so you learn how and when to take each one. |
+| DOOR 30 · THE WINDFALL | 15-6 to 15-10 | Things fall out of the trees and roll. Spike balls drop and roll along the ground and off the ledges; the ground decides where they go, so you read the ground to know where to stand. |
+| HELL GATE | 15-11 | Wired shards under falling fruit. |
+
+## Palette
+
+Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
+
+| Role | Colour |
+|---|---|
+| Sky / far / near | `#0B1208` / `#142012` / `#1D2E19` |
+| Ground / shade / edge | `#2F6A2B` / `#255622` / `#FFC7DA` |
+| Stars (petals) | `#FFD9E6` |
+| Hazard | `#FF4438` |
+| Door and checkpoint | `#7FE0FF` |
+| Shards | `#FFE14D` |
+
+## Stages
+
+| Stage | Hint | Size | Screenshot |
+|---|---|---|---|
