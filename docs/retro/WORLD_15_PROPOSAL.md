@@ -37,3 +37,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 | 15-3 SECOND HELPING | there is always room for more. | 102×34 | [screenshot](w15/15-3-second-helping.png) |
 | 15-4 HEAVY BASKET | you will want to carry that. | 100×48 | [screenshot](w15/15-4-heavy-basket.png) |
 | 15-5 HARVEST TIME | take everything. | 120×42 | [screenshot](w15/15-5-harvest-time.png) |
+| 15-6 BAD APPLES | they don't fall far from the tree. | 130×32 | [screenshot](w15/15-6-bad-apples.png) |
