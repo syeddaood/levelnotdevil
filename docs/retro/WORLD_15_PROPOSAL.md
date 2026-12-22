@@ -39,3 +39,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 | 15-5 HARVEST TIME | take everything. | 120×42 | [screenshot](w15/15-5-harvest-time.png) |
 | 15-6 BAD APPLES | they don't fall far from the tree. | 130×32 | [screenshot](w15/15-6-bad-apples.png) |
 | 15-9 UNDER COVER | stay under. not too far under. | 130×44 | [screenshot](w15/15-9-under-cover.png) |
+| 15-10 WINDFALL | read the ground. | 120×34 | [screenshot](w15/15-10-windfall.png) |
