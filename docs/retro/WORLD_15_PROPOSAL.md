@@ -32,3 +32,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `orchard`).
 
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
+| 15-1 PICK ME | go on. it is ripe. | 110×44 | [screenshot](w15/15-1-pick-me.png) |
