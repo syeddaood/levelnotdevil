@@ -1,6 +1,6 @@
 # World 15: ORCHARD
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 An orchard at night in blossom time. The ground is leaf green with blossom-pink edges; anything that kills you is red (the
 apples bite); pale petals drift in the sky where other worlds have stars. Like Cavern, Labyrinth and Carnival, Orchard
