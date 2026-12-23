@@ -32,3 +32,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `harbor`).
 
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
+| 16-1 THE USUAL | same as always. | 104×39 | [screenshot](w16/16-1-the-usual.png) |
