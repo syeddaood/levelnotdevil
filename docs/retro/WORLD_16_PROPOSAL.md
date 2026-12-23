@@ -33,3 +33,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `harbor`).
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
 | 16-1 THE USUAL | same as always. | 104×39 | [screenshot](w16/16-1-the-usual.png) |
+| 16-5 SEVENTH WAVE | count them. it will not help. | 104×44 | [screenshot](w16/16-5-seventh-wave.png) |
