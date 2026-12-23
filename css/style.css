@@ -826,7 +826,7 @@ canvas {
   .gy-title { text-align: right; padding-right: max(0px, calc(54px - 4cqw)); }
   .gy-totals { grid-column: 1 / -1; justify-self: center; }
   .gy-world-name { font-size: 9cqw; }
-  .gy-stage:is([data-world="foundry"], [data-world="clockwork"], [data-world="labyrinth"], [data-world="carnival"]) .gy-world-name { font-size: 6.2cqw; }
+  .gy-stage:is([data-world="foundry"], [data-world="clockwork"], [data-world="labyrinth"], [data-world="carnival"], [data-world="orchard"]) .gy-world-name { font-size: 6.2cqw; }
   .gy-tabs { justify-content: flex-start; }
   .gy-tab-step { display: none; }
   .gy-tab { padding: 8px 12px; font-size: 3.2cqw; }

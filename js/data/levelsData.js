@@ -158,10 +158,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "orchard",
+  "name": "Orchard",
+  "levels": "156-166",
+  "doors": [
+   "THE HARVEST (15-1..15-5)",
+   "THE WINDFALL (15-6..15-10)"
+  ],
+  "hellGate": "15-11 ORCHARD GATE (2.8 screens wide, 2 screens tall)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 462 shards",
+  "note": "secret, reversed gravity, unlocks at 495 shards",
   "fx": "void"
  }
 ];
