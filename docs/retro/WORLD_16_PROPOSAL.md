@@ -38,3 +38,4 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `harbor`).
 | 16-4 TURN OF THE TIDE | it all comes back. | 100×37 | [screenshot](w16/16-4-turn-of-the-tide.png) |
 | 16-5 SEVENTH WAVE | count them. it will not help. | 104×44 | [screenshot](w16/16-5-seventh-wave.png) |
 | 16-6 PEA SOUP | you can see for miles. briefly. | 112×38 | [screenshot](w16/16-6-pea-soup.png) |
+| 16-11 HARBOR GATE | same as always. in the dark. | 115×47 | [screenshot](w16/16-11-harbor-gate.png) |
