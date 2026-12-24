@@ -1,6 +1,6 @@
 # World 16: HARBOR
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 A harbour at night: weathered dock-wood ground with sea-foam edges, lantern-coloured lights in the sky where other worlds
 have stars, anything that kills you red. Like Cavern, Labyrinth, Carnival and Orchard, Harbor brings no new trap kinds: it
