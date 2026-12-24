@@ -37,3 +37,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `harbor`).
 | 16-3 SECOND NATURE | do what you always do. | 72×64 | [screenshot](w16/16-3-second-nature.png) |
 | 16-4 TURN OF THE TIDE | it all comes back. | 100×37 | [screenshot](w16/16-4-turn-of-the-tide.png) |
 | 16-5 SEVENTH WAVE | count them. it will not help. | 104×44 | [screenshot](w16/16-5-seventh-wave.png) |
+| 16-6 PEA SOUP | you can see for miles. briefly. | 112×38 | [screenshot](w16/16-6-pea-soup.png) |
+| 16-7 SEA FRET | lovely evening for it. | 120×44 | [screenshot](w16/16-7-sea-fret.png) |
+| 16-8 DEAD RECKONING | left at the third plank. or right. | 126×46 | [screenshot](w16/16-8-dead-reckoning.png) |
+| 16-9 LAST LIGHT | remember the way. you will need it. | 120×30 | [screenshot](w16/16-9-last-light.png) |
+| 16-10 FOGBOUND | trust your memory. it is all you have. | 103×34 | [screenshot](w16/16-10-fogbound.png) |
+| 16-11 HARBOR GATE | same as always. in the dark. | 115×47 | [screenshot](w16/16-11-harbor-gate.png) |
