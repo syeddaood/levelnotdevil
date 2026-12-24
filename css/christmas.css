@@ -1,39 +1,33 @@
 /* Christmas touch, loaded only from 1 December to 6 January (or with ?xmas=1) by the small
    script in each page's <head>, which also puts the class "xmas" on <html>.
-   Pixel snow behind the content, a string of lights along the top, a hat on the logo.
-   Nothing here covers a game screen: the game frames sit above the snow. */
+   Light snow over the page (js/snow.js), a string of lights along the top, a hat on the logo.
+   No snow is drawn over a game while it is being played. */
 
-/* The body becomes its own layer, so the snow (z-index -1) paints above the page background
-   but under every piece of content: text, buttons, cards and game screens all cover it. */
+/* The body becomes its own layer, so the lights (layer 1) sit above the page but under the game screens (layer 2). */
 html.xmas body { position: relative; z-index: 0; }
 
-/* Pixel snow: square flakes on a 240px tile, falling one tile per loop with a slight sway. */
-html.xmas body::before {
-  content: "";
+/* Snow: drawn by js/snow.js on one see-through canvas over the whole page. It never takes
+   a click, and it leaves out the game screens while a game is being played. */
+#xmas-snow {
   position: fixed;
-  left: -24px; right: -24px; top: -240px; bottom: 0;
-  z-index: -1;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 3;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cg fill='%23F2FBFF'%3E%3Crect x='14' y='22' width='3' height='3' opacity='.85'/%3E%3Crect x='70' y='6' width='2' height='2' opacity='.5'/%3E%3Crect x='121' y='41' width='3' height='3' opacity='.7'/%3E%3Crect x='188' y='18' width='2' height='2' opacity='.45'/%3E%3Crect x='226' y='63' width='3' height='3' opacity='.8'/%3E%3Crect x='42' y='88' width='2' height='2' opacity='.4'/%3E%3Crect x='97' y='112' width='3' height='3' opacity='.75'/%3E%3Crect x='160' y='94' width='2' height='2' opacity='.55'/%3E%3Crect x='205' y='137' width='2' height='2' opacity='.4'/%3E%3Crect x='8' y='158' width='2' height='2' opacity='.5'/%3E%3Crect x='61' y='176' width='3' height='3' opacity='.8'/%3E%3Crect x='134' y='168' width='2' height='2' opacity='.45'/%3E%3Crect x='178' y='206' width='3' height='3' opacity='.7'/%3E%3Crect x='111' y='224' width='2' height='2' opacity='.4'/%3E%3Crect x='30' y='218' width='2' height='2' opacity='.55'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 240px 240px;
-  opacity: 0.7;
-  will-change: transform;
-  animation: xmas-snow 14s linear infinite;
-}
-@keyframes xmas-snow {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(12px, 120px, 0); }
-  100% { transform: translate3d(0, 240px, 0); }
+  /* undo the game screen's canvas look from style.css */
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  image-rendering: auto;
 }
 
-/* Game screens, the trailer and the home preview sit above the snow and the lights, so they never hide a trap. */
+/* Game screens, the trailer and the home preview sit above the lights, so they never hide a trap. */
 html.xmas #wrap,
 html.xmas .gm-stage { z-index: 2; }
 html.xmas .home-clip,
 html.xmas .trailer-clip { position: relative; z-index: 2; }
 
 /* A string of lights along the top of the page: two frames, swapped on a slow beat.
-   Layer 1: above the page and the snow, below the game screens (layer 2), so when a game
+   Layer 1: above the page, below the game screens (layer 2), so when a game
    fills the window the lights go behind it instead of over its top edge. */
 html.xmas body::after {
   content: "";
@@ -67,8 +61,7 @@ html.xmas .site-nav-brand::before {
   image-rendering: pixelated;
 }
 
-/* Reduced motion: the snow stays still and the lights stay lit. */
+/* Reduced motion: the lights stay lit (js/snow.js keeps the snow still). */
 @media (prefers-reduced-motion: reduce) {
-  html.xmas body::before { animation: none; transform: translate3d(0, 120px, 0); }
   html.xmas body::after { animation: none; }
 }
