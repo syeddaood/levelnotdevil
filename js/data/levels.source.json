@@ -171,10 +171,21 @@
     "fx": "dust"
    },
    {
+    "id": "harbor",
+    "name": "Harbor",
+    "levels": "167-177",
+    "doors": [
+     "THE TIDE (16-1..16-5)",
+     "THE FOG (16-6..16-10)"
+    ],
+    "hellGate": "16-11 HARBOR GATE (2.9 screens wide, 2 screens tall)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 495 shards",
+    "note": "secret, reversed gravity, unlocks at 528 shards",
     "fx": "void"
    }
   ]
