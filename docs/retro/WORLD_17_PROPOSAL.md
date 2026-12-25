@@ -12,8 +12,8 @@ behind glass, and not everything on show is genuine.
 | Door | Stages | The one idea |
 |---|---|---|
 | DOOR 33 · THE EXHIBIT | 17-1 to 17-5 | Every danger is shown first, behind glass. Display cases along the route hold sealed copies of the stretch ahead; as you come near (or stand still in front of one) the copy plays: its floor drops, its spikes come up, its slab comes down. Then the real stretch, which looks the same, does the same. Watch the case and you know the trick before you step on it. |
-| DOOR 34 · THE FORGERY | 17-6 to 17-10 | Not every exhibit is genuine. Some cases show something the real stretch will not do, or leave out something it will. A forgery always has a tell you can see before you trust it. |
-| HELL GATE | 17-11 | Watch the exhibits, and spot the forgeries. |
+| DOOR 34 · THE FORGERY | 17-6 to 17-10 | Not every exhibit is genuine. Some cases show something the real stretch will not do, or leave out something it will. A forgery always has a tell you can see before you trust it: its frame's top-left corner is chipped. Genuine cases have clean corners. |
+| HELL GATE | 17-11 MUSEUM GATE | Watch the exhibits, and spot the forgeries: genuine and forged cases of every form, four kinds of lie. |
 
 ## Palette
 
@@ -37,3 +37,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `museum`).
 | 17-3 THE COLLECTION | every piece is in the catalogue. | 140×40 | [screenshot](w17/17-3-the-collection.png) |
 | 17-4 STILL LIFE | take your time. it's a museum. | 108×38 | [screenshot](w17/17-4-still-life.png) |
 | 17-5 GRAND HALL | last room before closing. | 120×48 | [screenshot](w17/17-5-grand-hall.png) |
+| 17-6 FIRST FAKE | check the frame before you trust the art. | 116×46 | [screenshot](w17/17-6-first-fake.png) |
+| 17-7 WRONG LABEL | the dates on the labels are wrong. | 120×48 | [screenshot](w17/17-7-wrong-label.png) |
+| 17-8 MISSING PIECE | some of the collection is on loan. | 104×48 | [screenshot](w17/17-8-missing-piece.png) |
+| 17-9 MIRROR IMAGE | art looks different from the other side. | 112×48 | [screenshot](w17/17-9-mirror-image.png) |
+| 17-10 AUCTION NIGHT | every lot is guaranteed. most of them. | 128×48 | [screenshot](w17/17-10-auction-night.png) |
+| 17-11 MUSEUM GATE | watch the exhibits. spot the forgeries. | 124×47 | [screenshot](w17/17-11-museum-gate.png) |
