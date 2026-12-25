@@ -32,3 +32,8 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `museum`).
 
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
+| 17-1 OPENING NIGHT | please look. don't touch. | 140×42 | [screenshot](w17/17-1-opening-night.png) |
+| 17-2 GUIDED TOUR | the tour starts on the left. | 130×44 | [screenshot](w17/17-2-guided-tour.png) |
+| 17-3 THE COLLECTION | every piece is in the catalogue. | 140×40 | [screenshot](w17/17-3-the-collection.png) |
+| 17-4 STILL LIFE | take your time. it's a museum. | 108×38 | [screenshot](w17/17-4-still-life.png) |
+| 17-5 GRAND HALL | last room before closing. | 120×48 | [screenshot](w17/17-5-grand-hall.png) |
