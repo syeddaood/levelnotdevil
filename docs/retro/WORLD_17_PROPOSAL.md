@@ -1,0 +1,34 @@
+# World 17: MUSEUM
+
+Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+
+A museum after closing time: grey-mauve marble floors with ivory edges, warm spotlights in the dark where other worlds
+have stars, anything that kills you red. Like Cavern, Labyrinth, Carnival, Orchard and Harbor, Museum brings no new trap
+kinds: it is built from the traps the game already has. Its doors are about what a museum does: it shows you things
+behind glass, and not everything on show is genuine.
+
+## Doors
+
+| Door | Stages | The one idea |
+|---|---|---|
+| DOOR 33 · THE EXHIBIT | 17-1 to 17-5 | Every danger is shown first, behind glass. Display cases along the route hold sealed copies of the stretch ahead; as you come near (or stand still in front of one) the copy plays: its floor drops, its spikes come up, its slab comes down. Then the real stretch, which looks the same, does the same. Watch the case and you know the trick before you step on it. |
+| DOOR 34 · THE FORGERY | 17-6 to 17-10 | Not every exhibit is genuine. Some cases show something the real stretch will not do, or leave out something it will. A forgery always has a tell you can see before you trust it. |
+| HELL GATE | 17-11 | Watch the exhibits, and spot the forgeries. |
+
+## Palette
+
+Same roles as the other worlds (`js/data/worldPalettes.js`, `museum`).
+
+| Role | Colour |
+|---|---|
+| Sky / far / near | `#120E17` / `#1F1829` / `#2C233A` |
+| Ground / shade / edge | `#6B5B7A` / `#534661` / `#F3EDE2` |
+| Stars (spotlights) | `#FFE9B8` |
+| Hazard | `#FF4A3D` |
+| Door and checkpoint | `#7CE0FF` |
+| Shards | `#FFE14D` |
+
+## Stages
+
+| Stage | Hint | Size | Screenshot |
+|---|---|---|---|
