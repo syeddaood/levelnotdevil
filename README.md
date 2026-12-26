@@ -1,6 +1,6 @@
 # The Impossible Levels
 
-A Level Devil-style troll platformer: **16 worlds × 11 stages + 1 secret** (177 stages).
+A Level Devil-style troll platformer: **17 worlds × 11 stages + 1 secret** (188 stages).
 Every stage looks like an easy walk to the door and hides 2–4 traps that stay
 invisible until they fire (6–9 in each world's Hell Gate).
 
