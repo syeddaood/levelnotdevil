@@ -274,6 +274,22 @@ export const WORLD_PALETTES = {
     "ui/muted": "#A79DB3",
     "ui/panel": "#08060C"
   },
+  "library": {
+    "bg/sky": "#0B1210",
+    "bg/far": "#13201C",
+    "bg/near": "#1B2D27",
+    "bg/star": "#FFE2A0",
+    "terrain/fill": "#2C5247",
+    "terrain/shade": "#213D35",
+    "terrain/edge": "#E9C97A",
+    "actor/player": "#FFFFFF",
+    "actor/hazard": "#FF4A3D",
+    "actor/goal": "#A8B8FF",
+    "actor/pickup": "#FFE14D",
+    "ui/text": "#F2E6C8",
+    "ui/muted": "#9FB3A8",
+    "ui/panel": "#060B09"
+  },
   "void": {
     "bg/sky": "#0B0B0D",
     "bg/far": "#141417",
