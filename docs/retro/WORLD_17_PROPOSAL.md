@@ -1,6 +1,6 @@
 # World 17: MUSEUM
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 A museum after closing time: grey-mauve marble floors with ivory edges, warm spotlights in the dark where other worlds
 have stars, anything that kills you red. Like Cavern, Labyrinth, Carnival, Orchard and Harbor, Museum brings no new trap

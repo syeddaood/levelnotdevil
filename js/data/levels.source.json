@@ -182,10 +182,21 @@
     "fx": "dust"
    },
    {
+    "id": "museum",
+    "name": "Museum",
+    "levels": "178-188",
+    "doors": [
+     "THE EXHIBIT (17-1..17-5)",
+     "THE FORGERY (17-6..17-10)"
+    ],
+    "hellGate": "17-11 MUSEUM GATE (3.1 screens wide, 2.1 screens tall)",
+    "fx": "dust"
+   },
+   {
     "id": "void",
     "name": "Void",
     "levels": "?",
-    "note": "secret, reversed gravity, unlocks at 528 shards",
+    "note": "secret, reversed gravity, unlocks at 561 shards",
     "fx": "void"
    }
   ]
