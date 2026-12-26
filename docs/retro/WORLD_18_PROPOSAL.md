@@ -32,3 +32,8 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `library`).
 
 | Stage | Hint | Size | Screenshot |
 |---|---|---|---|
+| 18-1 QUIET PLEASE | shh. the rooms with a roof are listening. | 138×40 | [screenshot](w18/18-1-quiet-please.png) |
+| 18-2 TIPTOE | let the furniture do the work. | 140×42 | [screenshot](w18/18-2-tiptoe.png) |
+| 18-3 THE STACKS | mind the stacks. and your feet. | 62×60 | [screenshot](w18/18-3-the-stacks.png) |
+| 18-4 LOUD SECTION | talking is allowed over there. | 132×42 | [screenshot](w18/18-4-loud-section.png) |
+| 18-5 SILENT READING | the library closes soon. quietly. | 120×44 | [screenshot](w18/18-5-silent-reading.png) |
