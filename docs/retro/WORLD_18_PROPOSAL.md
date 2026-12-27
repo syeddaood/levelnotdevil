@@ -1,6 +1,6 @@
 # World 18: LIBRARY
 
-Hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages are merged; then it is launched in its own round.
+Launched. It was hidden (`HIDDEN_WORLDS` in js/levels.js) until all 11 stages were merged.
 
 A library after hours: deep green shelving and floors with brass edges, warm reading lamps in the dark where other worlds
 have stars, anything that kills you red. Like Cavern, Labyrinth, Carnival, Orchard, Harbor and Museum, Library brings no
