@@ -5,3 +5,7 @@ games/tools/
 
 # The level editor's source file: over Cloudflare's 25 MiB limit for one file, and the game only needs js/retro/levels.js
 design/retro/impossible-levels.ldtk
+
+# The loop's round log and instructions: kept in the repo, not served on the site
+improvements.log
+.claude/
