@@ -191,10 +191,21 @@ export const WORLDS = [
   "fx": "dust"
  },
  {
+  "id": "library",
+  "name": "Library",
+  "levels": "189-199",
+  "doors": [
+   "THE HUSH (18-1..18-5)",
+   "THE LAST WARNING (18-6..18-10)"
+  ],
+  "hellGate": "18-11 LIBRARY GATE (3.3 screens wide, 2 screens tall)",
+  "fx": "dust"
+ },
+ {
   "id": "void",
   "name": "Void",
   "levels": "?",
-  "note": "secret, reversed gravity, unlocks at 561 shards",
+  "note": "secret, reversed gravity, unlocks at 594 shards",
   "fx": "void"
  }
 ];
