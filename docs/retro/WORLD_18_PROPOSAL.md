@@ -37,3 +37,9 @@ Same roles as the other worlds (`js/data/worldPalettes.js`, `library`).
 | 18-3 THE STACKS | mind the stacks. and your feet. | 62×60 | [screenshot](w18/18-3-the-stacks.png) |
 | 18-4 LOUD SECTION | talking is allowed over there. | 132×42 | [screenshot](w18/18-4-loud-section.png) |
 | 18-5 SILENT READING | the library closes soon. quietly. | 120×44 | [screenshot](w18/18-5-silent-reading.png) |
+| 18-6 FIRST NOTICE | one warning per room. that was it. | 106×48 | [screenshot](w18/18-6-first-notice.png) |
+| 18-7 LATE FEES | each room forgives one jump. save it for the end. | 140×41 | [screenshot](w18/18-7-late-fees.png) |
+| 18-8 OVERDUE | the count doesn't reset at the next shelf. | 140×34 | [screenshot](w18/18-8-overdue.png) |
+| 18-9 FINE PRINT | read the small print. it's on the next page. | 108×48 | [screenshot](w18/18-9-fine-print.png) |
+| 18-10 FINAL NOTICE | this is your final notice. | 100×44 | [screenshot](w18/18-10-final-notice.png) |
+| 18-11 LIBRARY GATE | stay quiet. and count. | 130×45 | [screenshot](w18/18-11-library-gate.png) |
