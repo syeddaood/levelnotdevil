@@ -1,0 +1,556 @@
+# Lighthouse: mobile, http://localhost:5055/, 3 runs. Order: perf / a11y / best-practices / SEO
+# No `npm test` script exists; `npm run retro-check` is used instead.
+
+2026-12-03 round 1 - improve/allow-zoom - KEPT, PR opened
+  before: 99 / 91 / 96 / 100   retro-check: all stages pass
+  after:  99 / 98 / 96 / 100   retro-check: all stages pass
+  weakest: accessibility (meta-viewport: zoom disabled on phones)
+  fix: removed user-scalable=no, allowed pinch-zoom in touch-action, pad stays touch-action: none
+  still open: no <main> landmark (a11y); /favicon.ico 404 (best-practices);
+              render-blocking Google Fonts, est. 790 ms (perf)
+
+2026-12-04 round 2 - improve/favicon - KEPT, PR opened (round 1 / PR #12 is merged)
+  before: 99 / 98 / 96 / 100    retro-check: all stages pass
+  after:  99 / 98 / 100 / 100   retro-check: all stages pass
+  weakest: best-practices (console error: /favicon.ico 404)
+  fix: added favicon.ico made from the existing idle sprite on #160935
+  still open: no <main> landmark (a11y); render-blocking Google Fonts (perf)
+  ask owner: sw.js loads a third-party script from 5gvci.com (not changed)
+
+2026-12-04 round 3 - improve/main-landmark - KEPT, PR opened (round 2 / PR #13 is merged)
+  before: 99 / 98 / 100 / 100    retro-check: all stages pass
+  after:  99 / 100 / 100 / 100   retro-check: all stages pass
+  weakest: accessibility (no visible <main> on the home page)
+  fix: one <main> (display: contents) around game + copy; map's inner <main> is now a <section>
+  layout: every element's position identical before/after in 9 views
+  still open: render-blocking Google Fonts (perf, 99)
+  next: measure about / contact / privacy / terms, not yet covered
+  ask owner: sw.js loads a third-party script from 5gvci.com (not changed)
+
+2026-12-04 round 4 - improve/canonical-urls - KEPT, PR opened (round 3 / PR #14 still open)
+  1 run per page this round
+  before: home 99 / 98 / 100 / 100; about, contact, privacy, terms all 100 / 100 / 100 / 100
+  after:  same scores             retro-check: all stages pass
+  weakest: SEO, not seen by Lighthouse: 52 of 71 internal URLs (canonical, og:url, sitemap, links) redirect
+  fix: use the served addresses (/about, not /about.html); redirecting 52 -> 0, broken 0
+  still open: render-blocking Google Fonts (home perf 99)
+  ask owner: sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 5 - NO CHANGE (PRs #14 and #15 are merged)
+  home, 3 runs: 99 / 100 / 100 / 100, 92 / 100 / 100 / 100, 99 / 100 / 100 / 100
+  the 92 was a run that stalled about 8 minutes (330 ms blocking time, 0 in the others); treated as an outlier
+  retro-check: all stages pass
+  considered: render-blocking Google Fonts. Not done: all 4 families are used, and loading them late
+              would draw the canvas title logo in a fallback font first (visible design change, max +1 point)
+  ask owner: sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record; stop the loop?
+
+2026-12-04 round 6 - NO CHANGE (main at d57e231)
+  home, 1 run: 99 / 100 / 100 / 100   retro-check: all stages pass
+
+2026-12-04 round 7 - NO CHANGE (main at d57e231)
+  home, 1 run: 99 / 100 / 100 / 100   retro-check: all stages pass
+
+2026-12-04 round 8 - NO CHANGE (main at d57e231)
+  home, 1 run: 99 / 100 / 100 / 100   retro-check: all stages pass
+
+2026-12-04 round 9 - improve/title-keyboard - KEPT, PR opened
+  before: home 99 / 100 / 100 / 100 (1 run)    keyboard checks 6 of 12   retro-check: all stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)   keyboard checks 12 of 12  retro-check: all stages pass
+  weakest: keyboard access, not tested by Lighthouse: the title screen took every Enter/Space press
+  fix: focused links/inputs/settings buttons handle their own key; focus selects menu items; focus returns on close
+  next: the 3 settings rows all have buttons named just "Previous" / "Next"; then keyboard use of the stage builder
+  ask owner: sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 10 - improve/settings-labels - KEPT, PR opened (round 9 / PR #16 is merged)
+  before: home 99 / 100 / 100 / 100 (1 run)   uniquely named settings buttons 2 of 8   retro-check: all stages pass
+  after:  home 99 / 100 / 100 / 100 (1 run)   uniquely named settings buttons 8 of 8   retro-check: all stages pass
+  weakest: settings arrows all named "Previous" / "Next" for screen readers
+  fix: each arrow names its row; the chosen value is aria-live
+  next: keyboard use of the stage builder
+  ask owner: auto-merge? ; sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 11 - improve/builder-keyboard - KEPT, PR opened (round 10 / PR #17 is merged)
+  before: home 99 / 100 / 100 / 100 (1 run)   builder keyboard checks 7 of 12    retro-check: all stages pass
+  after:  home 99 / 100 / 100 / 100 (1 run)   builder keyboard checks 12 of 12   retro-check: all stages pass
+  weakest: stage builder: Enter always started a test run, whatever was focused
+  fix: a button reached with Tab handles Enter; chosen tool keeps focus
+  tried first: :focus-visible. Dropped: it broke "click a button, then Enter to test" in Chrome
+  not covered: placing tiles and traps still needs a mouse or touch
+  next: prefers-reduced-motion is not supported anywhere (looping video, map animations)
+  ask owner: auto-merge? ; sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 12 - track B - world/5-dawn-proposal - DRAFT PR opened, needs-owner
+  merged first: PR #18 (round 11), tested on top of main: 99 / 100 / 100 / 100 before and after (3 runs each), all stages pass, live deploy OK
+  site: home 99 / 100 / 100 / 100 (3 runs)   retro-check: all stages pass. Nothing clearly weak, so track B
+  why: every world has its 11 stages, so a new stage needs World 5, which needs the owner's approval first
+  no game code changed, so no after numbers
+  ON HOLD: no new rounds until the owner answers the World 5 PR
+  ask owner: PR #11 (rockets) was merged into fair-hitboxes, not main, so rockets are not in the game;
+             sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 13 - track B - stage/5-1-keep-time - KEPT, PR #20 merged (PR #19, World 5 Dawn, approved by the owner and merged)
+  before: home 99 / 100 / 100 / 100 (3 runs, round 12)   retro-check: 45 stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)             retro-check: 46 stages pass
+  5-1 KEEP TIME: 6.4 s, 3 shards, jump windows 1.55 / 2.15, 3 careless runs die, idle traps 0 pixels different at 5 moments
+  why: first stage of Dawn. The saws teach "run under on the upbeat", then the last one punishes it
+  World 5 is hidden by HIDDEN_WORLDS in js/levels.js; new stages go after "?" in the LDtk project
+  next: 5-2 (DOOR 9 - THE RHYTHM)
+  noticed, not fixed: saws are drawn with a faint grid pattern (1 px cells at 1.5x scale), easy to see on big saws
+  ask owner: rockets (PR #11) are not on main; sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 round 14 - track B - stage/5-2-heads-down - KEPT, PR #21 merged
+  before: home 99 / 100 / 100 / 100 (3 runs)   retro-check: 46 stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)   retro-check: 47 stages pass
+  5-2 HEADS DOWN: 10.1 s, 3 shards, jump window 2.9, 3 careless runs die, idle traps 0 pixels different at 5 moments
+  why: the press teaches "hide in the hole"; then the calm ceiling stamps and the nearest hole is the wrong one
+  first version was unfair (no time to turn back): holes moved, ceiling slowed from 9 to 6 tiles/s
+  next: 5-3 (DOOR 9 - THE RHYTHM). Used so far: bobbing saws, press and holes
+  noticed, not fixed: saws show a faint grid pattern, and moving ground shows faint lines between tiles (1.5x scale)
+  ask owner: rockets (PR #11) are not on main; sw.js loads a third-party script from 5gvci.com; www.pawive.com has no DNS record
+
+2026-12-04 owner request - feature/rockets - PR #22 merged
+  before: home 99 / 100 / 100 / 100 (3 runs, round 14)   retro-check: 47 stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)             retro-check: 47 stages pass
+  why: PR #11 went into fair-hitboxes, not main, so rockets never reached the game. Owner said yes to bringing them in
+  stages changed: 2-1, 2-4, 2-6, 2-7. New builder tools: ROCKET, DIVING ROCKET
+  OWNER ANSWERS: rockets = yes; the 5gvci.com script in sw.js is the owner's, leave it alone, stop asking
+  ask owner: the site says "25 traps" in the builder, now two more; www.pawive.com has no DNS record
+  NEXT ROUND = TRACK A (broken layout): in the stage builder the top bar runs off the right edge. Live, TEST is cut off at
+    all 6 sizes tried (1920x1080 to 823x412), also PLAY A CODE and SHARE at 1440x900, 1280x800 and 1024x768. Then 5-3
+
+2026-12-04 round 15 - track A (owner asked) - improve/builder-layout - KEPT, PR merged
+  before: home 99 / 100 / 100 / 100 (3 runs)   builder cut off at 10 of 10 sizes, clicks up to 7.1 tiles off   retro-check: 47 stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)   builder cut off at 0 of 10 sizes, clicks 0 tiles off            retro-check: 47 stages pass
+  why: the builder was zoomed to cover the window like a stage, and its top bar was wider than the screen
+  also: "25 traps" -> "27 traps" in index.html (2) and README, approved by the owner
+  next: track B, 5-3 (DOOR 9 - THE RHYTHM). Used so far: bobbing saws (5-1), press and holes (5-2). Rockets can be used now
+  ask owner: www.pawive.com has no DNS record
+
+2026-12-04 round 16 - track B (owner asked) - stage/5-3-mind-the-gap - KEPT, PR #24 merged
+  before: home 99 / 100 / 100 / 100 (3 runs)   retro-check: 47 stages pass
+  after:  home 99 / 100 / 100 / 100 (3 runs)   retro-check: 48 stages pass
+  5-3 MIND THE GAP: 11.1 s, 3 shards, jump window 2.9, 2 careless runs die, idle traps 0 pixels different at 5 moments
+  why: every platform moves on a beat except one, and the still one is the trap; then a rocket punishes jumping up on arrival
+  next: 5-4 (DOOR 9 - THE RHYTHM). Used so far: bobbing saws (5-1), press and holes (5-2), lift, ferry and rocket (5-3)
+  ask owner: www.pawive.com has no DNS record
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-4-moving-target - KEPT, PR #25 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 49 stages pass (48 before)
+  5-4 MOVING TARGET: (5.34s, 2 careless runs die, jump windows 1.2)
+  why: The exit door glides back and forth at jump height, and everything that looks like a place to wait for it drops.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-5-wrong-note - KEPT, PR #26 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 50 stages pass (49 before)
+  5-5 WRONG NOTE: (5.06s, 3 careless runs die, jump windows 2.8/2.25)
+  why: Five ceiling keys play left to right like a piano and you run along behind them, until the floor plays a wrong note.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-6-tailwind - KEPT, PR #27 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 51 stages pass (50 before)
+  5-6 TAILWIND: (6.32s, 3 careless runs die, jump windows 2.85/2.55/2.3/1.85/2.2)
+  why: An invisible tailwind makes you faster than you think, so every normal jump lands too far.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-7-molasses - KEPT, PR #28 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 52 stages pass (51 before)
+  5-7 MOLASSES: (4.19s, 2 careless runs die, jump windows 2.9/1.6)
+  why: The floor collapses behind you while invisible slow air clings to the ground, so running loses and hopping wins.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-8-leap-of-faith - KEPT, PR #29 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 53 stages pass (52 before)
+  5-8 LEAP OF FAITH: (8.18s, 3 careless runs die, jump windows 2.15/2.2/1.9/1.6)
+  why: Downstairs the edge drops and the tailwind rewards an early leap; upstairs the headwind punishes it.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-9-speed-trap - KEPT, PR #30 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 54 stages pass (53 before)
+  5-9 SPEED TRAP: (6.39s, 3 careless runs die, jump windows 2.9/1.6)
+  why: Two roads to the door: the quick high one is timed to kill a runner, and the slow low one is right.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-10-behind-you - KEPT, PR #31 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 55 stages pass (54 before)
+  5-10 BEHIND YOU: (10.43s, 3 careless runs die, jump windows 1.25/2.3/1.85/1.05)
+  why: A rocket chases from behind and slow air lets it catch you; upstairs one comes from each side at once.
+
+2026-12-04 track B (owner asked to finish World 5) - stage/5-11-dawn-gate - KEPT, PR #32 merged
+  home 99 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 56 stages pass (55 before)
+  5-11 DAWN GATE: (18.27s, 6 careless runs die, jump windows 2.9/2.25/1.7/1.55/1.35)
+  why: The Hell Gate of Dawn: two and a half screens that mix the two doors, the beat and the wind.
+
+2026-12-04 WORLD 5 (DAWN) COMPLETE: 11 of 11 stages merged (PRs #20, #21, #24 to #32), still hidden by HIDDEN_WORLDS
+  each stage: npm run retro-check passes (56 stages in total), home 99 / 100 / 100 / 100 (median of 3 runs), idle traps 0 pixels different
+  not done: no person has played them yet; Chrome only
+  NEXT ROUND: prepare the launch as a DRAFT PR labelled needs-owner, then hold. It must cover:
+    site copy (4 worlds / 44 stages / 45 / 132 shards), SHARDS_TO_UNLOCK_VOID and the title screen total, map tab and labels, LEVELS order
+    question for the owner: the secret stage now opens at 132 shards; with Dawn there are 165. Players who already opened it must not be locked out
+  later, track A: saws and moving ground are drawn with faint lines at 1.5x scale
+  ask owner: www.pawive.com has no DNS record
+
+2026-12-04 launch prepared (owner asked) - launch/world-5-dawn - DRAFT PR opened, needs-owner
+  before: home 99 / 100 / 100 / 100   after: home 99 / 100 / 100 / 100 (3 runs)   retro-check: 56 stages pass
+  why: World 5 has all 11 stages. Owner decided the secret stage opens at 165 shards; players who already had it keep it
+  ON HOLD: no new rounds until the owner answers the launch PR
+
+2026-12-04 WORLD 5 LAUNCHED - PR #33 merged on the owner's word ("launch it"), merge commit e8eae0e
+  live checks on pawive.com: old saves, story order, secret stage at 165, dailies, builder: all pass, no page errors
+  off hold. NEXT ROUND: track A first if anything is weak (noticed: saws and moving ground are drawn with faint lines at 1.5x scale);
+    otherwise track B needs a World 6 proposal, which is a draft PR for the owner
+  ask owner: www.pawive.com has no DNS record; the gameplay video doesn't show Dawn
+
+2026-12-04 owner request - media/gameplay-video-dawn - DRAFT PR opened, needs-owner (new captions)
+  before: home 99 / 100 / 100 / 100   after: home 99 / 100 / 100 / 100 (3 runs)   video 13.0 s -> 20.2 s, about the same file size
+  why: the old clip had no Frost, Dawn or rockets and showed the stage builder cut off
+  ON HOLD: no new rounds until the owner answers
+
+2026-12-05 00:37 hold - PR #34 (gameplay video, needs-owner) has no answer yet; nothing started
+
+2026-12-05 02:36 owner approved the video ("video is fine") - PR #34 merged, live on pawive.com. Off hold.
+
+2026-12-05 03:02 track A (owner asked) - improve/crisp-pixels - KEPT, PR #35 merged
+  before: home 99 / 100 / 100 / 100; seams in a moving block 5093 px, holes in a saw 4048 px
+  after:  home 99 / 100 / 100 / 100 (3 runs); seams 0, holes 0; 60 fps; hidden traps still invisible on all 56 stages
+  why: art pixels are 1.5 screen pixels, so shapes on odd art pixels overlapped with see-through seams
+
+2026-12-05 12:37 track A - improve/image-aspect - KEPT, PR #37 merged
+  before: home 100 / 100 / 96 / 100 (3 runs; best practices fell after the front-page redesign #36: image-aspect-ratio, 6 images at 1.81:1)
+  after:  home 100 / 100 / 100 / 100 (3 runs); all pictures 1.778 at 1440/1100/800/390 px, no sideways scroll; retro-check 56 pass
+  why: the 3px border sat inside the 16:9 box and squashed each shot; the ratio now applies to the picture, the border sits outside
+  NEXT ROUND: track A if anything is weak, otherwise track B needs a World 6 proposal (draft PR, needs-owner, then hold)
+  live on pawive.com: site-pages.css?v=20261205b served with the fix
+
+2026-12-05 owner decision: the loop may start and build a new world without asking (name, palette, door ideas chosen by the loop,
+  proposal goes in the first stage's PR). Launching a world still needs the owner. loop.md updated.
+  NEXT ROUND: track A if anything is weak, otherwise track B starts World 6 with stage 6-1
+2026-12-05 owner decision: the loop may also launch a finished world without asking (own round, after its 11th stage),
+  changing only counts, shard totals and one new world card; other copy, design style, pricing and new trap kinds still need the owner. loop.md updated.
+
+2026-12-05 track B (owner asked: start 6-1 now) - stage/6-1-the-oasis - KEPT, PR #38 merged (merge 1b92b25), live, still hidden
+  home 100 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 57 stages pass (56 before)
+  6-1 THE OASIS: (4.72s, 3 careless runs die, jump windows 2.15); hidden block 0 pixels different before it is found
+  WORLD 6 MIRAGE started by the loop (no proposal needed now): Door 11 THE MIRAGE (fake doors, hidden blocks), Door 12 THE HEAT (lava, melting sand, flame jets)
+  why: The door on the sand bites; the way up to the real one is an invisible block you find with your head.
+  NEXT ROUND: track A if anything is weak, otherwise 6-2
+2026-12-05 owner decision: each track B round builds half a world (Door 1 = stages 1-5, then Door 2 + Hell Gate = 6-11), one PR per half; the next round launches. loop.md updated.
+  NEXT ROUND: track A if anything is weak, otherwise 6-2 to 6-5 (rest of Door 11), then 6-6 to 6-11, then the World 6 launch
+
+2026-12-06 track B (half world) - stage/6-door11-mirage - KEPT, PR #39 merged (merge db78656), World 6 still hidden
+  home 100 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 61 stages pass (57 before)
+  6-2 HEAT HAZE: (3.61s, 3 careless runs die, jump windows 2.35); hidden block 0 pixels different
+  6-3 STILL THIRSTY: (7.22s, 2 careless runs die, jump windows 2.9/2.05); falling sand 0 pixels different
+  6-4 KNOCK KNOCK: (3.5s, 3 careless runs die, jump windows 2.65/2.6); fake doors match the real door
+  6-5 THE OTHER DOOR: (7.41s, 3 careless runs die, jump windows 2.75); door warp lifts you to the fake door on the ledge
+  browser: every careless run dies, every recorded run wins, 0 page errors; players still see 56 stages, secret at 44, 165 shards
+  why: Door 11 is finished: an invisible block in the way, a door that sends you back over sand that only holds once, three doors where two bite, and the reachable door that lifts you to the one that bites.
+  live check (pawive.com, after deploy ~13 min): data has 6-1..6-5; players see 56 stages, secret at 44, 165 shards, 0 World 6 dailies, 0 page errors
+  NEXT ROUND: track A if anything is weak, otherwise 6-6 to 6-11 (Door 12 THE HEAT + Hell Gate), then the World 6 launch
+
+2026-12-06 track B (half world, owner asked: start 6-6 to 6-11 now) - stage/6-door12-heat - KEPT, PR #40 merged (merge 06c3eff), World 6 still hidden
+  home 100 / 100 / 100 / 100 before and after (median of 3 runs)   retro-check: 67 stages pass (61 before)
+  6-6 HOT SAND: (4.57s, 3 careless runs die, no jumps; leave the rock 1.5-2.5 s); melting sand 0 pixels different
+  6-7 LOW ROAD: (3.61s, 3 careless runs die, jump windows 2.75/2.9/2.9/2.9); lava catches even the fastest low road
+  6-8 BACKDRAFT: (4.53s, 3 careless runs die, jump windows 2.9); hidden fire 0 pixels different
+  6-9 MELTDOWN: (3.61s, 2 careless runs die, jump windows 2.55/2.9)
+  6-10 NO RUSH: (5.16s, 4 careless runs die, no jumps; hop in place); lava trigger moved off the spawn so standing at the start is safe
+  6-11 NOON GATE (Hell Gate): (7.27s, 4 careless runs die, jump windows 2.9/2.35/2.2/2.6); lava, hidden step, melting bridge, flame jet, fake door
+  browser: every careless run dies, every recorded run wins, 0 page errors; players still see 56 stages, secret at 44, 165 shards
+  harness note (not the game): the camouflage pass left the canvas transformed, which drew doors offset in scrolling stages' screenshots; fixed in the test script
+  why: Door 12 (the heat: melting sand, lava, flame jets) and the Hell Gate finish World 6; all 11 stages are built.
+  NEXT ROUND: track A if anything is weak, otherwise the World 6 launch (launch/world-6-mirage)
+  live check (pawive.com, after deploy): data has all 11 World 6 stages; players see 56 stages, secret at 44, 165 shards, 0 World 6 dailies, 0 page errors
+
+2026-12-06 launch (owner asked: launch world 6 now) - launch/world-6-mirage - KEPT, PR #41 merged (merge 813633c), World 6 MIRAGE live
+  home 100 / 100 / 100 / 100 before and after (3 runs, all 100)   retro-check: 67 stages pass
+  players: 67 stages (6 worlds x 11 + secret), 198 shards; secret opens at 198 for new saves, old saves keep 132 / 165 (new save field voidAt)
+  saves: new, post-World 5 at 165, pre-World 5 at 132, secret cleared, 5-11 skipped -> all carry over; 164/165/197 closed, 198 open
+  game: 5-11 -> 6-1 -> 6-2, shards bank; 6-11 and the secret stage end the story; reset ok
+  daily: shards-bite twist winnable on all 11 Mirage stages; 730 days ahead all ok (~125 Mirage), never the secret stage; builder share code keeps Mirage
+  layout: map tabs a little tighter (960x540 was 8 px over with 7 tabs); home world cards one row of six (150/150/110 px at 1440/1100/800, swipe row on phones)
+  new text (flagged in the PR): graveyard THE SHALLOW GRAVES; card caption "Doors that lie. Sand that melts."
+  note: npm run replay-solutions fails on 1-1 on main too (old recording, old engine) - not this change
+  live check (pawive.com, deploy live ~45 s after merge): launch test all ok against the live site - 6 world tabs + secret, SHALLOW GRAVES, 0 / 198 on the title, old saves carry over, 5-11 -> 6-1 -> 6-2, story ends at 6-11, 730 dailies ok (125 Mirage), builder keeps Mirage, 0 page errors; home + FAQ show 66 / 67 stages and 198, no 165 / 55 left, Mirage card image 200
+  NEXT ROUND: track A (World 6 is live; look for anything weak), or a World 7 proposal if the owner wants one
+
+2026-12-06 owner asked: "add more traps" -> chose new trap kinds. Proposal only (loop.md: new trap kinds need the owner) - proposal/new-trap-kinds - draft PR #42, label needs-owner, NOT merged
+  five ideas with mockups (game renderer, real palettes): shadow, runaway shard, paper spikes, chase wall, swap blocks
+  suggested order: shadow + swap blocks, then chase wall + runaway shard; paper spikes last or never
+  NEXT: build whichever the owner picks (engine kind, drawing, camouflage, retro-check support, builder tool, catalog row), then World 7
+2026-12-06 owner picked: shadow, swap blocks, chase wall (spike wall), runaway shard (not paper spikes) - traps/four-new-kinds - draft PR #43, label needs-owner, NOT merged
+  engine + draw + builder tab CHASERS & BLOCKS + LDtk entities (Shadow, SwapBlock, SpikeWall, Shard Hops) + catalog rows
+  retro-check: 67 stages + 4 trap test stages pass (scripts/retro-trap-tests.mjs); in the real game every route wins, 8/8 careless runs die, 0 page errors
+  swap edge case: a block turning solid while you are inside stays open until you are out (no trap, no crush)
+  home 100 / 100 / 100 / 100 (3 runs), launch test 33/33 ok; levels.js unchanged
+  NEXT: owner merges #43 (new builder text needs OK), then World 7 built around the four new traps
+
+2026-12-06 loop tick - HOLD, no round (main at 813633c)
+  why: draft PR #43 (four new trap kinds + new builder text) is labelled needs-owner and unanswered; loop.md says stop until the owner answers
+  waiting on the owner: merge #43 (or reply with changes); #42 (proposal doc only) can be merged or closed
+  NEXT: once #43 is answered, World 7 (Door 13 = stages 7-1..7-5) built around shadow, swap blocks, spike wall, runaway shard
+
+2026-12-06 owner said "merge 43" - merged PR #43 (merge eb7936f), four new trap kinds live
+  live check: new engine.js/builder.js served after ~230s; pawive.com loads with 0 page errors; builder shows the CHASERS & BLOCKS tab
+  needs-owner label left on #43 (loop never removes it); #42 (proposal doc) still open as draft, owner's call
+  hold lifted: NEXT round = World 7 first half (Door 13, stages 7-1..7-5) built around shadow, swap blocks, spike wall, runaway shard
+
+2026-12-07 track B - stage/7-door13-echo - KEPT, PR #44 merged (merge 9bc2918), World 7 ECHO Door 13 (7-1..7-5), hidden
+  before: retro-check 67 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs)
+  after:  retro-check 72 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs, unchanged)
+  new world: ECHO (teal cave; hazard coral, door yellow, shards lilac); LDtk enum Echo, ground value 7, tileset row y 224, levels W7_* at worldX 9800; plan in docs/retro/WORLD_7_PROPOSAL.md
+  7-1 FOLLOW ME: (3.61s, 3 careless runs die, jump windows 2.9/2.4); shadow - keep moving
+  7-2 TAKE YOUR TIME: (5.74s, 2 careless runs die, windows 2.8/2.9/1.85/1.8); spike wall + a visible flame jet low enough to jump while it burns
+  7-3 GET OVER IT: (6.18s, 3 careless runs die, windows 2.9/1.75/2.3); runaway door flies home + shadow: jump over yourself
+  7-4 STEP ON IT: (6.67s, 2 careless runs die, windows 2.8/1.65); spike wall + invisible step, 0.8 s to spare
+  7-5 ECHO CHAMBER: (7.29s, 3 careless runs die, windows 2.75/2.15/1.75/2.1); wall then shadow (lag 0.7) on a doubling-back climb
+  browser: every route wins, 13/13 careless runs die, camouflage 0 px different, 0 page errors; each LDtk stage equals its prototype; stages 1..67 identical to main
+  live check (pawive.com, deploy ~60 s): data has 7-1..7-5; players still see 67 stages, secret at 44, 198 shards, 0 Echo dailies in 730 days, 0 page errors
+  noticed (not fixed, design file only): World 6 levels in the LDtk file use ground value 5 (Dawn tiles in the editor) though the README says 6 = Mirage; the game ignores the value. Candidate for a small track A round.
+  NEXT ROUND: track A if anything is weak, otherwise Door 14 THE SHIFT + Hell Gate (7-6..7-11): swap blocks, runaway shards
+
+2026-12-07 track B - stage/7-door14-shift - KEPT, PR #45 merged (merge 3a5e817), World 7 ECHO Door 14 THE SHIFT + Hell Gate (7-6..7-11), hidden
+  before: retro-check 72 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs)
+  after:  retro-check 78 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs, unchanged)
+  7-6 LEAP OF FAITH: (3.61s, 2 careless runs die, windows 1.7/2.5/2.05/2.35); swap intro - the solid stone vanishes when you jump for it, land on the dashed one
+  7-7 HARD TO GET: (3.61s, 3 careless runs die, windows 2.9/2.9); runaway shard intro - it hops over floor that drops; catch it in the air
+  7-8 THINK TWICE: (3.61s, 2 careless runs die, windows 2.9/2.1/1.8); one solid stone, no dashed one - hop once first
+  7-9 PLAY CATCH: (3.5s, 2 careless runs die, windows 1.7/1.9/1.85/2.9); runaway shard hops onto the vanishing stone + rising swap stairs
+  7-10 HEADS UP: (3.61s, 2 careless runs die, windows 2.9/2.6/2.9); dashed block as a roof - jump under it and you bonk into the pit; jump before it and it is a step
+  7-11 ECHO GATE (Hell Gate, 72 cols, checkpoint 38): (7.03s, 5 careless runs die, windows 2.9/2.1/1.8/2.9/2.9/2.6/2.9); wall + hop-first stone, runaway shard over drop floor, shadow + roof; ~0.9 s spare for wall and shadow; route crosses the checkpoint on an even jump count, respawn there wins in the real game
+  browser: every route wins, 16/16 careless runs die, camouflage 0 px different (drop floors), 0 page errors; each LDtk stage equals its prototype; stages 1..67 identical to main
+  tooling note: the browser check now clears meta.checkpoint between runs (a careless run that passed the checkpoint made later runs respawn there)
+  live check (pawive.com, deploy ~9 min): data has 7-1..7-11; players still see 67 stages, secret at 44, 198 shards, 0 Echo dailies in 730 days, 0 page errors
+  NEXT ROUND: launch World 7 (launch/world-7-echo): out of HIDDEN_WORLDS, map tab, shard total 198 -> 231, site counts + one world card; old saves / story order / secret / dailies / builder checks, then live check
+
+2026-12-07 launch round (owner said "launch world 7") - launch/world-7-echo - KEPT, PR #46 merged (merge b39b773), World 7 ECHO live
+  before: retro-check 78 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs)
+  after:  retro-check 78 stages + 4 trap tests pass; home 100 / 100 / 100 / 100 (3 runs), faq 100 x4
+  changes: HIDDEN_WORLDS empty; ECHO map tab (THE HOLLOW GRAVES); builder look; SHARDS_TO_UNLOCK_VOID 198 -> 231; 6-11 added to LAST_BEFORE_NEW_WORLD; counts 67 -> 78 / 66 -> 77 / 198 -> 231 in index (meta, OG, JSON-LD, page), faq, title, README, docs, LDtk description; Echo world card (7-3 jump over your shadow); title + map screenshots retaken; sitemap 2026-12-07
+  layout: home cards one row of seven; map tabs a bit tighter (counts on the open tab only up to 1300 px, extra-tight under 700 px) so 8 tabs fit at 960x540, 1280x720, 1440x900, 1920x1080, 1024x768, 844x390, 667x375 (main fit everywhere too; 390x844 scrolls as before)
+  new copy for the owner to look at (named at the top of the PR): yard subtitle THE HOLLOW GRAVES; card caption "Your shadow follows. The floor keeps count."
+  browser (local): 34/34 launch checks - old saves (World 6 with voidAt 198, World 5, pre-World 5, secret cleared, 6-11 skipped), secret closed at 197/198/230 and open at 231, 6-11 -> 7-1 -> 7-2 in the real game, 7-11 and the secret stage end the story, locked 7-1 hint, shards-bite winnable on 11/11 Echo stages, 730 dailies all winnable and never the secret stage (105 Echo days), builder Echo share code; 0 page errors
+  live (pawive.com, deploy ~2 min): same 34/34 checks pass (DOM-ready waits; the live page's load event can exceed 30 s with ads), 0 page errors; home shows Seven worlds / 78 stages / 231 / Echo card; faq says 78
+  NEXT ROUND: track A if anything is weak; World 8 would need a proposal-level idea (new trap kinds need the owner)
+
+2026-12-07 owner request ("there should be an option to delete the trap"; picked "click opens the trap") - improve/builder-delete-trap - KEPT, PR #47 merged (merge de54d91)
+  found: deleting already existed (DELETE TRAP in the selected trap's panel, Delete key, ERASE tool, right-click) but a click on an existing trap with a trap tool stacked a new trap instead of opening it; the crusher's DELETE needed a scroll in the panel on 390x844; new shards were not selected
+  change: a plain click on an existing trap/shard with any trap tool opens it (row/column traps lava, wall, shadow, gravity clock excluded); shards and runaway shards selected on placing, DELETE SHARD button; delete button sticky at the panel bottom
+  before/after: retro-check 78 + 4 pass; home 100 / 100 / 100 / 100 (3 runs) both
+  browser: 12/12 real-click checks local and on pawive.com, delete button in view for 33/33 kinds at 4 sizes, 0 page errors
+
+2026-12-07  PR #48 (user request) — /trailer watch page for the gameplay video (VideoObject, video sitemap entry, homepage + footer links) to fix GSC "No video indexed". retro-check pass; Lighthouse 100x4 on / and /trailer; live checked, 0 errors. Merged.
+
+2026-12-08  Track B  stage/8-door15-slick  PR #49 (merged)
+  Before (main b19af03): retro-check all pass (78 stages); Lighthouse / 100/100/100/100 (3 runs). Nothing weak, so B. (replay-solutions and check-levels still fail on the pre-retro 1-1 data: old-engine scripts, known noise.)
+  Started World 8 STORM (hidden in HIDDEN_WORLDS): palette, LDtk enum Storm, ground value 8, tileset row y 240, WORLD_8_PROPOSAL.md. Door 15 THE SLICK = invisible ice (Rule Ice, only used in 4-4/4-11 before). Chose ice over "things from above" because ceilings/diving rockets were already World 2's door.
+  8-1 WET FLOOR (windows 2.9/2.9), 8-2 SLIP UP (1.55), 8-3 U-TURN (2.9/2.9), 8-4 WAIT HERE (2.9), 8-5 HOP TO IT (1.9). Every careless run dies; camouflage 0 px; stages 1-78 byte-identical.
+  After: retro-check all pass (83); Lighthouse / 100/100/100/100 (3 runs). Live check on pawive.com: players see 78 stages, 231 shards, no Storm tab or daily, 0 page errors.
+  Noted for a later A round: duplicate stage titles (PICK ONE x2, LEAP OF FAITH 5-8/7-6, HEADS UP 2-6/7-10).
+  Next B round: 8-6..8-11 (Door 16 THE BOLT + Hell Gate), then launch.
+
+2026-12-08 (owner request, track A) — PR #50 "Rename three stages with repeated titles", merged f748005, live.
+  3-8 PICK ONE -> COIN TOSS, 7-6 LEAP OF FAITH -> SWITCHEROO, 7-10 HEADS UP -> LOW BRIDGE (earlier stage keeps the title).
+  Titles only; retro-check all pass; LH 100x4 (3/3); live map shows the new titles, 0 duplicates, 0 page errors.
+  The duplicate-titles follow-up is done.
+
+2026-12-08 — track B — branch stage/8-door16-bolt — PR #51 merged (fec8927), live.
+  Before: retro-check all pass (83 stages); LH / 100x4 (3 runs). After: retro-check all pass (89 stages); LH / and /trailer 100x4 (3 runs each).
+  World 8 Storm, Door 16 THE BOLT + Hell Gate: 8-6 STRIKE TWICE, 8-7 HAILSTONES, 8-8 ROLLING THUNDER, 8-9 PACE YOURSELF, 8-10 STOP AND GO, 8-11 STORM GATE.
+  Idea: lightning aims where you'll be; change your pace. Existing kinds only (aimed Rocket, Saw Drop, Mover ceiling When=Stop, Collapse on ceiling rows, Rule Ice).
+  Jump windows 2.45 (8-7), 1.95 (8-11); others jump-free with reaction windows 0.38-0.85 s. Camouflage 0 px all six. Stages 1-83 byte-identical. No duplicate titles.
+  Live: players see 78 stages / 231 shards, no Storm tab, no Storm dailies, 0 page errors; data has 89 stages ending 8-11 STORM GATE.
+  Next round: launch World 8 (launch/world-8-storm): out of HIDDEN_WORLDS, map tab, shards 231 -> 264, counts/copy per loop.md, world card.
+
+2026-12-09 — launch round (track B) — branch launch/world-8-storm — PR #52 merged (af87d00), live.
+  Before (main fec8927): retro-check all pass; LH / 100x4 (3 runs). After: retro-check all pass (89 stages); LH /, /faq, /trailer 100 in every category (3 runs each).
+  World 8 Storm out of HIDDEN_WORLDS; STORM map tab (THE SOAKED GRAVES) after ECHO; builder list; dailies. SHARDS_TO_UNLOCK_VOID 231 -> 264; LAST_BEFORE_NEW_WORLD adds 77 (7-11).
+  Copy: counts only (index meta/OG/Twitter/JSON-LD/title/chips/heading, faq, trailer "Eight worlds", READMEs, STAGE_LIST) + Storm world card (8-6 frame, "The ground is wet. The lightning is early."); home world grid now 2 rows of 4.
+  Browser check local and again on pawive.com after deploy, identical: 89 stages; tabs DUSK..ECHO STORM ?; story order 7-11 > 8-1, ends at 8-11, skips the secret; 7-11 save continues at 8-1 and plays 8-1 from the map; secret kept for voidOpen@231, 231 unflagged, pre-W5 (132) and pre-W6 (165) saves; 230 stays locked; dailies 52 Storm / 0 secret in 400 days; builder STORM selectable; grid no overflow at 1440/1100/800/390; 0 page errors.
+  Branch Workers Builds check failed as on #46/#48/#49 (branch preview only); production build on af87d00 succeeded.
+  Next round: track A if anything is weak; otherwise World 9 Door 17 (9-1..9-5) with WORLD_9_PROPOSAL.md, existing trap kinds only (new kinds still wait on the owner's pick in PR #42).
+2026-12-09  PR #53 (owner brief, not a loop round) — long multi-screen stages: two-axis camera (js/retro/camera.js), STAGE_DESIGN.md, layout checks in retro-check for non-exempt stages (scripts/stage-layout-checks.mjs + layout-exempt.json, 93 old ids), DEV- stages in js/retro/devLevels.js opened with ?stage=<id> on localhost/?debug, sample DEV-1 THE LONG WAY DOWN (120x44, 17 traps/7 kinds, 9 careless runs). Also fixes live bug: #play= shared links kept the title screen open so keys never reached the player (commit 13b93ec). retro-check all pass (94); Lighthouse / 100x4 (3 runs). Left for owner review, not merged. Loop: A-only until it merges. Next: World 8 rebuild in the new style, own PR.
+
+2026-12-09 — loop tick, track A (A-only until PR #53 merges) — no branch, nothing changed.
+  Audited main af87d00 in a separate worktree (local test server on feature/long-stages left running).
+  retro-check: all stages pass. Lighthouse (3 runs each, perf/a11y/bp/seo/agentic): / 100x5, /faq 100x5, /trailer 100x5.
+  /faq.html (with the extension) gave perf 99 (FCP 1.6 s vs 1.5 s, simulated throttling); same page as /faq, not a regression.
+  Nothing weak, so no fix this round. B stays paused until #53 is merged.
+
+2026-12-09 — owner request (not a loop round) — branch stage/world-8-rebuild — PR #54 (open, for the owner; built on #53, merge #53 first).
+  Rebuilt World 8 Storm (8-1..8-11) as long multi-screen stages per STAGE_DESIGN.md; ids/titles/doors/LDtk order unchanged (only 8-3's hint gained "somewhere.").
+  Sizes 64x47 to 142x40; 11-19 traps of 4-8 kinds; checkpoints 43-71%; winning runs 15-27 s; 9-18 careless runs each; jump windows min 1.05 (8-11), others >= 1.2; let-go/stop leeway >= 1.4.
+  8-1..8-11 removed from layout-exempt.json; retro-check all pass (89); stages 1-1..7-11 and ? byte-identical to main.
+  Browser (localhost): all 11 recorded runs win 3/3, camouflage 0 px, Show me two-axis OK, map/story order/dailies (52/400 Storm) OK, 0 page errors.
+  Lighthouse /, /faq, /trailer 100x5 (3 runs each), same as main. Storm world card re-shot from new 8-6 (same moment as its alt text).
+  Loop stays A-only until #53 merges.
+
+2026-12-09 — owner asked to merge: PR #53 merged (1de7ea1), then PR #54 merged (4f0aa76); production build succeeded, live.
+  Live check on pawive.com: 89 stages, 264 shards, 7-11 -> 8-1 WET FLOOR, ends at 8-11 STORM GATE, secret kept at 44, 52/400 dailies Storm,
+  World 8 sizes 64x47..142x40, all 11 recorded runs win 3/3 in the live game, ?stage=DEV-1 does not open on live, 0 page errors.
+  The loop is back to A or B rounds; new stages follow STAGE_DESIGN.md.
+
+2026-12-09 — track B (owner asked "start world 9 in the new style") — branch stage/9-door17-piston — PR #55 (open; my merge was blocked by the permission classifier, left for the owner).
+  Before (main 4f0aa76): retro-check all pass (89); LH /, /faq, /trailer 100x5 (3 runs each).
+  Started World 9 FOUNDRY (hidden in HIDDEN_WORLDS): palette, LDtk enum Foundry, ground value 9, tileset row y 256, WORLD_9_PROPOSAL.md.
+  Door 17 THE PISTON (moving ground that slides/rises/pushes/carries; honest machines on a beat + hidden ones), long stages per STAGE_DESIGN.md:
+  9-1 SHIFT WORK 110x34, 9-2 GOING UP 128x30, 9-3 PISTON RUN 120x28, 9-4 CLOCKING OFF 100x40, 9-5 ASSEMBLY LINE 128x34.
+  Min jump window 1.15 (9-2, 9-5); let-go leeway >= 1.75; 8-12 careless runs each; camouflage 0 px; recorded runs win 3/3 in the browser; 0 page errors.
+  After: retro-check all pass (94 in data, players see 89); LH same 100x5. Players: 89 stages, 264 shards, no Foundry tab, 0 Foundry dailies.
+  LDtk writer fix: cycling/back movers without backSpeed now get BackSpeed = Speed (LDtk's default 6 changed their return speed).
+  Engine notes for a later A round: rising floor pushes the player up through a ceiling (no crush); crumble under a standing player reports crush; thenFall > 1/120 s never fires.
+  Next B round: 9-6..9-11 (Door 18 THE POUR + Hell Gate), then launch.
+
+2026-12-10 — loop tick, track A (B paused until PR #55 merges) — no branch, nothing changed.
+  Audited main 4f0aa76 in a temporary worktree. retro-check: all stages pass (89). Lighthouse (3 runs each, perf/a11y/bp/seo/agentic): /, /faq, /trailer 100x5.
+  Nothing weak, so no fix. Door 18 (9-6..9-11) waits for #55 (Foundry palette/LDtk setup + 9-1..9-5) so it is not stacked on an unreviewed PR (same as #53 earlier).
+  The #55 merge was denied by the permission classifier last round; not retried.
+
+2026-12-10 — owner said "go ahead": PR #55 merged (cd3b4f6); Workers build succeeded, live.
+  Live check on pawive.com: players see 89 stages, 0 Foundry in the list, 264 shards, last STORM GATE, 0/400 Foundry dailies,
+  map tabs DUSK..STORM ?, data holds 94 stages, 0 page errors. World 9 stays hidden.
+  Started the next B round: branch stage/9-door18-pour (9-6..9-11, Door 18 THE POUR + Hell Gate).
+
+2026-12-10 — owner report (spikes drawn inside the ground, screenshot of 8-8) — track A — branch fix/buried-spikes — PR #56 (open; my merge was denied by the permission classifier, left for the owner).
+  Scan of all 95 stages: 8-8 pit spikes (14) buried one row too low; 8-3 spikes under the crumbling door floor drawn on top of it before it falls; 9-1 late2 pop-up rising inside the floor.
+  Fix: 8-8 spikes and 9-1 late2 moved up one row in LDtk; draw.js hides static spikes covered by not-yet-moved ground; retro-check now fails buried/outside/unsupported spikes and buried pop-ups (catches the old 8-8 data).
+  Before/after: retro-check all pass (8-8 same windows, 9 careless runs die); LH /, /faq, /trailer 100x5 both. Browser: 8-8 pits show spikes on the floor, 8-3 floor shows none until it falls, 0 errors.
+
+2026-12-10 — track B (owner: "go ahead", then "merge it when it's done") — branch stage/9-door18-pour — PR #58 merged (b4a2d61), live.
+  Before (main cd3b4f6): retro-check all pass (94 in data, 89 for players); LH /, /faq, /trailer 100x5.
+  World 9 Door 18 THE POUR + Hell Gate, long stages per STAGE_DESIGN.md (lava in stages / After chains / When=Stop, collapse, dropping movers):
+  9-6 FIRST POUR 132x44, 9-7 CATWALK 136x32, 9-8 SLAG HEAP 140x44, 9-9 SLOW BURN 64x52 (tall), 9-10 CRUCIBLE 128x44, 9-11 FOUNDRY GATE 100x46 (Hell Gate, 36.3 s).
+  Min jump window 1.30 (9-9); let-go leeway >= 1.70; 11-19 careless runs each, lava kills in every stage; camouflage 0 px; recorded runs win 3/3 in the browser; 0 page errors.
+  After: retro-check all pass (100 in data, players see 89); LH same 100x5. Live: 89 stages, 264 shards, tabs DUSK..STORM ?, 0 Foundry dailies, 0 errors.
+  9-11's spikes under its sinking floor are hidden only with #56's drawing fix: #56 updated onto main (re-applied, retro-check all pass) and must land before World 9 launches.
+  Engine notes (builders): idle lava already kills below its start row; collapse can't use When=Land; press blocks a walker sideways instead of crushing.
+  Next: owner asked to rebuild Worlds 5-7 as long stages (one world per PR), then World 9 launch.
+
+2026-12-10 — owner merged PR #56 (spike fix, e65dd53) and #57/#61 (their own ground and rocket looks).
+
+2026-12-10 — owner request ("make world 5 to 7 with the same idea", then "merge world 5 when it's done") — branch stage/world-5-rebuild — PR #63 merged (2132b39), Workers build succeeded.
+  Before (main 2614a71): retro-check all pass (100 in data, 89 for players); LH /, /faq, /trailer 100x5.
+  Rebuilt World 5 DAWN (5-1..5-11) as long multi-screen stages per STAGE_DESIGN.md; ids, titles, hints, doors and LDtk order unchanged (5-8's hint restored to the original).
+  Sizes 60x56 (5-10, tall) to 140x32; 13-51 traps of 4-8 kinds; winning runs 19.1-37.8 s; 7-20 careless runs each; jump windows min 1.05 (5-9); let-go leeway >= 1.45.
+  5-1..5-11 removed from layout-exempt.json; retro-check all pass (100); the other 89 stages byte-identical to main; no buried spikes.
+  Browser (localhost): all 11 recorded runs win 3/3, camouflage 0 px, Dawn at positions 45-55 (after the secret at 44, before 6-1), dailies and Show me OK, World 9 still hidden, 0 page errors.
+  After: LH same 100x5. Dawn world card re-shot from the new 5-5 (same moment as its alt text); "5-11 DAWN GATE (2.5 screens wide)".
+  Next: World 6 MIRAGE rebuild, then World 7 ECHO, then World 9 launch.
+  Live (pawive.com, after deploy): 89 stages, 264 shards, new sizes served, ?stage=DEV-1 opens nothing; all 11 Dawn stages won 3/3 by their recorded runs, 0 page errors. (A first pass cut 5-4..5-6 off at a 60 s real-time cap while the machine was busy; rerun with a 240 s cap: all win.)
+
+2026-12-10 — owner request ("start world 6 and merge it when it's done") — World 6 MIRAGE rebuild started: brief written, 11 stage builders running.
+  (Builders hit the usage limit once; finished by new builders on Sonnet from their saved files.)
+  PR #65 merged (e0e4258). retro-check all pass; 11 stages out of layout-exempt.json; other 89 stages byte-identical; browser: 11/11 recorded runs win 3/3, camouflage 0 px, 0 errors; World 9 still hidden. LH /, /faq, /trailer 100x5.
+  Workers Builds on PR branches fails instantly (also did on #60-#63); the main build succeeded. gh pr create/merge returned transient GraphQL errors.
+  Live (pawive.com): 89 stages, 264 shards, new sizes served, all 11 Mirage stages won 3/3 by their recorded runs, 0 page errors.
+  Next: World 7 ECHO rebuild, then World 9 launch.
+
+2026-12-10 — owner request ("start world 7 and merge it when it's done") — World 7 ECHO rebuild started: brief written, 11 stage builders running.
+  PR #66 merged (a5c2159), main build succeeded. retro-check all pass; 11 stages out of layout-exempt.json; other 89 stages byte-identical; browser: 11/11 recorded runs win 3/3, camouflage 0 px, 0 errors; World 9 still hidden. LH /, /faq, /trailer 100x5. One floating spike in 7-9 fixed before commit.
+  Live (pawive.com): 89 stages, 264 shards, new sizes served, all 11 Echo stages won 3/3 by their recorded runs, 0 page errors.
+  Worlds 5-7 rebuild complete. Next: World 9 launch.
+
+2026-12-10 — loop round, track B (launch) — branch launch/world-9-foundry — PR #67 merged (7929a55), main build succeeded.
+  Before (main a5c2159): retro-check all pass; 89 stages, 264 shards; LH /, /faq, /trailer 100x5. Nothing weak for track A.
+  Why: World 9's 11 stages were all merged, so the launch was next. After: 100 stages, 297 shards; retro-check all pass; LH 100x5.
+  Browser, localhost and pawive.com: old saves (8-11 done opens 9-1; secret kept; 263 shards stays closed), story order, dailies, map tabs, builder, 9 world cards at desktop and phone width, 0 errors. All 11 Foundry stages won 3/3 on the live site.
+
+2026-12-10 — owner bug report ("stage level 8-3 is not able to complete") — track A — branch improve/checkpoint-runaway-door — PR #68 open, NOT merged (merge blocked by the permission classifier; owner to merge).
+  Why: after a respawn at 8-3's checkpoint the runaway door was back on the top floor, out of reach. Fix: a respawn keeps a door that already ran away where it ran to.
+  retro-check all pass (new respawn test); every checkpoint stage tested by die-respawn-finish, only 8-3 failed; browser OK; LH 100x5 unchanged.
+2026-12-10 | A | improve/checkpoint-runaway-door | PR #68 merged with owner approval (f394879). Verified on pawive.com: died after the 8-3 checkpoint, respawned, finished; 0 errors.
+
+2026-12-11 — loop round, track B — branch stage/10-door19-clockwork — PR #70 merged (bed43a8), main build succeeded.
+  Before (main 452f043, after the owner's #64): retro-check all pass; 100 stages; LH /, /faq, /trailer 100x5; Stage Builder layout fine at 1440, 390, 844. Nothing weak for track A.
+  Why: all nine worlds are live, so the next stages start World 10 CLOCKWORK (hidden). Door 19 THE SWING, 10-1..10-5, first story use of the newer traps (new LDtk "Gadget" entity).
+  After: 105 stages in data, 100 for players; retro-check all pass; all five win 3/3 in the browser, camouflage 0 px, 0 errors; LH 100x5 (one trailer perf 99, three reruns 100). Merged with the owner's #69 first; LH 100x5 on the combination.
+  Live (pawive.com): 100 stages, 297 shards, World 10 hidden, 0 errors.
+  Next: World 10 Door 20 + Hell Gate (10-6..10-11).
+
+2026-12-12 | B (add stage) | stage/10-door20-windup | PR #73 merged (b9d7ab0) | World 10 second half: 10-6 BIG RED BUTTON, 10-7 LOCK AND KEY, 10-8 DISAPPEARING ACT, 10-9 HOT AIR, 10-10 FALSE ALARM, 10-11 CLOCKWORK GATE (Hell Gate); world still hidden.
+  before: 100 stages shown, 297 shards, World 10 at 5/11 stages. after: still 100 shown / 297 shards (hidden), World 10 at 11/11. retro-check all pass (it caught floating spikes in 10-8 and 10-11, fixed before merge); Lighthouse /, /faq, /trailer 100/100/100/100 before and after; main build success; pawive.com hidden check: 100 levels, clockwork hidden, 297 shards, 0 errors.
+  why: finish the world so the next round can launch it (+33 shards, 330 total).
+
+2026-12-12 | B (launch) | launch/world-10-clockwork | PR #74 merged (18c2a69), main build success | Launch of World 10 CLOCKWORK.
+  before: 100 stages, 297 shards for the secret, 9 world tabs. after: 111 stages (110 + secret), 330 shards, 10 world tabs + "?"; Clockwork card on the home page; map title shrunk on portrait phones so CLOCKWORK fits.
+  tests: retro-check all pass; Lighthouse /, /faq, /trailer 100/100/100/100 before and after. Browser check (fresh, finished-9-11 save with the secret, 297-shard save without the flag, mid-game save, dailies, builder list, map on desktop and phone): all OK, 0 errors.
+  live (pawive.com): same check OK, 111 levels, 330 total, Ten worlds copy, card image 200.
+  why: World 10 had all 11 stages merged, so the loop launches it. Next: all ten worlds are live; next round starts World 11 (hidden) or a site fix.
+
+2026-12-16 | B (add stage) | stage/11-door21-marsh | PR #84 merged (a50fe06), main build success | World 11 MARSH (hidden) first half: palette, ground tiles, proposal; Door 21 THE DRAG: 11-1 SLOW GOING, 11-2 WRONG WAY, 11-3 DEAD WEIGHT, 11-4 RUNNING LATE, 11-5 LIGHTS OUT.
+  before: 111 stages shown, 330 shards, no World 11. after: still 111 shown / 330 shards (marsh hidden), World 11 at 5/11.
+  tests: retro-check all pass (it caught 3 spikes buried under 11-4's falling floor; moved onto the pit floor before merge); all five win 3/3 in the browser, camouflage 0 px (player sprite masked, it animates now), 0 errors; Lighthouse /, /faq, /trailer 100/100/100/100 before and after.
+  live (pawive.com): 111 levels, marsh hidden, 330 shards, 0 errors.
+  why: all ten worlds are live, so the loop starts World 11. Next: World 11 Door 22 + Hell Gate (11-6..11-11).
+
+2026-12-16 (user request, not a loop round) Site polish PR #86 merged (4cc1aaf): one CSS version on all pages, phone nav on one row (31px taps), hover prefetch + cross-fade, home clip loads only in view (home 989->617 KB). LH 100x4 on 5 pages, retro-check pass, Workers Build success, live check OK.
+2026-12-16 (user request) Games PR #85 merged (a0b5d06): /games/ hub + 10 games live. Workers Build success; live routes OK (audit/tools/demo 404 as intended); sitemap 18 urls; test-games against https://pawive.com: 190 ok, all checks pass.
+
+2026-12-16 | B (add stage) | stage/11-door22-marsh | PR #87 merged (b645dd9), main build success | World 11 MARSH (hidden) second half: Door 22 THE HUNT: 11-6 ON YOUR TAIL, 11-7 RAIN CHECK, 11-8 INCOMING, 11-9 STAGE FRIGHT, 11-10 SEEING DOUBLE; Hell Gate 11-11 MARSH GATE. Also 11-2 renamed WRONG WAY -> AGAINST THE FLOW (3-2 has that title).
+  before: 111 stages shown, 330 shards, World 11 at 5/11. after: still 111 shown / 330 shards (marsh hidden), World 11 at 11/11.
+  tests: retro-check all pass (it caught 2 unsupported spikes in 11-7's bridge pit; fixed). New stopcheck: no hunter kills from off screen when you stop anywhere on the route (11-8, 11-9 reworked: awake mortars never stop and bomb through rock). Standing still 8 s at the start is safe on all 11 (11-8 fixed). Browser: all win 3/3, camouflage 0 px, 0 errors. Lighthouse /, /faq, /trailer 100/100/100/100 before and after (one FAQ run 99 under CPU load, 100 on re-measure).
+  live (pawive.com): 11 marsh stages deployed, 111 levels shown, marsh hidden, 330 shards, 0 errors.
+  why: World 11 had half its stages; the loop finishes the half-world in order. Next: launch World 11 (launch/world-11-marsh).
+
+2026-12-16  (user request) PR #88 merged (8760eab): home page advertises the games. MORE GAMES button on the title screen, a "More free games" strip of all 10 under the game, Games in the jump links. test-games pass, Lighthouse /, /faq, /trailer 100x4, live check OK (button visible after the intro, click -> /games/). Known, from #86: navigating into / or /games/ logs "Transition was aborted ... ViewTransition opt-in disabled" (harmless, the page just loads without the fade).
+
+2026-12-17 | B (launch) | launch/world-11-marsh | PR #89 merged (650441a), main build success | Launch of World 11 MARSH.
+  before: 111 stages, 330 shards for the secret, 10 world tabs. after: 122 stages (121 + secret), 363 shards, 11 world tabs + "?"; Marsh card on the home page (11-7 screenshot, "The ground pulls. Something follows."); builder lists MARSH.
+  tests: retro-check all pass; Lighthouse /, /faq, /trailer 100/100/100/100 before and after. Browser check (fresh, finished-10-11 save with the secret, 330-shard save without the flag, mid-game save from before W5, dailies, builder list + test run, map on desktop and phone, home card): all OK, 0 errors.
+  live (pawive.com): same check OK after the edge refresh (first minute after deploy some sessions still got the old levels.js/builder.js next to the new progress.js; all files revalidate, max-age=0, and a rerun 1 min later was clean). 122 levels, 363 total, Eleven worlds copy, card image 200.
+  why: World 11 had all 11 stages merged, so the loop launches it. Next: all eleven worlds are live; next round starts World 12 (hidden) or a site fix.
+
+2026-12-17  (user request) PR #90 open: games phone layout (game never taller than the screen, scroll into view on game_start, tagline hidden on phones), laptop cap (100svh-260px so the buttons fit), card grids lined up with headings. Before: 390x664 9/10 games cut 25-84px, laptops buttons 51px below. After: all fit at 6 sizes. test-games pass; Lighthouse /games/ 99 (same as main), block-drop + solitaire 100x4 same.
+2026-12-17  PR #90 merged (b3399f5), main build success. Live check on pawive.com: 0 games cut at 6 screen sizes, laptop buttons on screen, grids at x=244 with headings.
+
+2026-12-17  (user request) PR #91 open: turn-your-phone tip on portrait phones during a stage (PLAY SIDEWAYS where supported, close persists); intro ~4 s (was 6.9), click/tap skips it. Title menu on a fresh desktop visit 4.6 s (was 7.4); phone tap-skip 1.6 s. Lighthouse /, /faq, /trailer 100x4 same; test-games pass. Not verified: PLAY SIDEWAYS on a real Android phone.
+2026-12-17  PR #91 merged (649cf56), main build success. Live check on pawive.com: fresh desktop title 5.1 s (was 7.4 live), phone tap-skip 1.7 s, tip shows only in a stage on portrait phones, close persists, 0 errors.
+
+2026-12-17 | B (add stage) | stage/12-door23-cavern | started | baseline on main 649cf56: retro-check all stages pass (122); Lighthouse /, /faq, /trailer 100/100/100/100; /games/ 99/100/100/100 (as before), block-drop + solitaire 100x4. Nothing weak, so B: all eleven worlds are live, start World 12 CAVERN (hidden), Door 23 THE DROP (12-1..12-5).
+2026-12-17 | B (add stage) | stage/12-door23-cavern | PR #92 merged (1165227), main build success | World 12 CAVERN (hidden) first half: palette, ground tiles, proposal; Door 23 THE DROP (tall stages, the way goes down; no new trap kinds): 12-1 BLIND DROP, 12-2 FREE FALL, 12-3 SOFT LANDING, 12-4 TRAPDOOR, 12-5 ROCK BOTTOM.
+  before: 122 stages shown, 363 shards, no World 12. after: still 122 shown / 363 shards (cavern hidden), World 12 at 5/11.
+  tests: retro-check all pass (127); LDtk round trip identical to the designs (fixed on the way: a drop-only spike ball must be written Dir=Down, LDtk's default Left made it roll and broke 12-4); browser: all five win 3/3, camouflage 0 px, 0 errors; Lighthouse /, /faq, /trailer 100/100/100/100 before and after.
+  live (pawive.com): 5 cavern stages deployed, 122 levels shown, cavern hidden, 363 shards, 0 errors.
+  why: all eleven worlds are live, so the loop starts World 12. Next: World 12 Door 24 THE RETURN + Hell Gate (12-6..12-11).
+2026-12-17 16:08 | B (manual, owner asked) | stage/12-door24-return | started: baseline = main 1165227 (PR #92 after): retro-check all 127 pass, Lighthouse / /faq /trailer 100x4 | building World 12 Door 24 THE RETURN + Hell Gate (12-6..12-11)
+2026-12-17 17:27 | B (manual, owner asked) | stage/12-door24-return | PR #93 merged (5c13a0d), live verified | World 12 CAVERN Door 24 THE RETURN + Hell Gate: 12-6 THE WAY BACK, 12-7 ROUND TRIP, 12-8 DOUBLE BACK, 12-9 DEJA VU, 12-10 HOMEWARD, 12-11 CAVERN GATE. retro-check before 127 pass / after 133 pass; Lighthouse / /faq /trailer 100x4 before and after (one trailer run 91, three reruns 100); home 649->658 KB; browser camouflage 0 px, recorded runs 3/3, 0 errors; live: 122 levels, cavern hidden, 363 shards, 0 errors. Fixed in review: 12-6 tap-hop (<0.09 s) reworked to a run-off; 12-11 start hidden behind HUD, shifted 3 rows down. Why: finish World 12 so it can launch. Next: launch World 12 (+33 -> 396 shards).
+2026-12-18 00:37 | B launch (loop tick) | launch/world-12-cavern | started: baseline = main 5c13a0d (PR #93 after): retro-check all 133 pass, Lighthouse / /faq /trailer 100x4, players see 122 stages / 363 shards | launching World 12 CAVERN
+2026-12-18 01:11 | B launch (loop tick) | launch/world-12-cavern | PR #94 merged (7a8466a), live verified | World 12 CAVERN launched: players now see 133 stages / 396 shards (was 122 / 363). retro-check all pass before and after; Lighthouse / /faq /trailer 100x4 before and after, home 658->659 KB. Browser localhost and pawive.com: story order (cavern@122 before void stays @44), old saves (finished 11-11 -> 12-1 open + secret kept; 363-shard save keeps secret; 300-shard save needs 396; pre-W5 save unchanged), dailies include cavern, builder lists CAVERN, map tab desktop+phone, home card + image 200, 0 errors. Why: all 11 stages merged (#92, #93). Next: B round = start World 13 (new world, Door 25).
+2026-12-18 12:39 | B (loop tick) | stage/13-door25-fork | started: baseline = main 7a8466a (PR #94 after): retro-check all 133 pass, Lighthouse / /faq /trailer 100x4 | starting World 13 LABYRINTH (hidden), Door 25 THE FORK (13-1..13-5)
+2026-12-18 13:45 | B (loop tick) | stage/13-door25-fork | PR #95 merged (d818b7d), live verified | World 13 LABYRINTH started (hidden): palette purple/amber-gold, tileset row, LDtk enum, WORLD_13_PROPOSAL.md; Door 25 THE FORK: 13-1 TWO ROADS, 13-2 DETOUR, 13-3 EITHER OR, 13-4 DEAD END, 13-5 CROSSROADS (no new trap kinds). retro-check before 133 pass / after 138 pass; Lighthouse / /faq /trailer 100x4 before and after, home 659->666 KB; browser camouflage 0 px, recorded runs 5/5 with 3/3 shards, 0 errors; min jump window 1.20, checkpoints 45-54%, closest shape 73%; live: 133 levels, labyrinth hidden, 396 shards, 0 errors. Why: all twelve worlds are live, so the loop starts World 13. Next: Door 26 THE LIE + Hell Gate (13-6..13-11).
+2026-12-19 00:38 | B (loop tick) | stage/13-door26-lie | started: baseline = main d818b7d (PR #95 after): retro-check all 138 pass, Lighthouse / /faq /trailer 100x4 | building World 13 Door 26 THE LIE + Hell Gate (13-6..13-11)
+2026-12-19 02:00 | B (loop tick) | stage/13-door26-lie | PR #96 merged (52c084b), live verified | World 13 LABYRINTH Door 26 THE LIE + Hell Gate: 13-6 FALSE FLAG, 13-7 NO BOUNCE, 13-8 THIS WAY, 13-9 WELCOME MAT, 13-10 TRUST ISSUES, 13-11 LABYRINTH GATE (no new trap kinds). Pipeline fix: ldtk-to-retro gives a door's warp its own id when the door also runs (only 13-9 changed). retro-check before 138 pass / after 144 pass; Lighthouse / /faq /trailer 100x4 before and after, home 666->677 KB; browser camouflage 0 px, recorded runs 6/6 with 3/3 shards, 0 errors; min jump window 1.15, checkpoints 43-60%, closest shape 69%; live: 133 levels, labyrinth hidden, 396 shards, 0 errors. Why: finish World 13 so it can launch. Next: launch World 13 (+33 -> 429 shards, 144 stages).
+2026-12-19 12:37 | B launch (loop tick) | launch/world-13-labyrinth | started: baseline = main 52c084b (PR #96 after): retro-check all 144 pass, Lighthouse / /faq /trailer 100x4, players see 133 stages / 396 shards | launching World 13 LABYRINTH
+2026-12-19 13:17 | B launch (loop tick) | launch/world-13-labyrinth | PR #97 merged (4ca1aad), live verified | World 13 LABYRINTH launched: players now see 144 stages / 429 shards (was 133 / 396). retro-check all pass before and after; Lighthouse / /faq /trailer 100x4 before and after, home 677 KB unchanged. Phone map title LABYRINTH overflowed, now uses CLOCKWORK's smaller size (fits 390/360/320). Browser localhost and pawive.com: story order (labyrinth@133, void stays @44), old saves (finished 12-11 -> 13-1 open + secret kept; 396-shard save keeps secret; secret opened at 363 kept; 300-shard save needs 429; pre-W5 save unchanged), dailies include labyrinth, builder, map tab desktop+phone, home card, 13-1/13-9/13-11 recorded runs win live 3/3, 0 errors. Why: all 11 stages merged (#95, #96). Next: B round = start World 14 (new world, Door 27).
+2026-12-20 00:37 | B (loop tick) | stage/14-door27-domino | started: baseline = main 4ca1aad (PR #97 after): retro-check all 144 pass, Lighthouse / /faq /trailer 100x4 | starting World 14 CARNIVAL (hidden), Door 27 THE DOMINO (14-1..14-5)
+2026-12-20 01:46 | B (loop tick) | stage/14-door27-domino | PR #98 merged (624d369), live verified | World 14 CARNIVAL started (hidden): palette fairground blue/candy pink, tileset row, LDtk enum, WORLD_14_PROPOSAL.md; Door 27 THE DOMINO: 14-1 FIRST DOMINO, 14-2 KNOCK ON, 14-3 DELAYED REACTION, 14-4 HOUSE OF CARDS, 14-5 CHAIN REACTION (no new trap kinds; traps linked with After). retro-check before 144 pass / after 149 pass; Lighthouse / /faq /trailer 100x4 before and after, home 677->689 KB; browser camouflage 0 px, recorded runs 5/5 with 3/3 shards, 0 errors; min jump window 1.20, checkpoints 42-59%, closest shape 73%; new never-stuck test: no dead ends; live: 144 levels, carnival hidden, 429 shards, 0 errors. Why: all thirteen worlds are live, so the loop starts World 14. Next: Door 28 THE FAVOR + Hell Gate (14-6..14-11).
+2026-12-20 12:29 | owner request | improve/google-tag | PR #99 merged (ad5b921), live verified | Google Tag Manager GTM-PFHFRRVL (GA4 G-TMDEG0NRP4) on all 18 public pages + games/tools/pages.mjs; not in play.html (iframe, would double count). Lighthouse / /faq /trailer 100x4 before and after; new size baseline: home 689->871 KB, faq 64->246, trailer 461->644 (the tag, not a regression). In browser tests intercept /g/collect so GA gets no test hits. Open question for owner: cookie consent for EEA/UK.
+2026-12-20 12:35 | owner request | improve/analytics-consent | PR #100 merged (04ef63a), live verified | Google consent mode: Analytics/ad cookies denied by default in the EEA (incl. EU overseas regions) and UK; unchanged elsewhere. Closes the cookie-consent question from PR #99. Lighthouse / /faq /trailer 100x4 before and after, home 872 KB. Live: 18/18 pages, 10 pages tested both ways, 0 errors. Not tested from a real EEA/UK connection.
+2026-12-20 12:37 | B (loop tick) | stage/14-door28-favor | started: baseline = main 04ef63a | building 14-6..14-11 (Door 28 THE FAVOR + CARNIVAL GATE)
+2026-12-20 13:48 | B (loop tick) | stage/14-door28-favor | PR #101 merged (08ac5a6) + deploy repair PR #102 merged (7660ad4), live verified | World 14 CARNIVAL Door 28 THE FAVOR + Hell Gate (hidden): 14-6 GOING DOWN, 14-7 HARD HAT, 14-8 AFTER YOU, 14-9 SPECIAL DELIVERY, 14-10 MUCH OBLIGED, 14-11 CARNIVAL GATE (no new trap kinds, no engine changes). retro-check before 149 pass / after 155 pass (run per stage id in parallel, ~4-5 min); Lighthouse / /faq /trailer 100x4 before and after, home 872->887 KB; browser camouflage 0 px, recorded runs 6/6 with 3/3 shards, 0 errors; 114 careless runs die; min jump window 1.15, checkpoints 47-54%, closest shape 78% (14-9 vs 5-5); no dead ends. Deploy of #101 failed: impossible-levels.ldtk 27.9 MB is over Cloudflare's 25 MiB per-file limit; #102 adds it to .assetsignore (wrangler dry-run fails without, passes with). Live: 144 levels, carnival hidden, 429 shards, 0 errors. Why: finish World 14 so it can launch. Next: launch World 14 (+33 -> 462 shards, 155 stages).
+2026-12-20 | owner request | improve/christmas | Lighthouse 100x4 -> 100x4, KB home 887->890 faq 246->249 trailer 644->646, retro-check 155 pass, games test pass | Christmas touch (snow behind content, lights, logo hat) on 1 Dec - 6 Jan, asked for by the owner
+2026-12-20 | B (launch) | launch/world-14-carnival | retro-check 155 pass -> 155 pass (exit 0), Lighthouse 100x4 -> 100x4, KB home 890->890 faq 249->249 trailer 646->646 | World 14 CARNIVAL launched: 155 stages, 462 shards, map tab, world card; saves, story order, secret, dailies, builder checked
+2026-12-21 | A | improve/xmas-lights-behind-game | light pixels over the game frame: full window 17012->0, phone landscape 14924->0, home frame 2690->0; Lighthouse 100x4 -> 100x4, KB 890/249/646 -> 890/249/646; retro-check pass, games test pass | Christmas lights drew over the top of the game screen when it fills the window; moved them below the game frames | kept, merged
+2026-12-21 | A (live check) | main 3c0a0f4 | pawive.com: light pixels over game frames 0 in all 5 cases, lights still along the top; levels.js live = main | PR #105 deployed in ~90s
+2026-12-21 | A | improve/map-title-music-button | map titles covered by the music button on portrait screens (320/360/390/430/768 wide): 15 of 15 worlds -> 0 of 15; Lighthouse 100x4 -> 100x4, KB 890/249/646 -> 890/249/646; retro-check pass | the last letter of every world name was hidden; reserved the button's space, small title size for the 7+ letter names that need it | kept
+2026-12-21 | A (live check) | main 4f3da85 | pawive.com map titles: 7 of 7 screen sizes clear for all 15 worlds, 0 errors | PR #106
+2026-12-22 00:42 | B (loop tick) | stage/15-door29-harvest | started: baseline = main 4f3da85 (PR #106 after): retro-check all pass (180 ids, exit 0), Lighthouse / /faq /trailer 100x4 (KB 890/249/646) | nothing weak, so B: start World 15 ORCHARD (hidden), Door 29 THE HARVEST (15-1..15-5)
+2026-12-22 | B (loop tick) | stage/15-door29-harvest | PR #107 merged (5a29216), live verified | World 15 ORCHARD started (hidden): palette leaf green/blossom pink, tileset row, LDtk enum, WORLD_15_PROPOSAL.md; Door 29 THE HARVEST (every shard is wired): 15-1 PICK ME, 15-2 LOW HANGING, 15-3 SECOND HELPING, 15-4 HEAVY BASKET, 15-5 HARVEST TIME (no new trap kinds, no engine changes; one commit per stage). retro-check before 180 ids pass / after 185 pass; Lighthouse / /faq /trailer 100x4 before and after, KB home 890->899 faq 249 trailer 646; browser camouflage 0 px, recorded runs 5/5 with 3/3 shards, 0 errors; 59 careless runs die; min jump window 1.30, checkpoints 36-53%, closest shape 75%; take-a-shard-and-wait-5-s never blocks the route. Live: levels.js = main, 155 levels shown, orchard hidden, 462 shards, 15-1/15-3/15-5 recorded runs win 3/3 on pawive.com (?debug=1&stage=), 0 errors. Note: Workers Builds check fails on PR branches (also on #105/#106); production build from main succeeded. Why: all fourteen worlds are live, so the loop starts World 15. Next: Door 30 THE WINDFALL + Hell Gate (15-6..15-11).
+2026-12-22 12:39 | B (loop tick) | stage/15-door30-windfall | started: baseline = main 5a29216 (PR #107 after) | nothing weak, so B: World 15 ORCHARD second half, Door 30 THE WINDFALL + Hell Gate (15-6..15-11)
+2026-12-22 12:42 | B (baseline) | stage/15-door30-windfall | main 5a29216: retro-check all pass (185 ids, 186 ok exits, 0 bad); Lighthouse / /faq /trailer 100x4, KB 899/249/646 | before numbers for Door 30
+2026-12-22 13:25 | B (loop tick) | stage/15-door30-windfall | PR #108 merged (c192310), live verified | World 15 ORCHARD second half (hidden): Door 30 THE WINDFALL (balls drop from the trees, the ground decides where they roll): 15-6 BAD APPLES, 15-7 DOWNHILL, 15-8 GROUND WORK, 15-9 UNDER COVER, 15-10 WINDFALL; Hell Gate 15-11 ORCHARD GATE (wired shards shake the tree). No new trap kinds, no engine changes, one commit per stage. retro-check before 185 ids pass / after 191 pass; Lighthouse / /faq /trailer 100x4 before and after, KB home 899->909 faq 249 trailer 646; browser camouflage 0 px, recorded runs 6/6 with 3/3 shards, 0 errors; 81 careless runs die; min jump window 1.30, checkpoints 42-50%, closest shape 77%; never-stuck search 0 stuck on all six; wait 5 s at every safe spot wins. Workers Builds PR check failed as on #105-#107; production build from main deployed. Live: levels.js and js/levels.js = main, 155 levels shown, orchard hidden, 462 shards, 15-6/15-8/15-11 recorded runs win 3/3 on pawive.com, 0 errors. Why: World 15 had its first half; this finishes it. Next: launch World 15 (launch/world-15-orchard).
+2026-12-23 00:48 | B launch (baseline) | launch/world-15-orchard | main c192310: retro-check all pass (191 ids, 192 ok exits, 0 bad); Lighthouse / /faq /trailer 100x4, KB 909/249/646 | before numbers for the World 15 launch
+2026-12-23 00:54 | B launch | launch/world-15-orchard | PR #109 merged (2ce1667), live verified | World 15 ORCHARD launched: out of HIDDEN_WORLDS, map tab (THE FALLEN GRAVES), builder option, world card ('Every shard is wired. The trees do the rest.', 15-1 screenshot), shards 462->495, LAST_BEFORE_NEW_WORLD +154, ORCHARD in the small phone title rule; counts in meta/OG/JSON-LD/page text/FAQ/trailer/READMEs. retro-check before 191 pass / after 191 pass; Lighthouse / /faq /trailer 100x4 before and after, KB 909->910 / 249 / 646. Browser check local and on pawive.com identical: 166 levels, story order ends carnival@144 orchard@155 (void@44), total 495; saves: stopped at 14-11 -> continues 15-1 and keeps the secret, 462 shards never entered -> keeps it, 300 -> needs 495, stopped at 13-11 with secret -> keeps it and continues 14-1, mid-game old save unchanged; dailies include orchard; map 16 tabs, titles clear of MENU/music at 7 sizes; 15-1/15-6/15-11 recorded runs win 3/3; builder lists and test-plays ORCHARD; 0 errors. Live files (js/levels.js, progress.js, map.js, retro/levels.js) = main, home and FAQ show 166/495. Workers Builds PR check failed as on #105-#108; production deployed. Why: all 11 Orchard stages merged in #107/#108. Next: start World 16 (hidden), Door 31.
+2026-12-23 13:41 | B (loop tick) | stage/16-door31-tide | started: baseline = main 2ce1667 (PR #109 after): retro-check all pass (191 ids, 192 ok exits, 0 bad), Lighthouse / /faq /trailer 100x4 (KB 910/249/647) | nothing weak, so B: start World 16 HARBOR (hidden), Door 31 THE TIDE (16-1..16-5)
+2026-12-23 14:27 | B (loop tick) | stage/16-door31-tide | PR #110 merged (9b81c50), live verified | World 16 HARBOR started (hidden): palette dock-wood/sea-foam, tileset row, LDtk enum, WORLD_16_PROPOSAL.md; Door 31 THE TIDE (a set piece repeats honestly, then one repeat breaks the habit): 16-1 THE USUAL, 16-2 BY HEART, 16-3 SECOND NATURE, 16-4 TURN OF THE TIDE, 16-5 SEVENTH WAVE (no new trap kinds, no engine changes; one commit per stage). retro-check before 191 ids pass / after 196 pass; Lighthouse / /faq /trailer 100x4 before and after, KB home 910->918 faq 249 trailer 647->646; browser camouflage 0 px, recorded runs 5/5 with 3/3 shards, 0 errors; 43 careless runs die; min jump window 1.65, checkpoints 47-57%, closest shape 77%; never-stuck 0 stuck; wait 5 s at every safe spot wins. Workers Builds PR check failed as on #105-#109; production deployed. Live: levels.js, js/levels.js, worldPalettes.js = main, 166 levels shown, harbor hidden, 495 shards, 16-1/16-3/16-5 recorded runs win 3/3 on pawive.com, 0 errors. Why: all fifteen worlds are live, so the loop starts World 16. Next: Door 32 THE FOG + Hell Gate (16-6..16-11).
+2026-12-24 | B | stage/16-door32-fog | START World 16 Door 32 THE FOG (16-6..16-10) + Hell Gate 16-11 | baseline retro-check 196 pass; Lighthouse 100x4 home/faq/trailer, KB 918/249/646
+2026-12-24 | B | stage/16-door32-fog | KEPT, merged PR #111 (26b8aed), live verified | retro-check 196 -> 202 pass; Lighthouse 100x4 -> 100x4 home/faq/trailer, KB 918/249/646 -> 931/249/646 | World 16 Door 32 THE FOG 16-6..16-10 + Hell Gate 16-11 (fog banks read from the light, existing dark rule); harbor still hidden (166 stages, 495 shards live); 16-6/8/10/11 win 3/3 on pawive.com; restored scratch ldtklib.py (tmp cleanup) from transcript, bytecode-identical to last pyc
+2026-12-24 | owner request | xmas/light-snow (PR #112, merged 8efe359, live verified) | retro-check 202 pass -> 202 pass; Lighthouse faq/home/trailer 100x4 -> 100x4, KB 249/931/646 -> 252/934/649 | snow redone as light random canvas flakes over every page that follow the cursor; kept off games while played
+2026-12-24 | B START (launch W16) | main 8efe359 | retro-check 202 pass; Lighthouse faq/home/trailer 100x4, KB 252/934/649 (same tree as PR #112's checks)
+2026-12-24 | B KEPT | launch/world-16-harbor (PR #113, merged b38e619) | retro-check 202 -> 202 pass; Lighthouse 100x4 -> 100x4, KB 252/934/649 -> 252/934/649; players see 166 -> 177 stages, 495 -> 528 shards | World 16 HARBOR launched (map tab THE DROWNED GRAVES, builder, story order, world card); browser check (old saves, story order, secret, dailies, builder, 16-1/16-6/16-11 win 3/3, map titles 17/17 clear) passed locally and live on pawive.com, 0 errors
+2026-12-24 | owner request | xmas/snow-piles | PR #114 merged 1cba931, live verified (0 errors, brush works, 0 snow px while playing) | retro-check 202 -> 202 pass | Lighthouse 100x4 -> 100x4 (faq/home/trailer), KB 252/934/649 -> 254/937/651 | snow now piles up on cards and boxes and the cursor brushes it off
+2026-12-25 | B START (World 17 Door 33) | main 1cba931 | retro-check 202 pass (203 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/937/651
+2026-12-25 | B KEPT | stage/17-door33-exhibit (PR #115, merged 839a905) | retro-check 202 -> 207 pass, 0 bad; Lighthouse 100x4 -> 100x4 (faq/home/trailer), KB 254/937/651 -> 254/946/651 | World 17 MUSEUM started hidden, Door 33 THE EXHIBIT 17-1..17-5 (display cases show each trap first); live: hidden (177 stages, 528 shards), all 5 recorded runs win 3/3 via ?debug=1, 0 errors (one network timeout on a first 17-4 load, clean on retry)
+2026-12-25 | B START (World 17 Door 34 + Hell Gate) | main 839a905 | retro-check 207 pass (208 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/946/651
+2026-12-25 | B KEPT | stage/17-door34-forgery (PR #116, merged 4041a4e) | retro-check 207 -> 213 pass, 0 bad; Lighthouse 100x4 -> 100x4 (faq/home/trailer), KB 254/946/651 -> 254/959/651 | World 17 Door 34 THE FORGERY 17-6..17-10 + Hell Gate 17-11 MUSEUM GATE (forged cases have a chipped top-left frame corner); all 11 built; live: still hidden (177 stages, 528 shards), all 6 recorded runs win 3/3 via ?debug=1, 0 errors
+2026-12-26 | B LAUNCH START (World 17 MUSEUM) | main 4041a4e | retro-check 213 pass (214 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/959/651
+2026-12-26 | B LAUNCH KEPT | launch/world-17-museum (PR #117, merged 67b1d20) | retro-check 213 -> 213 pass, 0 bad; Lighthouse 100x4 -> 100x4 (faq/home/trailer), KB 254/959/651 -> 254/960/651 | World 17 MUSEUM launched: 188 stages, 561 shards, map tab THE FRAMED GRAVES, card 'Every trap is on display. Check the frames.'; browser check passed locally and live on pawive.com (old saves 528->17-1 and secret kept, 300 needs 561, story order museum@177, dailies include museum, 18 map tabs clear at 7 sizes, 17-1/17-6/17-11 win 3/3, builder lists MUSEUM, 0 errors)
+2026-12-26 | B START (World 18 LIBRARY Door 35) | main 7eb5a3b | retro-check 213 pass (214 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/960/651
+2026-12-26 | B KEPT | stage/18-door35-hush (PR #119, merged 8a65501) | retro-check 213 -> 218 pass, 0 bad; Lighthouse 100x4 -> 100x4, KB 254/960/651 -> 254/970/651 | World 18 LIBRARY started hidden (green shelving/brass, ground value 18), Door 35 THE HUSH (a jump inside a roofed reading room wakes its trap; quiet ways in plain sight): 18-1 QUIET PLEASE, 18-2 TIPTOE, 18-3 THE STACKS, 18-4 LOUD SECTION, 18-5 SILENT READING; live: still hidden (188 stages, 561 shards), all 5 recorded runs win 3/3 via ?debug=1, 0 errors
+2026-12-27 | B START (World 18 LIBRARY Door 36 + Hell Gate) | main 8a65501 | retro-check 218 pass (219 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/970/651
+2026-12-27 | B KEPT | stage/18-door36-last-warning (PR #120, merged 57b782b) | retro-check 218 -> 224 pass, 0 bad; Lighthouse 100x4 -> 100x4, KB 254/970/651 -> 254/983/652 | World 18 LIBRARY all 11 built (still hidden): Door 36 THE LAST WARNING (a room forgives its first jump with a harmless warning, the next wakes the real trap; When=Jump + After chain) 18-6 FIRST NOTICE, 18-7 LATE FEES, 18-8 OVERDUE, 18-9 FINE PRINT, 18-10 FINAL NOTICE + Hell Gate 18-11 LIBRARY GATE; live: still hidden (188 stages, 561 shards), all 6 recorded runs win 3/3 via ?debug=1, 0 errors
+2026-12-27 | B LAUNCH START (World 18 LIBRARY) | main 57b782b | retro-check 224 pass (225 ok exits, 0 bad); Lighthouse faq/home/trailer 100x4, KB 254/983/652
+2026-12-27 | B LAUNCH KEPT | launch/world-18-library (PR #121, merged a0b2e9f) | retro-check 224 -> 224 pass, 0 bad; Lighthouse 100x4 -> 100x4, KB 254/983/652 -> 254/983/652 | World 18 LIBRARY launched: 199 stages, 594 shards, map tab THE QUIET GRAVES, builder option, world card, small phone title; browser check local + pawive.com: old saves (17-11 -> 18-1, secret kept at 561, 300 needs 594), story order library@188, void@44, dailies incl. library, 19/19 headers clear at 7 sizes, 18-1/18-6/18-11 win 3/3, builder ok, 0 errors (first live pass had one stale progress.js from the CDN right after deploy; two reruns all correct)
